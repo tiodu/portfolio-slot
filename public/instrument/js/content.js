@@ -6,6 +6,11 @@
  * One list, two uses. Every study gets a case page and a row in All work.
  * Studies marked `machine: true` also go on the reels, up to MAX_REELS.
  * The reel count is derived from this list, never hard-coded.
+ *
+ * Media: `cover` is the work-list thumbnail and the case hero; `images` are
+ * the slots on the case page (the first three also form the strip near the
+ * top). Paths are relative to index.html, e.g. 'media/<slug>/01.webp'. Null
+ * renders a placeholder. See media/README.md for sizes and ffmpeg commands.
  */
 
 export const TODO = '[TODO]';
@@ -24,7 +29,12 @@ const list = [
     scope: 'Full product lifecycle, from UX direction and design system architecture to internal playtesting and iteration',
     known: null,
     awards: true,
-    images: ["Pick'em general navigation", 'Competitive benchmarking: DraftKings and PrizePicks references', 'Default and operator-themed views, side by side'],
+    cover: { poster: null, clip: null, alt: null },
+    images: [
+      { src: null, clip: null, alt: null, caption: "Pick'em general navigation" },
+      { src: null, clip: null, alt: null, caption: 'Competitive benchmarking: DraftKings and PrizePicks references' },
+      { src: null, clip: null, alt: null, caption: 'Default and operator-themed views, side by side' },
+    ],
   },
   {
     machine: true,
@@ -38,7 +48,12 @@ const list = [
     platform: 'Design system',
     scope: 'Audit, token architecture and component library across sportsbook, casino, lottery and fantasy',
     known: null,
-    images: ['Before and after: isolated verticals to one system', 'Radix primitives to semantic tokens to components', 'Token explorer'],
+    cover: { poster: null, clip: null, alt: null },
+    images: [
+      { src: null, clip: null, alt: null, caption: 'Before and after: isolated verticals to one system' },
+      { src: null, clip: null, alt: null, caption: 'Radix primitives to semantic tokens to components' },
+      { src: null, clip: null, alt: null, caption: 'Token explorer' },
+    ],
   },
   {
     machine: true,
@@ -52,7 +67,12 @@ const list = [
     platform: 'Fantasy product',
     scope: 'Two game formats, Player Reveals and Predict 6, and the shared components behind them',
     known: null,
-    images: ['Player Reveals, card selection', 'Design language: dark surfaces and athlete photography', 'Predict 6, fixtures and leaderboard'],
+    cover: { poster: null, clip: null, alt: null },
+    images: [
+      { src: null, clip: null, alt: null, caption: 'Player Reveals, card selection' },
+      { src: null, clip: null, alt: null, caption: 'Design language: dark surfaces and athlete photography' },
+      { src: null, clip: null, alt: null, caption: 'Predict 6, fixtures and leaderboard' },
+    ],
   },
   {
     machine: true,
@@ -66,7 +86,12 @@ const list = [
     platform: 'Brand and product',
     scope: 'Brand identity, information architecture, a lean design system and handoff to a Vue.js build',
     known: null,
-    images: ['RoadReady brand and logo', 'Brand guidelines, 17 pages', 'Search-to-book flow'],
+    cover: { poster: null, clip: null, alt: null },
+    images: [
+      { src: null, clip: null, alt: null, caption: 'RoadReady brand and logo' },
+      { src: null, clip: null, alt: null, caption: 'Brand guidelines, 17 pages' },
+      { src: null, clip: null, alt: null, caption: 'Search-to-book flow' },
+    ],
   },
 ];
 
