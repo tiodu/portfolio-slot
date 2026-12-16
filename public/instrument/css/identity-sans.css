@@ -1,0 +1,143 @@
+/*
+ * Identity directions: the shared layout.
+ *
+ * Fonts and colour arrive as custom properties written by
+ * js/identity-sans.js onto each .stage. No selector names a direction.
+ */
+
+@font-face { font-family: "Archivo"; src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations");
+  font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url("../fonts/unbounded-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Funnel Display"; src: url("../fonts/funnel-display-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Funnel Sans"; src: url("../fonts/funnel-sans-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("../fonts/geist-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500; font-display: swap; }
+
+:root {
+  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --hairline: 1px;
+  --stroke: 2;
+  --radius-sheet: 18px;
+  --radius-pill: 999px;
+  --dur: 240ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #0e0e0e; color: #f3f3f3; font: 400 14px/1.5 system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.is-grey body { filter: grayscale(1); }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- test chrome ---------- */
+.bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; background: #0e0e0e; border-bottom: 1px solid #2a2a2a; font-family: var(--font-mono); }
+.bar__title { margin: 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.bar__title span { color: #a8a8a8; margin-left: 8px; }
+.bar__controls { display: flex; gap: 8px; }
+.seg { display: flex; border: 1px solid #3a3a3a; border-radius: var(--radius-pill); padding: 2px; }
+.seg__btn { font: inherit; font-size: 12px; color: #f3f3f3; background: transparent; cursor: pointer; border: 0; border-radius: var(--radius-pill); padding: 5px 12px; }
+.seg__btn--solo { border: 1px solid #3a3a3a; padding: 6px 14px; }
+.seg__btn[aria-pressed="true"] { background: #f3f3f3; color: #0e0e0e; }
+.bar :focus-visible { outline: 2px solid #f3f3f3; outline-offset: 2px; }
+@media (max-width: 560px) { .bar__title span { display: none; } }
+
+/* ---------- views ---------- */
+.compare { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+@media (min-width: 1100px) { .compare { grid-template-columns: repeat(2, 1fr); } }
+.switch .stage--full { min-height: calc(100vh - 49px); display: grid; align-content: center; }
+
+/* ---------- the directions under test ---------- */
+.stage { container-type: inline-size; background: var(--backdrop); padding: max(12px, 2.4cqi); color: var(--ink); }
+.stage, .stage * { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease),
+  border-color var(--dur) var(--ease), fill var(--dur) var(--ease), stroke var(--dur) var(--ease); }
+
+.sheet {
+  --pad: max(18px, 2.6cqi);
+  --gap: max(14px, 2cqi);
+  --size-label: max(10px, 0.78cqi);
+  --size-body: max(14px, 1.1cqi);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--rule) var(--hairline), transparent var(--hairline)),
+    linear-gradient(90deg, var(--rule) var(--hairline), transparent var(--hairline));
+  background-size: max(24px, 4cqi) max(24px, 4cqi);
+  background-position: calc(var(--pad) - 1px) calc(var(--pad) - 1px);
+  border-radius: var(--radius-sheet); padding: var(--pad); display: grid; gap: var(--gap); height: 100%;
+  grid-template-rows: auto 1fr auto;
+}
+
+.label { font: 500 var(--size-label)/1.3 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+
+.sheet__top, .sheet__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); flex-wrap: wrap; }
+.sheet__top { padding-bottom: calc(var(--gap) * 0.6); border-bottom: var(--hairline) solid var(--ink); }
+.sheet__foot { padding-top: calc(var(--gap) * 0.6); border-top: var(--hairline) solid var(--ink); align-items: flex-end; }
+
+.switcher { display: flex; gap: 2px; margin: 0; padding: 2px; border: var(--hairline) solid var(--ink); border-radius: var(--radius-pill); min-width: 0; }
+.switcher__opt { position: relative; }
+.switcher__opt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switcher__opt span { display: block; padding: 0.45em 1em; border-radius: var(--radius-pill);
+  font: 600 var(--size-label)/1.2 var(--font-body); letter-spacing: 0.02em; color: var(--ink); }
+.switcher__opt input:checked + span { background: var(--ink); color: var(--paper); }
+.switcher__opt input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.sheet__main { display: grid; gap: var(--gap); grid-template-columns: 1fr; align-content: start; }
+.headline { margin: 0; font-family: var(--font-display); font-weight: var(--hl-weight); font-stretch: var(--hl-stretch);
+  font-size: var(--hl-size); line-height: var(--hl-lead); letter-spacing: var(--hl-track); text-transform: uppercase; color: var(--ink); }
+.sheet__cab { margin: 0; }
+.cab { display: block; width: 100%; height: auto; overflow: visible; }
+
+.intro { display: grid; gap: var(--gap); align-content: start; }
+.body { margin: 0; font: 400 var(--size-body)/1.5 var(--font-body); font-stretch: var(--body-stretch); color: var(--ink-2); max-width: 36ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { font: 600 max(13px, 0.95cqi)/1 var(--font-body); letter-spacing: 0.01em;
+  padding: 1em 1.5em; border-radius: var(--radius-pill); cursor: pointer;
+  border: var(--hairline) solid var(--ink); background: transparent; color: var(--ink); }
+.btn--primary { background: var(--accent); border-color: var(--accent-edge); color: var(--accent-ink); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.meta { display: grid; gap: 4px; max-width: 44ch; }
+.meta p { margin: 0; }
+.meta__name { font: 700 max(16px, 1.4cqi)/1.2 var(--font-display); font-stretch: var(--hl-stretch); text-transform: uppercase; }
+.meta__name .label { margin-left: 6px; text-transform: none; font-weight: 500; }
+.meta__pitch { font: 400 var(--size-body)/1.45 var(--font-body); color: var(--ink-2); }
+
+.swatches { display: flex; flex-wrap: wrap; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+.swatch { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center; }
+.swatch__chip { grid-row: span 2; width: max(22px, 2.2cqi); aspect-ratio: 1; border-radius: 50%; border: var(--hairline) solid var(--ink); }
+.swatch__name, .swatch__hex { font: 500 var(--size-label)/1.25 var(--font-mono); letter-spacing: 0.03em; }
+.swatch__name { color: var(--ink); text-transform: uppercase; }
+.swatch__hex { color: var(--ink-2); }
+
+@container (min-width: 760px) {
+  .sheet__main { grid-template-columns: 1fr 1.25fr 0.85fr; align-items: center; }
+  .headline { font-size: var(--hl-size-wide); align-self: start; }
+  .intro { align-self: start; }
+}
+
+/* ---------- flat cabinet ---------- */
+.cab * { stroke: var(--cab-line); stroke-width: var(--stroke); stroke-linejoin: round; stroke-linecap: round; }
+.cab-shell { fill: var(--cab-body); }
+.cab-base, .cab-mount { fill: var(--cab-line); }
+.cab-rod { stroke-width: 4; }
+.cab-knob { fill: var(--cab-knob); }
+.cab-marquee { fill: var(--cab-marquee); }
+.cab-face { fill: var(--cab-face); }
+.cab-window { fill: var(--cab-line); }
+.cab-reel { fill: var(--cab-reel); }
+.cab-glyph { fill: none; }
+.cab-payline { stroke: var(--cab-light); }
+.cab-light { fill: var(--cab-light); }
+.cab-tray { fill: var(--cab-reel); }
+.cab-detail { fill: var(--cab-detail); }
+.cab-leaders path { fill: none; stroke: var(--ink-2); stroke-width: 0.75; }
+.cab-leaders circle { fill: var(--ink-2); stroke: none; }
+.cab-leaders text { font: 500 11px var(--font-mono); letter-spacing: 0.04em; fill: var(--ink-2); stroke: none; }
+
+@media (prefers-reduced-motion: reduce) { .stage, .stage * { transition: none; } }
