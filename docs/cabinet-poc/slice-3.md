@@ -18,7 +18,7 @@ Build the Vegas cabinet from the refs (`refs/vegas-front.webp`, `-side`, `-34`),
 
 ## Decisions
 
-- **Per-theme envelope** (Eduardo, this session). The arch and tray do not fit today's envelope. Each theme's spec carries its own `envelope`, and the camera frames each theme to its own envelope. The default envelope and framing are today's, so Instrument does not move. The reel window, reels, lever pivot and indicator slots stay core.
+- **One shared envelope** (Eduardo, 16 Dec, replacing the per-theme envelope). Per-theme framing made Vegas look smaller: the camera pulled back to fit its taller arch. Now `ENVELOPE` in `cabinet.js` is one core constant sized for the biggest theme, the camera always frames it, and every theme must fit inside it (Vegas's arch came down from 1.45 to 0.86). The reel window is the same size on screen in every theme. The reel window, reels, lever pivot and indicator slots stay core.
 - The arch, bulbs and neon follow paths derived from the body and the reel window (an arch outline, a window outline, the front edges), so another theme can reuse them with different numbers.
 - Glow is faked: emissive tubes that skip tone mapping, plus a wider additive halo. No bloom pass.
 - Colours in the cabinet spec are token names or plain hex, so Vegas can have a cream body without changing the page tokens.
@@ -30,13 +30,13 @@ Build the Vegas cabinet from the refs (`refs/vegas-front.webp`, `-side`, `-34`),
 
 ## Work
 
-1. Envelope and frame from the spec. `frameFor(envelope)` gives today's frame for today's envelope.
+1. One shared envelope and frame, as core constants (see Decisions).
 2. New parts: `top: arch` (with a sunburst recess and a `crest: star`), `lights: bulbs` (instanced, along the arch), `trim: neon` (tubes along named paths, and a chrome bezel), `base: plinth` (with a tray), `indicators: bulbs`, a `chrome` finish, a `decals.nameplate` switch, and a lever knob colour.
 3. The Vegas `cabinet` block in `themes.js`, written from the refs.
 
 ## Checks
 
-As slice 1: switch x50 back to baseline, Instrument unchanged, the reel window in the same place, all four indicators respond, the lever works, the cabinet inside its own envelope and the frame at 1440 and 390, keyboard and reduced motion, lint, typecheck and build. Side-by-side screenshots of Vegas against the refs go in the PR, with what still differs, stated honestly.
+As slice 1: switch x50 back to baseline, Instrument unchanged, the reel window in the same place, all four indicators respond, the lever works, the cabinet inside the shared envelope and the frame at 1440 and 390, keyboard and reduced motion, lint, typecheck and build. Side-by-side screenshots of Vegas against the refs go in the PR, with what still differs, stated honestly.
 
 ## Stop and ask if
 

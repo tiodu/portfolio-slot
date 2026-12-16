@@ -2,7 +2,7 @@
  * Concept: a build is a pure function of a spec.
  * The cabinet is a fixed core (CORE: the reel window, the reels, the lever,
  * four indicator slots, the payline and glass, the label zones) plus
- * themeable slots, and an envelope the theme declares and the camera frames. A theme fills the slots with data in
+ * themeable slots, and one envelope every theme fits in and the camera frames. A theme fills the slots with data in
  * js/themes.js (`cabinet: { body, top, finish, ... }`) and buildCabinet()
  * turns that data into meshes, picking parts from small registries. Same
  * spec in, same cabinet out, and dispose() frees everything it made, so a
@@ -50,24 +50,28 @@ export const CORE = (() => {
   };
 })();
 
-/* The camera frames the theme's envelope plus margins, and always the
-   lever (core). Today's envelope gives today's frame exactly. The camera
+/* One envelope for every theme: the room any cabinet may fill. It is
+   sized for the biggest theme (Command's guard and fin, Vegas's arch), so
+   the camera frames the same box whatever the theme and the reel window
+   is the same size on screen. A theme that outgrows it is redesigned to
+   fit, not given a bigger frame. */
+export const ENVELOPE = { min: [-1.72, -0.01, -1.1], max: [2.18, 4.1, 1.4] };
+
+/* The camera frames the envelope plus margins, and always the lever (core). The camera
    sits a little above and the machine is turned, so anything reaching
    further forward than the default lands lower on screen: the bottom
    margin grows with it. */
 const LEVER_RIGHT = 2.01, DEFAULT_FRONT = 1.1;
-export function frameFor(env) {
+function frameFor(env) {
   const x0 = env.min[0] - 0.19, x1 = Math.max(env.max[0] + 0.19, LEVER_RIGHT);
   const y0 = env.min[1] - 0.125 - Math.max(0, env.max[2] - DEFAULT_FRONT) * 0.7, y1 = env.max[1] + 0.155;
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
 }
+const FRAME = frameFor(ENVELOPE);
 
 /* Every slot, with its default: the first cabinet. Colours anywhere in a
    spec are token names ('accent', 'accent-3') or plain hex. */
 export const DEFAULT_CABINET = {
-  // Room every themeable part must fit in (the lever and its mount are core
-  // and sit outside it). The camera frames it. A theme that needs more says so.
-  envelope: { min: [-FIRST.W / 2, 0, -FIRST.D / 2], max: [FIRST.W / 2, FIRST.FEET + FIRST.H, 1.1] },
   // corner: 'round' (radius rounds every edge) or 'chamfer' (radius cuts the
   // vertical corners at 45 degrees; fasciaRadius chamfers the fascia).
   body: { width: FIRST.W, height: FIRST.H, depth: FIRST.D, radius: 0.14, fasciaInset: 0.06, fasciaRadius: 0.1, corner: 'round' },
@@ -767,7 +771,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
 
   // Check the themeable parts against the envelope before the core joins them.
   const box = new THREE.Box3().setFromObject(group);
-  const env = spec.envelope, eps = 1e-3;
+  const env = ENVELOPE, eps = 1e-3;
   const fits = box.min.x >= env.min[0] - eps && box.min.y >= env.min[1] - eps && box.min.z >= env.min[2] - eps
     && box.max.x <= env.max[0] + eps && box.max.y <= env.max[1] + eps && box.max.z <= env.max[2] + eps;
   if (!fits) console.warn(`Cabinet is outside the envelope: min ${box.min.toArray().map((v) => v.toFixed(2))}, max ${box.max.toArray().map((v) => v.toFixed(2))}.`);
@@ -841,7 +845,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
     materials: { body: leverMat ?? bodyMat, fascia: leverMat ?? fasciaMat },
     glass, sweep, payline, marks, shades: [shadeTop, shadeBottom],
     fits,
-    frame: frameFor(spec.envelope),
+    frame: FRAME,
     knobColor: tint(colors, spec.lever.color),
     tick(dt, live, leverTheta = 0) {
       guard.update?.(leverTheta);
