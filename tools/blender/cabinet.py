@@ -342,6 +342,175 @@ def build():
     return cabinet, lever, M
 
 
+# ---------- round 2: two directions ----------
+def tilt(ob, deg, pivot):
+    """Rotate about three.js x through a pivot (three coords)."""
+    bpy.context.scene.cursor.location = V(*pivot)
+    bpy.ops.object.select_all(action='DESELECT')
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+    ob.rotation_euler.x = math.radians(deg)
+    bpy.ops.object.transform_apply(rotation=True)
+    return ob
+
+
+def ring(name, cx, cy, z0, z1, w, h, t, r_out, mat):
+    """Rounded-rect frame: outer w x h, band thickness t."""
+    outer = prism(name, rrect(cx, cy, w, h, r_out, r_out), z0, z1, soften=min(0.02, (z1 - z0) / 3), mat=mat)
+    inner = prism(name + '_hole', rrect(cx, cy, w - 2 * t, h - 2 * t, max(r_out - t, 0.02), max(r_out - t, 0.02)),
+                  z0 - 0.1, z1 + 0.1)
+    cut(outer, inner)
+    return outer
+
+
+def lever_parts(M, x, y, z, length, arm_mat, knob_mat, square=False):
+    if square:
+        arm = box('arm', x, y + length / 2, z, 0.11, length, 0.11, bevel=0.01, seg=2, mat=arm_mat)
+    else:
+        arm = cyl_y('arm', x, y + length / 2, z, 0.045, length, verts=32, mat=arm_mat)
+        shade_smooth(arm, 60)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=0.19 if not square else 0.22,
+                                         location=V(x, y + length + 0.1, z))
+    knob = bpy.context.active_object
+    knob.data.materials.append(knob_mat)
+    shade_smooth(knob, 60)
+    lever = join([arm, knob], 'lever')
+    bpy.context.scene.cursor.location = V(x, y, z)
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+    return lever
+
+
+def build_realistic():
+    """A classic upright, scaled to the core: topper with a lit marquee,
+    chrome-bezelled reel door, a button deck, a lit belly panel, a plinth."""
+    M = {
+        'body': material('body', '#2b3dff', rough=0.3, coat=1.0),      # lacquered cabinet
+        'door': material('door', '#141416', rough=0.35, metal=0.4, coat=0.6),
+        'chrome': material('chrome', '#e6e6ea', rough=0.08, metal=1.0),
+        'plinth': material('plinth', '#121212', rough=0.5, coat=0.3),
+        'marquee': material('marquee', '#d7ff3a', rough=0.4),           # lit panel, emissive in three.js
+        'belly': material('belly', '#d7ff3a', rough=0.4),
+        'cavity': material('cavity', '#0a0a0b', rough=0.9),
+        'deck': material('deck', '#141416', rough=0.4, coat=0.5),
+    }
+    LM = {'lever_chrome': material('lever_chrome', '#e6e6ea', rough=0.08, metal=1.0),
+          'knob': material('knob', '#d7ff3a', rough=0.25, coat=1.0),
+          'button': material('button', '#d7ff3a', rough=0.3, coat=1.0)}
+    parts = []
+    bw, fz = W, FACE_Z
+    # Plinth with a chrome kick strip.
+    parts.append(box('plinth', 0, 0.21, 0.02, bw + 0.12, 0.42, D + 0.12, bevel=0.04, seg=4, mat=M['plinth']))
+    parts.append(box('kick', 0, 0.36, fz + 0.08, bw + 0.14, 0.05, 0.04, bevel=0.015, seg=3, mat=M['chrome']))
+    # Main body.
+    body_top = 3.1
+    parts.append(box('body', 0, (0.42 + body_top) / 2, 0, bw, body_top - 0.42, D, bevel=0.07, seg=6, mat=M['body']))
+    # Chrome side mouldings down the front edges.
+    for sx in (-1, 1):
+        parts.append(box('moulding', sx * (bw / 2 - 0.02), (0.42 + body_top) / 2, fz - 0.02, 0.07, body_top - 0.5, 0.08,
+                         bevel=0.03, seg=4, mat=M['chrome']))
+    # Belly panel: lit glass in a chrome frame.
+    by0, by1 = 0.56, 1.06
+    parts.append(ring('belly_frame', 0, (by0 + by1) / 2, fz - 0.01, fz + 0.06, WIN_W + 0.16, by1 - by0 + 0.16, 0.08, 0.06, M['chrome']))
+    parts.append(prism('belly', rrect(0, (by0 + by1) / 2, WIN_W, by1 - by0, 0.03, 0.03), fz - 0.03, fz + 0.01, mat=M['belly']))
+    # Button deck: a ledge sloping down towards the player.
+    deck_y = 1.3
+    deck = box('deck', 0, deck_y, fz + 0.22, bw - 0.24, 0.2, 0.5, bevel=0.05, seg=5, mat=M['deck'])
+    tilt(deck, 10, (0, deck_y, fz))
+    parts.append(deck)
+    parts.append(box('deck_trim', 0, deck_y - 0.11, fz + 0.47, bw - 0.2, 0.04, 0.04, bevel=0.015, seg=3, mat=M['chrome']))
+    # Reel door.
+    dy0, dy1 = 1.46, body_top - 0.02
+    door = prism('door', rrect(0, (dy0 + dy1) / 2, bw - 0.3, dy1 - dy0, 0.08, 0.08), fz - 0.02, PLATE_FRONT, soften=0.03, mat=M['door'])
+    win = box('win', 0, WIN_Y, PLATE_FRONT, WIN_W, WIN_H, 0.7, bevel=0.05, seg=6)
+    cut(door, win)
+    parts.append(door)
+    parts.append(ring('bezel', 0, WIN_Y, PLATE_FRONT - 0.01, PLATE_FRONT + 0.06, WIN_W + 0.26, WIN_H + 0.26, 0.14, 0.12, M['chrome']))
+    parts.append(box('cavity', 0, WIN_Y, FACE_Z - 0.01, WIN_W + 0.02, WIN_H + 0.02, 0.02, mat=M['cavity']))
+    # Topper: wider box with a rounded top and a lit marquee.
+    ty0, ty1 = body_top + 0.04, body_top + 1.0
+    parts.append(box('top_band', 0, body_top + 0.02, 0, bw + 0.1, 0.08, D + 0.1, bevel=0.03, seg=3, mat=M['chrome']))
+    topper = prism('topper', rrect(0, (ty0 + ty1) / 2, bw, ty1 - ty0, 0.04, 0.42), -D / 2 + 0.2, fz + 0.08, soften=0.05, mat=M['body'])
+    parts.append(topper)
+    my0, my1 = ty0 + 0.14, ty1 - 0.14
+    mq = prism('mq_cut', rrect(0, (my0 + my1) / 2, bw - 0.5, my1 - my0, 0.04, 0.3), fz, fz + 0.3)
+    cut(topper, mq)
+    parts.append(prism('marquee', rrect(0, (my0 + my1) / 2, bw - 0.5, my1 - my0, 0.04, 0.3), fz - 0.01, fz + 0.01, mat=M['marquee']))
+    parts.append(ring('marquee_frame', 0, (my0 + my1) / 2, fz + 0.06, fz + 0.11, bw - 0.36, my1 - my0 + 0.14, 0.07, 0.36, M['chrome']))
+    # Lever mount: a chrome escutcheon plate on the side, then the hub.
+    lx, ly = LEVER['x'], LEVER['y']
+    plate = prism('plate', rrect(0, 0, 0.5, 0.8, 0.12, 0.12), 0, 0.05, soften=0.015, mat=M['chrome'])
+    plate.rotation_euler.z = math.pi / 2   # face +x
+    plate.location = V(bw / 2 + 0.0, ly, 0.1)
+    bpy.context.view_layer.objects.active = plate
+    plate.select_set(True)
+    bpy.ops.object.transform_apply(location=True, rotation=True)
+    plate.select_set(False)
+    parts.append(plate)
+    parts.append(cyl_x('hub', lx - 0.1, ly, 0.1, 0.16, 0.24, bevel=0.03, mat=M['chrome']))
+    for o in parts:
+        shade_smooth(o)
+    cabinet = join(parts, 'cabinet')
+    lever = lever_parts(M, lx + 0.04, ly, 0.1, 1.7, LM['lever_chrome'], LM['knob'])
+    buttons = []
+    for i, x in enumerate(IND_XS):
+        b = cyl_y(f'btn{i}', x * 1.6, deck_y + 0.13, fz + 0.24, 0.1, 0.07, verts=40, bevel=0.025, mat=LM['button'])
+        tilt(b, 10, (x * 1.6, deck_y, fz))
+        shade_smooth(b, 60)
+        b.name = f'btn{i}'
+        buttons.append(b)
+    return cabinet, lever, buttons
+
+
+def build_brutal():
+    """Stacked raw masses: a wide slab base, a body block, a deep punched
+    reel window in a coloured frame block, a cantilevered roof slab, side fins."""
+    M = {
+        'slab': material('slab', '#d9d4c8', rough=0.95),
+        'mass': material('mass', '#e9e5dc', rough=0.95),
+        'frame': material('frame', '#2b3dff', rough=0.8),
+        'ledge': material('ledge', '#121212', rough=0.8),
+        'bolt': material('bolt', '#121212', rough=0.6),
+        'cavity': material('cavity', '#0a0a0b', rough=0.9),
+    }
+    LM = {'lever_ink': material('lever_ink', '#121212', rough=0.7),
+          'knob': material('knob', '#d7ff3a', rough=0.6),
+          'button': material('button', '#d7ff3a', rough=0.6)}
+    parts = []
+    e = 0.012                                  # almost-sharp edges: just enough to catch a highlight
+    parts.append(box('base', 0, 0.16, 0.1, 3.9, 0.32, 2.2, bevel=e, seg=1, mat=M['slab']))
+    parts.append(box('body', -0.05, 0.32 + 1.42, -0.05, 3.2, 2.84, 1.8, bevel=e, seg=1, mat=M['mass']))
+    # Frame block: the reel window punched deep through a coloured mass.
+    fz0, fz1 = FACE_Z - 0.06, PLATE_FRONT + 0.26
+    frame = box('frame', 0, WIN_Y + 0.04, (fz0 + fz1) / 2, WIN_W + 0.5, WIN_H + 0.62, fz1 - fz0, bevel=e, seg=1, mat=M['frame'])
+    cut(frame, box('win', 0, WIN_Y, fz1, WIN_W, WIN_H, 1.2, bevel=0.0))
+    parts.append(frame)
+    parts.append(box('cavity', 0, WIN_Y, FACE_Z - 0.07, WIN_W + 0.02, WIN_H + 0.02, 0.02, mat=M['cavity']))
+    # Bolts on the frame.
+    for bx in (-(WIN_W / 2 + 0.13), WIN_W / 2 + 0.13):
+        for byy in (WIN_Y - WIN_H / 2 - 0.12, WIN_Y + WIN_H / 2 + 0.2):
+            parts.append(cyl_z('bolt', bx, byy, fz1 + 0.02, 0.07, 0.05, verts=6, bevel=0.0, mat=M['bolt']))
+    # Ledge under the window for the four buttons.
+    ledge_y = WIN_Y - WIN_H / 2 - 0.55
+    parts.append(box('ledge', 0, ledge_y, FACE_Z + 0.3, 2.6, 0.24, 0.66, bevel=e, seg=1, mat=M['ledge']))
+    # Roof slab cantilevered forward over the window.
+    parts.append(box('roof', 0, 3.16 + 0.24, 0.3, 3.8, 0.48, 2.5, bevel=e, seg=1, mat=M['slab']))
+    # Fins down the left side.
+    for k in range(6):
+        parts.append(box('fin', -1.65 - 0.12, 0.32 + 1.42, -0.75 + k * 0.32, 0.24, 2.6, 0.07, bevel=0.006, seg=1, mat=M['mass']))
+    # Lever pivot block.
+    lx, ly = LEVER['x'], LEVER['y']
+    parts.append(box('pivot', 1.55 + 0.2, ly, 0.1, 0.4, 0.5, 0.5, bevel=e, seg=1, mat=M['ledge']))
+    cabinet = join(parts, 'cabinet')
+    lever = lever_parts(M, lx + 0.12, ly, 0.1, 1.5, LM['lever_ink'], LM['knob'], square=True)
+    buttons = []
+    for i, x in enumerate(IND_XS):
+        b = box(f'btn{i}', x * 1.5, ledge_y + 0.16, FACE_Z + 0.36, 0.26, 0.1, 0.26, bevel=0.01, seg=1, mat=LM['button'])
+        b.name = f'btn{i}'
+        buttons.append(b)
+    return cabinet, lever, buttons
+
+
 def unwrap(ob):
     bpy.ops.object.select_all(action='DESELECT')
     ob.select_set(True)
@@ -409,7 +578,7 @@ def attach_ao(glb, jpg):
     j.setdefault('samplers', []).append({'magFilter': 9729, 'minFilter': 9987})
     j.setdefault('textures', []).append({'source': len(j['images']) - 1, 'sampler': len(j['samplers']) - 1})
     tex = len(j['textures']) - 1
-    lever_mats = {p['material'] for n in j['nodes'] if n.get('name') == 'lever'
+    lever_mats = {p['material'] for n in j['nodes'] if n.get('name') != 'cabinet' and 'mesh' in n
                   for p in j['meshes'][n['mesh']]['primitives'] if 'material' in p}
     for i, m in enumerate(j['materials']):
         if i not in lever_mats:
@@ -484,13 +653,20 @@ def main():
     ap.add_argument('--bake', action='store_true')
     ap.add_argument('--samples', type=int, default=64)
     ap.add_argument('--form', default='block', choices=['block', 'capsule', 'rake'])
+    ap.add_argument('--style', default='capsule', choices=['capsule', 'realistic', 'brutal'])
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     global FORM
     FORM = a.form
 
     reset()
-    cabinet, lever, _ = build()
+    buttons = []
+    if a.style == 'realistic':
+        cabinet, lever, buttons = build_realistic()
+    elif a.style == 'brutal':
+        cabinet, lever, buttons = build_brutal()
+    else:
+        cabinet, lever, _ = build()
     unwrap(cabinet)
     if a.bake:
         bake_ao(cabinet, a.out)
@@ -498,12 +674,14 @@ def main():
     bpy.ops.object.select_all(action='DESELECT')
     cabinet.select_set(True)
     lever.select_set(True)
+    for b in buttons:
+        b.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(a.out, 'cabinet.glb'), use_selection=True,
                               export_format='GLB', export_apply=True, export_yup=True,
                               export_texcoords=True, export_normals=True, export_materials='EXPORT')
     if a.bake:
         attach_ao(os.path.join(a.out, 'cabinet.glb'), os.path.join(a.out, 'cabinet-ao.jpg'))
-    print('triangles', sum(len(p.vertices) - 2 for o in (cabinet, lever) for p in o.data.polygons))
+    print('triangles', sum(len(p.vertices) - 2 for o in (cabinet, lever, *buttons) for p in o.data.polygons))
 
     if a.stills:
         stage_and_render(a.out, 'still-front', samples=a.samples, cam=(0.6, 2.0, 9.5))

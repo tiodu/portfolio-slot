@@ -6,8 +6,7 @@
   <title>Cabinet v2 lab, Eduardo de Souza</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121212'/%3E%3Crect x='5' y='15' width='22' height='2' fill='%23d7ff3a'/%3E%3C/svg%3E">
-  <link rel="preload" href="models/cabinet-v2.glb" as="fetch" crossorigin>
-  <link rel="stylesheet" href="css/cabinet-v2.css">
+    <link rel="stylesheet" href="css/cabinet-v2.css">
   <script type="importmap">
   {
     "imports": {
@@ -22,7 +21,11 @@
   <header class="bar">
     <p class="bar__title">Cabinet v2 <span>lab page, not the site</span></p>
     <div class="bar__controls">
-      <button type="button" class="pill" id="dither" aria-pressed="true">Dither reels</button>
+      <div class="seg" role="group" aria-label="Cabinet direction">
+        <button type="button" class="pill" data-style="realistic" aria-pressed="true">Realistic</button>
+        <button type="button" class="pill" data-style="brutal" aria-pressed="false">Brutalist</button>
+      </div>
+      <button type="button" class="pill" id="dither" aria-pressed="true">Dither backdrop</button>
     </div>
   </header>
 
