@@ -24,7 +24,7 @@ Query flags for testing:
 
 Decided 16 Dec 2026: the site launches with one cabinet (the instrument geometry) and the motif is pull the lever, zoom into a project. The theme switcher, Vegas, Aero and Command are parked until after launch; their code lives in git history and on the `poc/slice-*` branches (#37 to #41).
 
-All colour and type sit in `css/tokens.css` as neutral placeholders (Inter, greys, one blue accent). The real identity replaces those values in that one file.
+All colour and type sit in `css/tokens.css`. Identity locked 16 Dec 2026: Volt colours (sand, ink, volt #d7ff3a for fills only, ultramarine #2b3dff for accent text) with Arcade type (Unbounded display, Hanken Grotesk body, Geist Mono labels). Chosen on the identity test page (#42).
 
 ## Art direction
 
