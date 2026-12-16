@@ -31,6 +31,9 @@ const PAL = {
 };
 
 const params = new URLSearchParams(location.search);
+// Motion experiments, each switchable on its own (?fx=lever,ticket,idle; ?fx= for none).
+const FX = { lever: true, ticket: true, idle: true };
+if (params.has('fx')) { const on = params.get('fx').split(','); for (const k in FX) FX[k] = on.includes(k); }
 const STYLES = ['realistic', 'chrome', 'brutal', 'tabletop', 'poster'];
 let style = STYLES.includes(params.get('style')) ? params.get('style') : 'realistic';
 
@@ -199,6 +202,7 @@ const RIGS = {
 
 /* ---------- materials, by the names the Blender script gave them ---------- */
 const lit = { buttons: [], marquee: null, belly: null };
+const lean = { x: 0, y: 0 };
 
 function posterArt(kind) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = kind === 'poster-info' ? 512 : 320;
@@ -326,7 +330,9 @@ function paintMaterial(name, look, ao) {
   const b = { aoMap: ao ?? null };
   if (look.art?.[name]) {
     const map = posterArt(look.art[name]); map.channel = 1;
-    return new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.45, roughness: 0.5 });
+    const m = new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.45, roughness: 0.5 });
+    if (name === 'marquee') lit.marquee = m;
+    return m;
   }
   const color = look.colors[name];
   if (!color) return null;
@@ -469,6 +475,7 @@ function roundedRectPoint(d, w, h, r, cy) {
   for (let i = 0; i < 8; i++) { if (d <= lens[i]) return legs[i](d); d -= lens[i]; }
   return legs[7](arc);
 }
+const bulbX = [];
 const bulbs = (() => {
   const n = 30, { w, h, r, cy } = MQ;
   const per = 2 * (w + h - 4 * r) + 2 * Math.PI * r;
@@ -477,7 +484,7 @@ const bulbs = (() => {
   const m4 = new THREE.Matrix4();
   for (let k = 0; k < n; k++) {
     const [x, y] = roundedRectPoint((k / n) * per, w, h, r, cy);
-    m4.makeTranslation(x, y, MQ.z); mesh.setMatrixAt(k, m4); mesh.setColorAt(k, new THREE.Color('#ffffff'));
+    m4.makeTranslation(x, y, MQ.z); mesh.setMatrixAt(k, m4); bulbX.push(x / w + 0.5); mesh.setColorAt(k, new THREE.Color('#ffffff'));
   }
   rig.add(mesh);
   return mesh;
@@ -486,17 +493,81 @@ const bulbs = (() => {
 // Glass dome lamp on top (chrome style): a chrome collar and a red cap that breathes.
 const dome = (() => {
   const g = new THREE.Group();
-  const mat = new THREE.MeshPhysicalMaterial({ color: '#b8322a', roughness: 0.12, clearcoat: 1, emissive: '#b8322a', emissiveIntensity: 0.3 });
+  // A bright band in the emissive map: spin the cap and the band sweeps round like a beacon.
+  const c = document.createElement('canvas'); c.width = 256; c.height = 8;
+  const gg = c.getContext('2d'), gr = gg.createLinearGradient(0, 0, 256, 0);
+  gr.addColorStop(0, '#5a1410'); gr.addColorStop(0.42, '#5a1410'); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(0.58, '#5a1410'); gr.addColorStop(1, '#5a1410');
+  gg.fillStyle = gr; gg.fillRect(0, 0, 256, 8);
+  const band = new THREE.CanvasTexture(c); band.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshPhysicalMaterial({ color: '#b8322a', roughness: 0.12, clearcoat: 1, emissive: '#ff4a36', emissiveMap: band, emissiveIntensity: 0.3 });
   const cap = new THREE.Mesh(new THREE.SphereGeometry(0.3, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat);
   cap.scale.y = 0.55; cap.position.y = 0.08;
   const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.09, 40),
     new THREE.MeshPhysicalMaterial({ color: '#eeeef2', metalness: 1, roughness: 0.08 }));
   collar.position.y = 0.045;
   cap.castShadow = collar.castShadow = true;
-  g.add(collar, cap); g.userData.mat = mat; g.visible = false;
+  g.add(collar, cap); g.userData.mat = mat; g.userData.cap = cap; g.visible = false;
   rig.add(g);
   return g;
 })();
+
+/* ---------- 2. the ticket: the result prints out of a slot under the belly ---------- */
+const TICKET_W = 1.4, TICKET_H = 0.88;
+const ticketPivot = new THREE.Group();
+const ticketMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85, side: THREE.DoubleSide });
+const ticket = new THREE.Mesh(new THREE.PlaneGeometry(TICKET_W, TICKET_H, 1, 8).translate(0, -TICKET_H / 2, 0), ticketMat);
+ticket.castShadow = true;
+const slot = new THREE.Group();
+slot.add(new THREE.Mesh(new THREE.BoxGeometry(TICKET_W + 0.12, 0.05, 0.04), new THREE.MeshStandardMaterial({ color: '#070707', roughness: 1 })));
+const lip = new THREE.Mesh(new THREE.BoxGeometry(TICKET_W + 0.22, 0.03, 0.06), new THREE.MeshPhysicalMaterial({ color: '#eeeef2', metalness: 1, roughness: 0.08 }));
+lip.position.set(0, -0.045, 0.01); slot.add(lip);
+ticketPivot.add(ticket);
+rig.add(slot, ticketPivot);
+const TILT = -1.25;                       // the sheet leaves the slot heading out and a little down
+const tk = { p: 0, target: 0, t0: 0, study: -1 };
+function placeTicket(belly, model) {
+  const on = !belly.isEmpty() && model === 'realistic';
+  slot.visible = ticketPivot.visible = on;
+  if (!on) return;
+  const y = belly.min.y - 0.07, z = belly.max.z + 0.005;
+  slot.position.set((belly.min.x + belly.max.x) / 2, y, z);
+  ticketPivot.position.set(slot.position.x, y, z - 0.01);
+  ticketPivot.rotation.x = TILT;
+}
+function ticketTexture(st) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 644;
+  const g = c.getContext('2d'), w = c.width, h = c.height;
+  g.fillStyle = '#f4ecdc'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#b8322a'; g.fillRect(0, 0, w, 92);
+  g.fillStyle = '#f4ecdc'; for (let x = 16; x < w; x += 32) { g.beginPath(); g.arc(x, 0, 7, 0, 7); g.fill(); }
+  g.fillStyle = '#f4ecdc'; g.font = '500 30px "Geist Mono"'; g.fillText('PORTFOLIO TICKET', 40, 62);
+  g.textAlign = 'right'; g.fillText(`NO. ${st.n}`, w - 40, 62); g.textAlign = 'left';
+  g.fillStyle = '#1a1714'; g.font = '800 64px Unbounded';
+  const words = st.title.toUpperCase().split(' '); let line = '', y = 200;
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (g.measureText(next).width > w - 80 && line) { g.fillText(line, 40, y); line = word; y += 76; } else line = next;
+  }
+  g.fillText(line, 40, y);
+  g.font = '500 28px "Geist Mono"'; g.fillStyle = '#5b5248';
+  g.fillText(`${(st.role ?? '').toUpperCase()}  ·  ${st.year ?? ''}`, 40, y + 64);
+  g.setLineDash([10, 10]); g.strokeStyle = '#1a1714'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(40, h - 120); g.lineTo(w - 40, h - 120); g.stroke();
+  g.fillStyle = '#1a1714'; g.font = '500 32px "Geist Mono"'; g.fillText('OPEN THE CASE STUDY  →', 40, h - 56);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+const ticketLink = document.getElementById('ticket');
+function printTicket(s) {
+  const st = studies[s];
+  ticketMat.map?.dispose(); ticketMat.map = ticketTexture(st); ticketMat.needsUpdate = true;
+  tk.study = s; tk.target = 1; tk.t0 = performance.now();
+  ticketLink.href = `index.html#/work/${st.slug}`;
+  ticketLink.textContent = `Open ${st.title}`;
+  ticketLink.hidden = false;
+}
+function tearTicket() { tk.target = 0; ticketLink.hidden = true; }
+const openTicket = () => { if (tk.p > 0.6 && tk.study >= 0) location.href = ticketLink.href; };
 
 /* ---------- load a shell ---------- */
 let shell = null, lever = null;
@@ -518,6 +589,7 @@ async function loadStyle(name) {
     const ao = o.material.aoMap;
     if (ao) ao.colorSpace = THREE.NoColorSpace;
     const src = o.material.name;
+    o.userData.src = src;
     if (['marquee', 'belly', 'info'].includes(src)) planarUV1(o.geometry);
     const m = look.kind === 'toon' ? toonMaterial(src, look) : look.kind === 'paint' ? paintMaterial(src, look, ao) : realisticMaterial(src, ao);
     if (m) o.material = m;
@@ -537,15 +609,20 @@ async function loadStyle(name) {
   }
   shell = gltf.scene;
   shell.updateMatrixWorld(true);
+  // Measure before parenting, so the boxes are in cabinet space, not turned with the rig.
+  const shellBox = new THREE.Box3().setFromObject(shell);
+  const bellyBox = new THREE.Box3();
+  shell.traverse((o) => { if (o.isMesh && o.userData.src === 'belly') bellyBox.expandByObject(o); });
   rig.add(shell);
+  placeTicket(bellyBox, look.model ?? name);
   lever = shell.getObjectByName('lever');
   RIGS[look.rig ?? name]();
   bulbs.visible = glass.visible = sweep.visible = (look.model ?? name) === 'realistic';
   dome.visible = !!look.dome;
   if (look.dome) {
-    const box = new THREE.Box3().setFromObject(shell);
+    const box = shellBox;
     dome.position.set((box.min.x + box.max.x) / 2 - 0.1, box.max.y - 0.04, (box.min.z + box.max.z) / 2);
-    dome.userData.mat.color.set(look.dome); dome.userData.mat.emissive.set(look.dome);
+    dome.userData.mat.color.set(look.dome);
   }
   await fontsReady;
   reels.forEach((r) => {
@@ -585,22 +662,54 @@ resize();
 
 /* ---------- drag to turn ---------- */
 let yaw = -0.32, yawVel = 0, dragging = false, lastX = 0, idle = 0;
-canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => { if (!dragging) return; yawVel = (e.clientX - lastX) * 0.006; yaw += yawVel; lastX = e.clientX; idle = 0; });
-canvas.addEventListener('pointerup', () => { dragging = false; });
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function hit(e, obj) {
+  if (!obj?.visible) return false;
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  return ray.intersectObject(obj, true).length > 0;
+}
+const pointer = { x: 0, y: 0, t: -1e9 };
+canvas.addEventListener('pointerdown', (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  if (FX.ticket && tk.p > 0.6 && hit(e, ticket)) { openTicket(); return; }
+  if (FX.lever && !reduced && hit(e, lever)) { lv.held = true; lv.y0 = e.clientY; lv.fired = false; canvas.style.cursor = 'grabbing'; return; }
+  dragging = true; lastX = e.clientX;
+});
+canvas.addEventListener('pointermove', (e) => {
+  pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; pointer.t = performance.now();
+  if (lv.held) {
+    // Drag down to pull. Past 80% of the travel the machine fires, like a real catch.
+    lv.a = THREE.MathUtils.clamp((e.clientY - lv.y0) * 0.0065, 0, 1.0); lv.v = 0;
+    if (!lv.fired && lv.a > 0.8) { lv.fired = true; pull(true); }
+    return;
+  }
+  if (dragging) { yawVel = (e.clientX - lastX) * 0.006; yaw += yawVel; lastX = e.clientX; idle = 0; return; }
+  if (e.pointerType === 'mouse') canvas.style.cursor = FX.ticket && tk.p > 0.6 && hit(e, ticket) ? 'pointer' : FX.lever && hit(e, lever) ? 'grab' : '';
+});
+const release = () => { dragging = false; if (lv.held) { lv.held = false; canvas.style.cursor = ''; } };
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
 
 /* ---------- the pull ---------- */
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const pullBtn = document.getElementById('pull');
 const result = document.getElementById('result');
 let busy = false, last = -1, leverT = -1, landed = -1;
+// 1. Lever with weight: a damped spring (angle a, velocity v) instead of a fixed tween.
+const lv = { a: 0, v: 0, held: false, y0: 0, fired: false, kick: -1 };
+const squash = { x: 0, v: 0 };
+let party = -1;                            // when the landing show started
 
-function pull() {
+function pull(byHand = false) {
   if (busy || !lever) return;
   busy = true; pullBtn.disabled = true; result.textContent = ''; landed = -1;
+  tearTicket(); party = -1;
+  if (FX.lever && !reduced) { if (!byHand) lv.kick = 0; squash.v = -1.6; }
   let s; do { s = Math.floor(Math.random() * studies.length); } while (s === last && studies.length > 1);
   last = s;
-  leverT = 0;
+  if (!FX.lever || reduced) leverT = 0;
   const now = performance.now();
   reels.forEach((r, i) => {
     const cell = s + (Math.random() < 0.5 ? 0 : studies.length);
@@ -609,19 +718,33 @@ function pull() {
     r.from = r.angle; r.to = base + Math.PI * 2 * Math.ceil((r.angle - base) / (Math.PI * 2) + turns);
     r.t0 = now + (reduced ? 0 : 160); r.dur = reduced ? 300 : 1300 + i * 380;
     r.spinning = true; r.stopT = 0;
+    r.vEnd = 0.15 * (r.to - r.from) / (r.dur / 1000);   // speed it still has when it hits the stop
   });
   setTimeout(() => {
     const st = studies[s];
     result.textContent = `Landed: ${st.n} ${st.title}`;
     landed = s;
     busy = false; pullBtn.disabled = false;
+    if (FX.ticket && ticketPivot.visible) { party = performance.now(); setTimeout(() => printTicket(s), reduced ? 0 : 450); }
   }, reduced ? 350 : 1300 + 2 * 380 + 300);
 }
-pullBtn.addEventListener('click', pull);
+pullBtn.addEventListener('click', () => pull());
 addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && tk.target) { tearTicket(); return; }
   if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); pull(); }
 });
-canvas.addEventListener('dblclick', pull);
+canvas.addEventListener('dblclick', () => pull());
+
+document.querySelectorAll('[data-fx]').forEach((b) => {
+  b.setAttribute('aria-pressed', String(FX[b.dataset.fx]));
+  b.addEventListener('click', () => {
+    FX[b.dataset.fx] = !FX[b.dataset.fx];
+    b.setAttribute('aria-pressed', String(FX[b.dataset.fx]));
+    if (!FX.ticket) { tearTicket(); party = -1; }
+    const p = new URLSearchParams(location.search); p.set('fx', Object.keys(FX).filter((k) => FX[k]).join(','));
+    history.replaceState(null, '', `?${p}`);
+  });
+});
 
 const ditherBtn = document.getElementById('dither');
 ditherBtn.addEventListener('click', () => {
@@ -639,10 +762,31 @@ function frame(now) {
   if (!dragging) {
     yawVel *= 0.92; yaw += yawVel;
     idle += dt;
-    if (!reduced && idle > 2.5) yaw += (-0.32 + Math.sin(now / 3200) * 0.12 - yaw) * 0.01;
+    if (!reduced && FX.idle && idle > 2.5) yaw += (-0.32 + Math.sin(now / 3200) * 0.12 - yaw) * 0.01;
     yaw = THREE.MathUtils.clamp(yaw, -1.1, 1.1);
   }
-  rig.rotation.y = yaw;
+  // 3. Idle: lean a little towards the cursor (eased), back to rest when it goes quiet.
+  const leanOn = FX.idle && !reduced && now - pointer.t < 4000 && !dragging;
+  lean.y += ((leanOn ? pointer.x * 0.16 : 0) - lean.y) * Math.min(1, dt * 3);
+  lean.x += ((leanOn ? pointer.y * 0.035 : 0) - lean.x) * Math.min(1, dt * 3);
+  rig.rotation.y = yaw + lean.y;
+  rig.rotation.x = lean.x;
+
+  // 1. Lever spring and the cabinet's squash, both integrated per frame.
+  if (lever && FX.lever && !reduced) {
+    if (lv.kick >= 0) {
+      lv.kick += dt * 1000; lv.a += (1 - lv.a) * Math.min(1, dt * 24);
+      if (lv.kick > 170) lv.kick = -1;
+    } else if (!lv.held) {
+      lv.v += (-150 * lv.a - 7 * lv.v) * dt; lv.a += lv.v * dt;
+    }
+    lever.rotation.x = lv.a * 0.95;
+  }
+  if (FX.lever && !reduced) {
+    squash.v += (-260 * squash.x - 13 * squash.v) * dt; squash.x += squash.v * dt;
+    const q = THREE.MathUtils.clamp(squash.x * 0.05, -0.04, 0.04);
+    rig.scale.set(1 - q * 0.5, 1 + q, 1 - q * 0.5);
+  } else rig.scale.set(1, 1, 1);
 
   if (lever && leverT >= 0) {
     leverT += dt * 1000;
@@ -658,13 +802,20 @@ function frame(now) {
       if (t >= 0) {
         const k = Math.min(t, 1);
         const prev = r.angle;
-        r.angle = r.from + (r.to - r.from) * (1 - Math.pow(1 - k, 3.2));
+        const ek = FX.lever && !reduced ? 0.85 * (1 - Math.pow(1 - k, 3.2)) + 0.15 * k : 1 - Math.pow(1 - k, 3.2);
+        r.angle = r.from + (r.to - r.from) * ek;
         r.mat.uniforms.uSpeed.value = Math.min(Math.abs(r.angle - prev) * 6, 1.2);
         if (k >= 1) { r.spinning = false; r.mat.uniforms.uSpeed.value = 0; r.stopT = now; }
       }
     }
-    const st = r.stopT && !reduced ? Math.min((now - r.stopT) / 380, 1) : 1;
-    r.mesh.rotation.x = r.angle - Math.sin(st * Math.PI) * 0.035 * (1 - st);
+    if (FX.lever && !reduced) {
+      // The reel hits its stop still moving, overshoots and settles: a damped sine.
+      const e = r.stopT ? (now - r.stopT) / 1000 : 9;
+      r.mesh.rotation.x = r.angle + (e < 1.5 ? (r.vEnd / 22) * Math.exp(-e * 6) * Math.sin(e * 22) : 0);
+    } else {
+      const st = r.stopT && !reduced ? Math.min((now - r.stopT) / 380, 1) : 1;
+      r.mesh.rotation.x = r.angle - Math.sin(st * Math.PI) * 0.035 * (1 - st);
+    }
   }
 
   // Buttons are the case indicators: the landed one glows, all of them flicker while spinning.
@@ -672,15 +823,40 @@ function frame(now) {
     const spin = busy && !reduced ? 0.4 + 0.4 * Math.sin(now / 90 + i * 1.3) : 0;
     m.emissiveIntensity = i === landed ? 1.6 : spin + (LOOK[style].kind !== 'toon' ? 0.05 : 0);
   });
+  // 2. Landing show: about 2.4s of beacon and a light wave across the marquee.
+  const show = party >= 0 && !reduced && now - party < 2400 ? (now - party) / 2400 : -1;
   if (bulbs.visible) {
     const speed = busy ? 45 : 140;
     for (let k = 0; k < bulbs.count; k++) {
-      const on = reduced ? 1 : ((Math.floor(now / speed) + k) % 3 === 0 ? 1 : 0.25);
+      let on;
+      if (reduced) on = 1;
+      else if (show >= 0) on = Math.sin(bulbX[k] * 14 - now / 60) > 0.2 ? 1.2 : 0.15;
+      else if (busy || FX.idle) on = (Math.floor(now / speed) + k) % 3 === 0 ? 1 : 0.25;
+      else on = 0.8;
       bulbs.setColorAt(k, tmpC.setScalar(on));
     }
     bulbs.instanceColor.needsUpdate = true;
   }
-  if (dome.visible) dome.userData.mat.emissiveIntensity = reduced ? 0.4 : (busy ? 0.6 + 0.5 * Math.sin(now / 70) : 0.3 + 0.15 * Math.sin(now / 900));
+  if (lit.marquee) lit.marquee.emissiveIntensity = show >= 0 ? 0.45 + 0.4 * (Math.sin(now / 80) > 0 ? 1 : 0) * (1 - show) : 0.45;
+  if (dome.visible) {
+    const cap = dome.userData.cap;
+    let glow;
+    if (reduced) glow = 0.4;
+    else if (show >= 0) { glow = 1.6; cap.rotation.y += dt * 14 * (1 - show * 0.6); }
+    else if (busy) glow = 0.6 + 0.5 * Math.sin(now / 70);
+    else glow = FX.idle ? 0.3 + 0.15 * Math.sin(now / 900) : 0.35;
+    dome.userData.mat.emissiveIntensity = glow;
+  }
+  // Ticket feed: printers move paper in small steps, so the slide is quantised.
+  if (ticketPivot.visible) {
+    if (tk.target === 1) {
+      const t = reduced ? 1 : Math.min((now - tk.t0) / 1100, 1);
+      tk.p = reduced ? 1 : Math.floor(ease(t) * 14) / 14;
+    } else tk.p = Math.max(0, tk.p - dt * 5);
+    ticket.visible = tk.p > 0.001;
+    ticket.position.y = (1 - tk.p) * TICKET_H;
+    ticketPivot.rotation.x = TILT + (reduced ? 0 : 0.06 * tk.p * Math.sin(now / 700));
+  }
   if (sweep.visible && !reduced) {
     const t = (now % 7000) / 1800;
     sweepTex.offset.x = t < 1 ? 1.6 - t * 3.2 : 9;
