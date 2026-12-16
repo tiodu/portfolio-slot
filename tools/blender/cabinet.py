@@ -511,6 +511,147 @@ def build_brutal():
     return cabinet, lever, buttons
 
 
+def build_tabletop():
+    """After a flat-illustration tabletop slot: a deep lower body with an open
+    tray, a button deck, the reel face above, a slanted marquee header and a
+    dome light on top. Lever on a round side hub."""
+    cols = {'teal': '#6cbccb', 'teal_lt': '#94d6e3', 'slate': '#3e6e8e', 'slate_dk': '#2f4a66', 'yellow': '#ffcc5c',
+            'orange': '#f25a0f', 'cavity': '#16202a', 'marquee': '#f25a0f', 'dome': '#ff7a3d'}
+    M = {n: material(n, c, rough=0.8) for n, c in cols.items()}
+    LM = {'lever_arm': material('lever_arm', '#3e6e8e'), 'knob': material('knob', '#f25a0f'),
+          'button': material('button', '#f25a0f')}
+    parts = []
+    e = 0.02
+    bw = 3.25
+    # Lower body: deeper than the top, its top surface is the deck.
+    low_top, low_front = 1.32, FACE_Z + 0.45
+    parts.append(box('lower', 0, (FEET + low_top) / 2, (low_front - D / 2) / 2, bw, low_top - FEET, low_front + D / 2, bevel=e, seg=2, mat=M['teal']))
+    # Deck lip: a lighter slab on the top front edge.
+    parts.append(box('deck', 0, low_top - 0.04, low_front - 0.32, bw, 0.08, 0.64, bevel=e, seg=2, mat=M['teal_lt']))
+    # Tray: an opening in the lower front, a dark well, and a sloped drawer lip.
+    lower = parts[0]
+    cut(lower, box('tray_cut', -0.25, 0.62, low_front, 2.3, 0.62, 0.9))
+    parts.append(box('tray_well', -0.25, 0.62, low_front - 0.45, 2.3, 0.62, 0.02, mat=M['slate_dk']))
+    lip = box('tray_lip', -0.25, 0.3, low_front + 0.2, 2.5, 0.14, 0.55, bevel=e, seg=2, mat=M['slate'])
+    tilt(lip, -8, (0, 0.3, low_front))
+    parts.append(lip)
+    # Slot plate beside the tray (a decorative ticket slot, no money).
+    parts.append(box('slot_plate', 1.2, 0.85, low_front + 0.02, 0.5, 0.3, 0.05, bevel=e, seg=2, mat=M['orange']))
+    parts.append(box('slot', 1.2, 0.85, low_front + 0.05, 0.34, 0.06, 0.03, mat=M['cavity']))
+    # Upper body with the reel face.
+    up_top = 3.12
+    parts.append(box('upper', 0, (low_top + up_top) / 2, 0, bw, up_top - low_top, D, bevel=e, seg=2, mat=M['teal']))
+    face = box('face', 0, (low_top + up_top) / 2 + 0.05, FACE_Z + 0.13, bw - 0.3, up_top - low_top - 0.2, 0.28, bevel=e, seg=2, mat=M['teal_lt'])
+    cut(face, box('win', 0, WIN_Y, PLATE_FRONT, WIN_W, WIN_H, 1.0))
+    parts.append(face)
+    parts.append(ring('win_frame', 0, WIN_Y, PLATE_FRONT - 0.02, PLATE_FRONT + 0.04, WIN_W + 0.2, WIN_H + 0.2, 0.1, 0.03, M['yellow']))
+    parts.append(box('cavity', 0, WIN_Y, FACE_Z - 0.01, WIN_W + 0.02, WIN_H + 0.02, 0.02, mat=M['cavity']))
+    # Header: a box whose front leans back, holding the marquee.
+    hd0, hd1 = up_top, up_top + 0.78
+    header = box('header', 0, (hd0 + hd1) / 2, 0.0, bw, hd1 - hd0, D, bevel=e, seg=2, mat=M['teal'])
+    parts.append(header)
+    mq = box('marquee_frame', 0, (hd0 + hd1) / 2 + 0.02, FACE_Z + 0.06, bw - 0.25, hd1 - hd0 - 0.08, 0.12, bevel=e, seg=2, mat=M['yellow'])
+    tilt(mq, 12, (0, hd0, FACE_Z))
+    parts.append(mq)
+    panel = box('marquee', 0, (hd0 + hd1) / 2 + 0.02, FACE_Z + 0.13, bw - 0.55, hd1 - hd0 - 0.28, 0.02, mat=M['marquee'])
+    tilt(panel, 12, (0, hd0, FACE_Z))
+    parts.append(panel)
+    # Dome light on a short drum.
+    parts.append(cyl_y('dome_base', 0, hd1 + 0.07, -0.1, 0.36, 0.14, verts=48, bevel=0.02, mat=M['slate']))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=0.32, location=V(0, hd1 + 0.14, -0.1))
+    dome = bpy.context.active_object
+    cut(dome, box('dome_cut', 0, hd1 + 0.14 - 0.5, -0.1, 1, 1, 1))
+    dome.data.materials.clear()          # the boolean leaves an empty slot behind
+    dome.data.materials.append(M['dome'])
+    for poly in dome.data.polygons:
+        poly.material_index = 0
+    bpy.context.view_layer.objects.active = dome
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    shade_smooth(dome, 60)
+    parts.append(dome)
+    # Lever hub: a round boss on the right side.
+    lx, ly = LEVER['x'], LEVER['y']
+    parts.append(cyl_x('boss', bw / 2 + 0.08, ly, 0.1, 0.28, 0.16, bevel=0.03, mat=M['slate']))
+    parts.append(cyl_x('hub', lx - 0.05, ly, 0.1, 0.16, 0.2, bevel=0.03, mat=M['slate_dk']))
+    for o in (dome,):
+        pass
+    cabinet = join(parts, 'cabinet')
+    lever = lever_parts(M, lx + 0.02, ly, 0.1, 1.6, LM['lever_arm'], LM['knob'])
+    buttons = []
+    for i, x in enumerate(IND_XS):
+        b = box(f'btn{i}', x * 1.55, low_top + 0.06, low_front - 0.3, 0.5, 0.1, 0.32, bevel=0.035, seg=3, mat=LM['button'])
+        b.name = f'btn{i}'
+        buttons.append(b)
+    return cabinet, lever, buttons
+
+
+def build_poster():
+    """After a screen-printed poster slot: front-on upright, a framed window
+    per reel, studded strips above and below, a rayed marquee topper, a row
+    of info panels, a flared foot. Built flat and chunky to be drawn in cel."""
+    cols = {'shell': '#2f6b57', 'trim': '#e3a83b', 'frame': '#e9dcc0', 'accent': '#c8553d', 'cream': '#f6efe0',
+            'stud': '#e3a83c', 'cavity': '#14140f', 'marquee': '#8db8c9', 'info': '#f6efe1', 'foot': '#1f3b33'}
+    M = {n: material(n, c, rough=0.8) for n, c in cols.items()}
+    LM = {'lever_arm': material('lever_arm', '#c8c8c8'), 'knob': material('knob', '#c8553d'),
+          'button': material('button', '#e3a83b')}
+    parts = []
+    e = 0.03
+    bw = 3.4
+    # Flared foot and the body.
+    parts.append(box('foot', 0, 0.12, 0.08, bw + 0.3, 0.24, D + 0.2, bevel=e, seg=3, mat=M['foot']))
+    parts.append(box('foot_lip', 0, 0.3, FACE_Z + 0.12, bw - 0.4, 0.12, 0.3, bevel=e, seg=3, mat=M['trim']))
+    body_top = 3.3
+    parts.append(box('body', 0, (0.24 + body_top) / 2, 0, bw, body_top - 0.24, D, bevel=0.08, seg=4, mat=M['shell']))
+    # Info row: three framed panels.
+    iy = 0.78
+    for k, (x, w) in enumerate(((-1.05, 0.9), (0, 1.0), (1.05, 0.9))):
+        parts.append(ring(f'info_frame{k}', x, iy, FACE_Z - 0.01, FACE_Z + 0.06, w + 0.1, 0.62, 0.06, 0.05, M['trim']))
+        parts.append(prism(f'info{k}', rrect(x, iy, w - 0.02, 0.52, 0.03, 0.03), FACE_Z - 0.02, FACE_Z + 0.02, mat=M['info']))
+    # Reel door: a raised panel with one window per reel.
+    dy0, dy1 = 1.3, body_top - 0.12
+    door = prism('door', rrect(0, (dy0 + dy1) / 2, bw - 0.24, dy1 - dy0, 0.12, 0.12), FACE_Z - 0.02, PLATE_FRONT, soften=0.03, mat=M['frame'])
+    for x in (-(REEL_W + GAP), 0, REEL_W + GAP):
+        cut(door, box('win', x, WIN_Y, PLATE_FRONT, REEL_W + 0.04, WIN_H, 1.0, bevel=0.06, seg=4))
+    parts.append(door)
+    for k, x in enumerate((-(REEL_W + GAP), 0, REEL_W + GAP)):
+        parts.append(ring(f'reel_frame{k}', x, WIN_Y, PLATE_FRONT - 0.01, PLATE_FRONT + 0.06, REEL_W + 0.16, WIN_H + 0.12, 0.07, 0.1, M['accent']))
+    parts.append(box('cavity', 0, WIN_Y, FACE_Z - 0.01, WIN_W + 0.02, WIN_H + 0.02, 0.02, mat=M['cavity']))
+    # Studded strips above and below the windows.
+    for sy in (WIN_Y + WIN_H / 2 + 0.17, WIN_Y - WIN_H / 2 - 0.17):
+        parts.append(prism('strip', rrect(0, sy, WIN_W - 0.1, 0.16, 0.08, 0.08), PLATE_FRONT - 0.01, PLATE_FRONT + 0.03, mat=M['cream']))
+        for k in range(13):
+            x = -WIN_W / 2 + 0.2 + k * (WIN_W - 0.4) / 12
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.035, location=V(x, sy, PLATE_FRONT + 0.03))
+            st = bpy.context.active_object
+            st.data.materials.append(M['stud'])
+            parts.append(st)
+    # Corner bolts on the door.
+    for bx in (-(bw / 2 - 0.3), bw / 2 - 0.3):
+        for byy in (dy0 + 0.17, dy1 - 0.17):
+            parts.append(cyl_z('bolt', bx, byy, PLATE_FRONT + 0.01, 0.06, 0.04, verts=24, bevel=0.01, mat=M['cream']))
+    # Topper with a rayed marquee.
+    ty0, ty1 = body_top + 0.05, body_top + 1.15
+    parts.append(box('top_band', 0, body_top + 0.02, 0, bw + 0.14, 0.1, D + 0.14, bevel=e, seg=3, mat=M['trim']))
+    parts.append(box('topper', 0, (ty0 + ty1) / 2, -0.05, bw + 0.04, ty1 - ty0, D - 0.1, bevel=0.08, seg=4, mat=M['shell']))
+    parts.append(ring('marquee_frame', 0, (ty0 + ty1) / 2, FACE_Z - 0.06, FACE_Z + 0.02, bw - 0.12, ty1 - ty0 - 0.12, 0.1, 0.1, M['accent']))
+    parts.append(prism('marquee', rrect(0, (ty0 + ty1) / 2, bw - 0.32, ty1 - ty0 - 0.32, 0.04, 0.04), FACE_Z - 0.08, FACE_Z - 0.03, mat=M['marquee']))
+    # Lever mount.
+    lx, ly = LEVER['x'], LEVER['y']
+    parts.append(box('mount', bw / 2 + 0.07, ly, 0.1, 0.16, 0.7, 0.4, bevel=0.04, seg=3, mat=M['trim']))
+    parts.append(cyl_x('hub', lx - 0.06, ly, 0.1, 0.15, 0.18, bevel=0.03, mat=M['accent']))
+    cabinet = join(parts, 'cabinet')
+    lever = lever_parts(M, lx + 0.02, ly, 0.1, 1.6, LM['lever_arm'], LM['knob'])
+    buttons = []
+    for i, x in enumerate(IND_XS):
+        b = cyl_z(f'btn{i}', x * 1.7, WIN_Y - WIN_H / 2 - 0.42, PLATE_FRONT + 0.02, 0.09, 0.08, verts=32, bevel=0.02, mat=LM['button'])
+        b.name = f'btn{i}'
+        buttons.append(b)
+    return cabinet, lever, buttons
+
+
 def unwrap(ob):
     bpy.ops.object.select_all(action='DESELECT')
     ob.select_set(True)
@@ -653,7 +794,7 @@ def main():
     ap.add_argument('--bake', action='store_true')
     ap.add_argument('--samples', type=int, default=64)
     ap.add_argument('--form', default='block', choices=['block', 'capsule', 'rake'])
-    ap.add_argument('--style', default='capsule', choices=['capsule', 'realistic', 'brutal'])
+    ap.add_argument('--style', default='capsule', choices=['capsule', 'realistic', 'brutal', 'tabletop', 'poster'])
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     global FORM
@@ -665,6 +806,10 @@ def main():
         cabinet, lever, buttons = build_realistic()
     elif a.style == 'brutal':
         cabinet, lever, buttons = build_brutal()
+    elif a.style == 'tabletop':
+        cabinet, lever, buttons = build_tabletop()
+    elif a.style == 'poster':
+        cabinet, lever, buttons = build_poster()
     else:
         cabinet, lever, _ = build()
     unwrap(cabinet)

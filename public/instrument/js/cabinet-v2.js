@@ -31,7 +31,29 @@ const PAL = {
 };
 
 const params = new URLSearchParams(location.search);
-let style = params.get('style') === 'brutal' ? 'brutal' : 'realistic';
+const STYLES = ['realistic', 'brutal', 'tabletop', 'poster'];
+let style = STYLES.includes(params.get('style')) ? params.get('style') : 'realistic';
+
+/* Per-direction looks. Toon directions list a colour per Blender material name. */
+const LOOK = {
+  realistic: { kind: 'pbr', reel: { a: PAL.ultra, b: PAL.volt, paper: PAL.paper, ink: PAL.ink }, pay: PAL.volt,
+    back: [PAL.paper, PAL.paper2, PAL.volt] },
+  brutal: { kind: 'toon', outline: 0.024, rig: 'hard', reel: { a: PAL.ultra, b: PAL.volt, paper: PAL.paper, ink: PAL.ink }, pay: PAL.volt,
+    back: [PAL.paper, PAL.paper2, PAL.volt],
+    colors: { slab: '#d9d4c8', mass: '#ece8df', frame: PAL.ultra, ledge: '#1a1a1a', bolt: '#1a1a1a', lever_ink: '#1a1a1a', cavity: '#0b0b0c', knob: PAL.volt, button: PAL.volt } },
+  // After the fast-food tabletop reference: teal and slate body, orange and butter-yellow details.
+  tabletop: { kind: 'toon', outline: 0.03, rig: 'flat', reel: { a: '#3e6e8e', b: '#f25a0f', c: '#ffcc5c', paper: '#fbeff4', ink: '#1a1a1a' }, pay: '#f25a0f',
+    back: ['#f25a0f', '#e24f0a', '#ffcc5c'],
+    colors: { teal: '#6cbccb', teal_lt: '#94d6e3', slate: '#3e6e8e', slate_dk: '#2f4a66', yellow: '#ffcc5c', orange: '#f25a0f', peach: '#ff9b6b',
+      cavity: '#16202a', lever_arm: '#3e6e8e', knob: '#f25a0f', button: '#f25a0f', dome: '#ff7a3d' },
+    art: { marquee: 'tabletop-marquee' }, glow: { dome: 0.5 } },
+  // After the screen-print poster, re-coloured with a natural palette: forest, sand, terracotta, mustard, sky.
+  poster: { kind: 'toon', outline: 0.028, rig: 'flat', reel: { a: '#2f6b57', b: '#c8553d', c: '#e3a83b', paper: '#f6efe0', ink: '#1b1b1b' }, pay: '#c8553d',
+    back: ['#f3ead7', '#e9dcc0', '#8db8c9'],
+    colors: { shell: '#2f6b57', frame: '#e9dcc0', accent: '#c8553d', trim: '#e3a83b', cream: '#f6efe0', stud: '#e3a83b', foot: '#1f3b33',
+      cavity: '#14140f', lever_arm: '#d9d4c8', knob: '#c8553d', button: '#e3a83b' },
+    art: { marquee: 'poster-marquee', info: 'poster-info' } },
+};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const canvas = document.getElementById('scene');
@@ -140,6 +162,15 @@ const toonRamp = (() => {
 })();
 
 const RIGS = {
+  flat: () => {
+    // Cel light: a high key for one clean shadow, a strong sky fill so colours stay flat and bright.
+    scene.environment = null;
+    key.color.set('#ffffff'); key.intensity = 2.4; key.position.set(-5, 10, 7);
+    key.shadow.radius = 1; renderer.shadowMap.type = THREE.PCFShadowMap;
+    ambient.color.set('#ffffff'); ambient.groundColor.set('#cfc8b8'); ambient.intensity = 1.9;
+    catcher.material.opacity = 0.38; blob.visible = false;
+    renderer.toneMappingExposure = 1.0;
+  },
   realistic: () => {
     scene.environment = studioEnv;
     key.color.set('#ffffff'); key.intensity = 1.4; key.position.set(-4, 9, 6);
@@ -147,7 +178,7 @@ const RIGS = {
     ambient.intensity = 0; catcher.material.opacity = 0.14; blob.visible = true;
     renderer.toneMappingExposure = 0.95;
   },
-  brutal: () => {
+  hard: () => {
     // Hard, low, warm key from the left; cool fill. One clean cast shadow.
     scene.environment = null;
     key.color.set('#fff1dc'); key.intensity = 3.2; key.position.set(-7, 8, 5);
@@ -160,6 +191,36 @@ const RIGS = {
 
 /* ---------- materials, by the names the Blender script gave them ---------- */
 const lit = { buttons: [], marquee: null, belly: null };
+
+function posterArt(kind) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = kind === 'poster-info' ? 512 : 320;
+  const g = c.getContext('2d'), w = c.width, h = c.height;
+  if (kind === 'tabletop-marquee') {
+    g.fillStyle = '#f25a0f'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ffcc5c';
+    for (let k = 0; k < 5; k++) { const x = 140 + k * 186; g.beginPath(); g.roundRect(x - 60, h * 0.25, 120, h * 0.5, 40); g.fill(); }
+    g.fillStyle = '#ff9b6b'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(140 + k * 186, h / 2, 26, 0, 7); g.fill(); }
+  } else if (kind === 'poster-marquee') {
+    g.fillStyle = '#8db8c9'; g.fillRect(0, 0, w, h);
+    const cx = w / 2, cy = h * 1.05;
+    for (let k = 0; k < 28; k++) {
+      g.fillStyle = k % 2 ? '#f6efe0' : '#c8553d';
+      const a0 = Math.PI + (k / 28) * Math.PI, a1 = Math.PI + ((k + 1) / 28) * Math.PI;
+      g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 1200, a0, a1); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#e3a83b'; g.beginPath(); g.arc(cx, cy, 170, 0, 7); g.fill();
+    g.strokeStyle = '#6b3d5a'; g.lineWidth = 16; g.beginPath(); g.arc(cx, cy, 200, Math.PI, 2 * Math.PI); g.stroke();
+    g.fillStyle = '#f6efe0';
+    for (const [x, r] of [[90, 70], [170, 55], [w - 90, 70], [w - 170, 55], [250, 40], [w - 250, 40]]) { g.beginPath(); g.arc(x, h - 10, r, 0, 7); g.fill(); }
+  } else {
+    g.fillStyle = '#f6efe0'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#e3a83b'; for (let k = 0; k < 6; k++) g.fillRect(0, 40 + k * 80, w, 28);
+    g.fillStyle = '#c8553d'; g.beginPath(); g.arc(w / 2, h / 2, 120, 0, 7); g.fill();
+    g.fillStyle = '#2f6b57'; g.beginPath(); g.arc(w / 2, h / 2, 60, 0, 7); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.channel = 1;
+  return t;
+}
 
 function artTexture(kind) {
   // Lit panel art, no text: a sunburst for the belly, stacked bands for the marquee.
@@ -215,18 +276,17 @@ function realisticMaterial(name, ao) {
   }
 }
 
-function brutalMaterial(name) {
-  const toon = (color) => new THREE.MeshToonMaterial({ color, gradientMap: toonRamp });
-  switch (name) {
-    case 'slab': return toon('#d9d4c8');
-    case 'mass': return toon('#ece8df');
-    case 'frame': return toon(PAL.ultra);
-    case 'ledge': case 'bolt': case 'lever_ink': return toon('#1a1a1a');
-    case 'cavity': return toon('#0b0b0c');
-    case 'knob': return toon(PAL.volt);
-    case 'button': { const m = new THREE.MeshToonMaterial({ color: PAL.volt, gradientMap: toonRamp, emissive: PAL.volt, emissiveIntensity: 0 }); lit.buttons.push(m); return m; }
-    default: return null;
+function toonMaterial(name, look) {
+  const ramp = { gradientMap: toonRamp };
+  if (look.art?.[name]) {
+    const map = posterArt(look.art[name]);
+    return new THREE.MeshToonMaterial({ ...ramp, map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.25 });
   }
+  const color = look.colors[name];
+  if (!color) return null;
+  const m = new THREE.MeshToonMaterial({ ...ramp, color, emissive: color, emissiveIntensity: look.glow?.[name] ?? 0 });
+  if (name === 'button') lit.buttons.push(m);
+  return m;
 }
 
 // Inverted-hull outline: a back-face copy pushed out along the normals, in ink.
@@ -240,22 +300,23 @@ const outlineMat = new THREE.ShaderMaterial({
 /* ---------- reels: one atlas per reel, eight cells, drawn on canvas ---------- */
 const CELL_W = 420, CELL_H = Math.round(CELL_W * ((2 * Math.PI * R) / CELLS) / REEL_W);
 
-function drawCell(g, x, y, s) {
+function drawCell(g, x, y, s, P) {
   // Placeholder thumbnail: an abstract composition per study, until Eduardo's real ones land.
   const w = CELL_W, h = CELL_H;
   g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+  const C = P.c ?? P.b;
   const looks = [
-    () => { g.fillStyle = PAL.ultra; g.fillRect(0, 0, w, h); g.fillStyle = PAL.volt; g.beginPath(); g.arc(w * 0.74, h * 0.6, h * 0.3, 0, 7); g.fill(); },
-    () => { g.fillStyle = PAL.paper; g.fillRect(0, 0, w, h); g.fillStyle = PAL.ink;
+    () => { g.fillStyle = P.a; g.fillRect(0, 0, w, h); g.fillStyle = P.b; g.beginPath(); g.arc(w * 0.74, h * 0.6, h * 0.3, 0, 7); g.fill(); },
+    () => { g.fillStyle = P.paper; g.fillRect(0, 0, w, h); g.fillStyle = P.ink;
       for (let k = 0; k < 6; k++) g.fillRect(w * 0.55 + k * 26, h * 0.2, 14, h * 0.6); },
-    () => { g.fillStyle = PAL.volt; g.fillRect(0, 0, w, h);
-      g.fillStyle = PAL.ink; g.beginPath(); g.moveTo(w * 0.58, h * 0.82); g.lineTo(w * 0.94, h * 0.82); g.lineTo(w * 0.76, h * 0.22); g.fill(); },
-    () => { g.fillStyle = PAL.ink; g.fillRect(0, 0, w, h); g.strokeStyle = PAL.volt; g.lineWidth = 10;
+    () => { g.fillStyle = C; g.fillRect(0, 0, w, h);
+      g.fillStyle = P.ink; g.beginPath(); g.moveTo(w * 0.58, h * 0.82); g.lineTo(w * 0.94, h * 0.82); g.lineTo(w * 0.76, h * 0.22); g.fill(); },
+    () => { g.fillStyle = P.ink; g.fillRect(0, 0, w, h); g.strokeStyle = P.b; g.lineWidth = 10;
       for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(w * 0.78, h * 0.5, 22 + k * 24, 0, 7); g.stroke(); } },
   ];
   looks[s % looks.length]();
   const st = studies[s];
-  g.fillStyle = s === 0 || s === 3 ? PAL.paper : PAL.ink;
+  g.fillStyle = s === 0 || s === 3 ? P.paper : P.ink;
   g.font = `800 ${Math.round(h * 0.42)}px Unbounded`;
   g.fillText(st?.n ?? String(s + 1).padStart(2, '0'), 24, h * 0.62);
   g.font = '500 22px "Geist Mono"';
@@ -263,11 +324,11 @@ function drawCell(g, x, y, s) {
   g.restore();
 }
 
-function reelAtlas() {
+function reelAtlas(P) {
   const c = document.createElement('canvas');
   c.width = CELL_W; c.height = CELL_H * CELLS;
   const g = c.getContext('2d');
-  for (let k = 0; k < CELLS; k++) drawCell(g, 0, (CELLS - 1 - k) * CELL_H, k % studies.length);
+  for (let k = 0; k < CELLS; k++) drawCell(g, 0, (CELLS - 1 - k) * CELL_H, k % studies.length, P);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -377,7 +438,7 @@ const bulbs = (() => {
 let shell = null, lever = null;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const fontsReady = Promise.all([document.fonts.load('800 40px Unbounded'), document.fonts.load('500 20px "Geist Mono"')]);
-const atlasReady = fontsReady.then(() => reels.forEach((r) => (r.mat.uniforms.map.value = reelAtlas())));
+const atlasReady = fontsReady;
 
 async function loadStyle(name) {
   const gltf = await new Promise((res, rej) => loader.load(`models/cabinet-${name}.glb`, res, undefined, rej));
@@ -386,17 +447,18 @@ async function loadStyle(name) {
     shell.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose?.(); } });
   }
   lit.buttons = []; lit.marquee = lit.belly = null;
+  const look = LOOK[name];
   const outlines = [];
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
     const ao = o.material.aoMap;
     if (ao) ao.colorSpace = THREE.NoColorSpace;
     const src = o.material.name;
-    if (src === 'marquee' || src === 'belly') planarUV1(o.geometry);
-    const m = name === 'brutal' ? brutalMaterial(src) : realisticMaterial(src, ao);
+    if (['marquee', 'belly', 'info'].includes(src)) planarUV1(o.geometry);
+    const m = look.kind === 'toon' ? toonMaterial(src, look) : realisticMaterial(src, ao);
     if (m) o.material = m;
     o.castShadow = true; o.receiveShadow = true;
-    if (name === 'brutal' && src !== 'cavity') outlines.push(o);
+    if (look.kind === 'toon' && src !== 'cavity') outlines.push(o);
   });
   // Hulls go beside their mesh (not inside it): gltfpack puts a dequantisation
   // scale on mesh nodes, and a child would get that scale twice.
@@ -404,7 +466,7 @@ async function loadStyle(name) {
   for (const o of outlines) {
     const mat = outlineMat.clone();
     const ws = new THREE.Vector3(); o.getWorldScale(ws);
-    mat.uniforms.uW.value = 0.024 / ws.x;            // push in local units, so divide out the node scale
+    mat.uniforms.uW.value = look.outline / ws.x;            // push in local units, so divide out the node scale
     const hull = new THREE.Mesh(o.geometry, mat);
     hull.position.copy(o.position); hull.quaternion.copy(o.quaternion); hull.scale.copy(o.scale);
     o.parent.add(hull);
@@ -412,10 +474,19 @@ async function loadStyle(name) {
   shell = gltf.scene;
   rig.add(shell);
   lever = shell.getObjectByName('lever');
-  RIGS[name]();
+  RIGS[look.rig ?? name]();
   bulbs.visible = glass.visible = sweep.visible = name === 'realistic';
-  reels.forEach((r) => (r.mat.uniforms.uSteps.value = name === 'brutal' ? 3 : 0));
+  await fontsReady;
+  reels.forEach((r) => {
+    r.mat.uniforms.map.value?.dispose();
+    r.mat.uniforms.map.value = reelAtlas(look.reel);
+    r.mat.uniforms.uSteps.value = look.kind === 'toon' ? 3 : 0;
+  });
+  payline.material.color.set(look.pay); payline.material.emissive.set(look.pay);
+  const bu = backdrop.material.uniforms;
+  bu.uPaper.value.set(look.back[0]); bu.uMid.value.set(look.back[1]); bu.uInk.value.set(look.back[2]);
   style = name;
+  document.documentElement.dataset.style = name;
   document.querySelectorAll('[data-style]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === name)));
   const p = new URLSearchParams(location.search); p.set('style', name); history.replaceState(null, '', `?${p}`);
 }
@@ -423,12 +494,12 @@ async function loadStyle(name) {
 document.querySelectorAll('[data-style]').forEach((b) => b.addEventListener('click', () => loadStyle(b.dataset.style)));
 
 /* ---------- framing ---------- */
-const target = new THREE.Vector3(0.15, 2.0, 0);
+const target = new THREE.Vector3(0.15, 2.15, 0);
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  const fitH = 5.6, fitW = camera.aspect < 0.8 ? 4.5 : 5.2;
+  const fitH = 6.0, fitW = camera.aspect < 0.8 ? 4.6 : 5.2;
   const vfov = THREE.MathUtils.degToRad(camera.fov);
   const dist = Math.max(fitH / 2 / Math.tan(vfov / 2), fitW / 2 / (Math.tan(vfov / 2) * camera.aspect)) * 1.1;
   camera.position.set(target.x + dist * 0.18, target.y + dist * 0.12, dist);
