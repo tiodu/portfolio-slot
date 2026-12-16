@@ -34,7 +34,7 @@ export function createFallback({ slot, studies, reduced }) {
     reel.querySelector('.fb-num').textContent = studies[i].n;
     reel.querySelector('.fb-label').textContent = studies[i].reelLabel;
   }
-  [3, 0, 1].forEach((i, r) => set(reels[r], i));
+  [studies.length - 1, 0, 1 % studies.length].forEach((i, r) => set(reels[r], i));
 
   return {
     fallback: true,

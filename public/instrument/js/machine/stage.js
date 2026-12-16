@@ -59,8 +59,10 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   // Build the object.
   const machine = new THREE.Group();
   scene.add(machine);
-  if (studies.length * 2 !== CORE.cells) {
-    throw new Error(`The reels have ${CORE.cells} cells (each study twice), so they show ${CORE.cells / 2} studies, not ${studies.length}.`);
+  // studies: the ones on the machine, in slot order. Every index the
+  // stage takes or gives (spin target, jump, LEDs) is a slot in this list.
+  if (studies.length < 1 || studies.length > CORE.cells) {
+    throw new Error(`The reels have ${CORE.cells} cells, so they hold 1 to ${CORE.cells} studies, not ${studies.length}.`);
   }
   let cabinet, cells, reels, lever;
   // The cabinet, with the core's reels and lever on it.
@@ -82,7 +84,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     cells.textures.forEach((t) => renderer.initTexture(t));
   }
   assemble();
-  reels.show([3, 0, 1]);
+  reels.show([studies.length - 1, 0, 1 % studies.length]);
   let study = 0;                       // the study on the middle reel, for framing
 
   // ------------------------------------------------------------------ view

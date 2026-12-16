@@ -1,7 +1,7 @@
 /*
  * Concept: a build is a pure function of a spec.
  * The cabinet is a fixed core (CORE: the reel window, the reels, the lever,
- * four indicator slots, the payline and glass, the label zones and an
+ * an indicator per study, the payline and glass, the label zones and an
  * envelope) plus slots. The stage passes a spec (`{ body, top, finish, ... }`)
  * and buildCabinet() turns that data into meshes, picking parts from small
  * registries. Same spec in, same cabinet out, and dispose() frees
@@ -37,8 +37,8 @@ export const CORE = (() => {
     reelXs: [-(reelW + gap), 0, reelW + gap],
     // Lever on the right: same pivot and travel in every theme.
     lever: { x: W / 2 + 0.22, y: FEET + H * 0.42, length: 1.55, mountX: W / 2 + 0.06 },
-    // Four indicator slots, one per case. setLed() drives them; the theme picks their look.
-    indicators: { xs: [-0.54, -0.18, 0.18, 0.54], y: winY - winH / 2 - 0.3, z: plateFront + 0.012 },
+    // One indicator per study on the machine (see indicatorXs). setLed() drives them.
+    indicators: { y: winY - winH / 2 - 0.3, z: plateFront + 0.012 },
     // Where the printed titles and numbers go.
     labels: {
       z: plateFront + 0.0015,
@@ -128,10 +128,19 @@ const BASES = {
   },
 };
 
+/* Indicator positions for n studies, centred under the window: 0.36
+   apart, closer when there are more, so the row never reaches the CASE
+   and PULL LEVER labels at the window's edges. */
+export function indicatorXs(n) {
+  const gap = n > 1 ? Math.min(0.36, 1.4 / (n - 1)) : 0;
+  return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * gap);
+}
+
 const INDICATORS = {
   // A small lamp per slot, lit in the accent colour.
-  led({ group, colors }) {
-    const { xs, y, z } = CORE.indicators;
+  led({ group, colors, count }) {
+    const { y, z } = CORE.indicators;
+    const xs = indicatorXs(count);
     const off = new THREE.MeshStandardMaterial({ color: '#3a3836', roughness: 0.4 });
     const on = new THREE.MeshStandardMaterial({ color: colors.accent, emissive: colors.accent, emissiveIntensity: 1.6, roughness: 0.3, toneMapped: false });
     const geo = new THREE.CylinderGeometry(0.034, 0.034, 0.03, 20).rotateX(Math.PI / 2);
@@ -162,7 +171,7 @@ const GRILLES = {
 /* Printed graphics in the label zones: the nameplate, the indicator
    numbers and the small print, in the decal font. */
 function printDecals({ group, spec, colors, count, renderer }) {
-  const { labels: L, winW, indicators } = CORE;
+  const { labels: L, winW } = CORE;
   const { weight } = spec.decals;
   const font = colors.fonts?.[spec.decals.font] ?? spec.decals.font;
   const face = (px) => `${weight} ${px}px ${font}`;
@@ -188,7 +197,7 @@ function printDecals({ group, spec, colors, count, renderer }) {
     x.font = face(52);
     x.textBaseline = 'middle';
     x.textAlign = 'center';
-    indicators.xs.forEach((lx, i) => x.fillText(`0${i + 1}`, (lx / winW + 0.5) * w, h * 0.78));
+    indicatorXs(count).forEach((lx, i) => x.fillText(String(i + 1).padStart(2, '0'), (lx / winW + 0.5) * w, h * 0.78));
     x.textAlign = 'left';
     x.globalAlpha = 0.62;
     x.fillText('CASE', 0, h * 0.3);

@@ -5,7 +5,7 @@
  * Elements marked data-reveal enter in a stagger; the element marked
  * data-flip is the numeral that arrives from the reel.
  */
-import { studies, awards, TODO } from '../content.js';
+import { studies, awards, TODO, nextOnMachine } from '../content.js';
 import { dur, cssEase } from '../tokens.js';
 import { animate } from '../motion.js';
 
@@ -21,7 +21,7 @@ function placeholder(label, kind = '') {
 
 export function renderCase(index) {
   const s = studies[index];
-  const next = studies[(index + 1) % studies.length];
+  const next = studies[nextOnMachine(index)];
   const awardsBlock = s.awards ? `
     <section class="cs-section cs-awards" aria-labelledby="cs-awards" data-reveal>
       <h2 id="cs-awards" class="cs-h mono">Recognition</h2>
@@ -34,7 +34,7 @@ export function renderCase(index) {
   return `
   <article class="cs" aria-labelledby="cs-title">
     <header class="cs-hero">
-      <p class="cs-kicker mono" data-reveal>Case study ${s.n} of 0${studies.length}</p>
+      <p class="cs-kicker mono" data-reveal>Case study ${s.n} of ${String(studies.length).padStart(2, '0')}</p>
       <span class="cs-numeral" data-flip aria-hidden="true">${s.n}</span>
       <h1 id="cs-title" class="cs-title" tabindex="-1" data-reveal>${s.title}</h1>
       <p class="cs-summary" data-reveal>${val(s.summary ?? TODO)}</p>
