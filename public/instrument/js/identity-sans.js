@@ -8,6 +8,27 @@
  */
 
 export const directions = {
+  locked: {
+    label: 'Locked',
+    pitch: 'The pick: Volt colours with Arcade type. Sand paper, ink, volt yellow-green, ultramarine for links and detail.',
+    fonts: 'Unbounded 800 + Hanken Grotesk',
+    top: 'flat',
+    tokens: {
+      'font-display': '"Unbounded", "Arial Black", sans-serif',
+      'font-body': '"Hanken Grotesk", system-ui, sans-serif',
+      'hl-weight': '800', 'hl-stretch': '100%', 'hl-track': '-0.03em', 'hl-lead': '0.92',
+      'hl-size': '16.4cqi', 'hl-size-wide': '7.2cqi', 'body-stretch': '100%',
+      'paper': '#f2f0ea', 'paper-2': '#e4e0d5', 'ink': '#121212', 'ink-2': '#57544c',
+      'rule': 'rgba(18, 18, 18, 0.11)', 'accent': '#d7ff3a', 'accent-ink': '#121212', 'accent-edge': '#121212',
+      'backdrop': '#161616',
+      'pop-1': '#d7ff3a', 'pop-2': '#2b3dff', 'pop-3': '#121212',
+    },
+    cabinet: {
+      'cab-body': '#2b3dff', 'cab-face': '#f2f0ea', 'cab-reel': '#ffffff', 'cab-line': '#121212',
+      'cab-knob': '#d7ff3a', 'cab-light': '#d7ff3a', 'cab-marquee': '#d7ff3a', 'cab-detail': '#d7ff3a',
+    },
+    swatches: { paper: 'Sand', ink: 'Ink', 'pop-1': 'Volt', 'pop-2': 'Ultramarine' },
+  },
   volt: {
     label: 'Volt',
     pitch: 'Calm and wide, Ramp-style restraint: one family, medium weight. Sand paper, ink, a volt yellow-green and one ultramarine.',
@@ -181,7 +202,7 @@ const root = document.documentElement;
 const compare = document.getElementById('compare');
 const switchView = document.getElementById('switch');
 const params = new URLSearchParams(location.search);
-let current = directions[params.get('direction')] ? params.get('direction') : 'volt';
+let current = directions[params.get('direction')] ? params.get('direction') : 'locked';
 
 for (const name of names) {
   const stage = document.createElement('div');
