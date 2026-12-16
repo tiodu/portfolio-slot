@@ -31,24 +31,32 @@ const PAL = {
 };
 
 const params = new URLSearchParams(location.search);
-const STYLES = ['realistic', 'brutal', 'tabletop', 'poster'];
+const STYLES = ['realistic', 'chrome', 'brutal', 'tabletop', 'poster'];
 let style = STYLES.includes(params.get('style')) ? params.get('style') : 'realistic';
 
 /* Per-direction looks. Toon directions list a colour per Blender material name. */
 const LOOK = {
   realistic: { kind: 'pbr', reel: { a: PAL.ultra, b: PAL.volt, paper: PAL.paper, ink: PAL.ink }, pay: PAL.volt,
     back: [PAL.paper, PAL.paper2, PAL.volt] },
+  // The realistic shell after the chrome tabletop reference: brushed steel, warm black, oxblood red, old gold.
+  chrome: { kind: 'paint', model: 'realistic', rig: 'realistic', dome: '#b8322a',
+    reel: { a: '#b8322a', b: '#c8963e', c: '#2f6266', paper: '#f4ecdc', ink: '#1a1714' }, pay: '#d0473a',
+    back: ['#4f9599', '#447f83', '#2f6266'],
+    metal: { body: 0.14, plinth: 0.22, chrome: 0.06, lever_chrome: 0.06 },
+    colors: { body: '#eceef2', plinth: '#c4c8ce', chrome: '#eeeef2', lever_chrome: '#eeeef2', door: '#1c1814', deck: '#1c1814',
+      cavity: '#0b0b0c', knob: '#b8322a', button: '#b8322a' },
+    art: { marquee: 'chrome-marquee', belly: 'chrome-belly' } },
   brutal: { kind: 'toon', outline: 0.024, rig: 'hard', reel: { a: PAL.ultra, b: PAL.volt, paper: PAL.paper, ink: PAL.ink }, pay: PAL.volt,
     back: [PAL.paper, PAL.paper2, PAL.volt],
     colors: { slab: '#d9d4c8', mass: '#ece8df', frame: PAL.ultra, ledge: '#1a1a1a', bolt: '#1a1a1a', lever_ink: '#1a1a1a', cavity: '#0b0b0c', knob: PAL.volt, button: PAL.volt } },
   // After the fast-food tabletop reference: teal and slate body, orange and butter-yellow details.
-  tabletop: { kind: 'paint', rig: 'realistic', metal: ['lever_arm'], reel: { a: '#3e6e8e', b: '#f25a0f', c: '#ffcc5c', paper: '#fbeff4', ink: '#1a1a1a' }, pay: '#f25a0f',
+  tabletop: { kind: 'paint', rig: 'realistic', metal: { lever_arm: 0.12 }, reel: { a: '#3e6e8e', b: '#f25a0f', c: '#ffcc5c', paper: '#fbeff4', ink: '#1a1a1a' }, pay: '#f25a0f',
     back: ['#f25a0f', '#e24f0a', '#ffcc5c'],
     colors: { teal: '#6cbccb', teal_lt: '#94d6e3', slate: '#3e6e8e', slate_dk: '#2f4a66', yellow: '#ffcc5c', orange: '#f25a0f', peach: '#ff9b6b',
       cavity: '#16202a', lever_arm: '#3e6e8e', knob: '#f25a0f', button: '#f25a0f', dome: '#ff7a3d' },
     art: { marquee: 'tabletop-marquee' }, glow: { dome: 0.5 } },
   // After the screen-print poster, re-coloured with a natural palette: forest, sand, terracotta, mustard, sky.
-  poster: { kind: 'paint', rig: 'realistic', metal: ['lever_arm', 'stud'], reel: { a: '#2f6b57', b: '#c8553d', c: '#e3a83b', paper: '#f6efe0', ink: '#1b1b1b' }, pay: '#c8553d',
+  poster: { kind: 'paint', rig: 'realistic', metal: { lever_arm: 0.12, stud: 0.2 }, reel: { a: '#2f6b57', b: '#c8553d', c: '#e3a83b', paper: '#f6efe0', ink: '#1b1b1b' }, pay: '#c8553d',
     back: ['#f3ead7', '#e9dcc0', '#8db8c9'],
     colors: { shell: '#2f6b57', frame: '#e9dcc0', accent: '#c8553d', trim: '#e3a83b', cream: '#f6efe0', stud: '#e3a83b', foot: '#1f3b33',
       cavity: '#14140f', lever_arm: '#d9d4c8', knob: '#c8553d', button: '#e3a83b' },
@@ -200,6 +208,29 @@ function posterArt(kind) {
     g.fillStyle = '#ffcc5c';
     for (let k = 0; k < 5; k++) { const x = 140 + k * 186; g.beginPath(); g.roundRect(x - 60, h * 0.25, 120, h * 0.5, 40); g.fill(); }
     g.fillStyle = '#ff9b6b'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(140 + k * 186, h / 2, 26, 0, 7); g.fill(); }
+  } else if (kind === 'chrome-marquee') {
+    // A dark board of warm lamps, a cream badge in the middle. No words.
+    g.fillStyle = '#15120f'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 42; x++) {
+      g.fillStyle = (x + y) % 3 ? '#e8b04a' : '#fff1c4';
+      g.beginPath(); g.arc(18 + x * 24, 34 + y * 42, 7, 0, 7); g.fill();
+    }
+    g.fillStyle = '#f4ecdc'; g.beginPath(); g.ellipse(w / 2, h / 2, 150, 78, 0, 0, 7); g.fill();
+    g.strokeStyle = '#b8322a'; g.lineWidth = 18; g.stroke();
+    g.fillStyle = '#2f6266'; g.beginPath(); g.ellipse(w / 2, h / 2, 70, 30, 0, 0, 7); g.fill();
+  } else if (kind === 'chrome-belly') {
+    // Old-gold panel: a red starburst and a dark inset of project tiles.
+    g.fillStyle = '#c8963e'; g.fillRect(0, 0, w, h);
+    const cx = 150, cy = h / 2;
+    g.fillStyle = '#b8322a'; g.beginPath();
+    for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2, r = k % 2 ? 70 : 130; g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+    g.closePath(); g.fill();
+    g.fillStyle = '#f4ecdc'; g.beginPath(); g.arc(cx, cy, 52, 0, 7); g.fill();
+    g.fillStyle = '#15120f'; g.beginPath(); g.roundRect(320, 40, 660, h - 80, 18); g.fill();
+    const tiles = ['#b8322a', '#e8b04a', '#f4ecdc', '#2f6266'];
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 8; x++) {
+      g.fillStyle = tiles[(x + y * 3) % 4]; g.beginPath(); g.roundRect(345 + x * 78, 62 + y * 68, 60, 50, 8); g.fill();
+    }
   } else if (kind === 'poster-marquee') {
     g.fillStyle = '#8db8c9'; g.fillRect(0, 0, w, h);
     const cx = w / 2, cy = h * 1.05;
@@ -300,7 +331,7 @@ function paintMaterial(name, look, ao) {
   const color = look.colors[name];
   if (!color) return null;
   if (name === 'cavity') return new THREE.MeshStandardMaterial({ ...b, color, roughness: 0.95 });
-  if (look.metal?.includes(name)) return new THREE.MeshPhysicalMaterial({ ...b, color, metalness: 1, roughness: 0.12 });
+  if (look.metal?.[name] !== undefined) return new THREE.MeshPhysicalMaterial({ ...b, color, metalness: 1, roughness: look.metal[name] });
   const glow = look.glow?.[name] ?? (name === 'button' || name === 'knob' ? 0.05 : 0);
   const m = new THREE.MeshPhysicalMaterial({ ...b, color, roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.08, emissive: color, emissiveIntensity: glow });
   if (name === 'button') lit.buttons.push(m);
@@ -452,6 +483,21 @@ const bulbs = (() => {
   return mesh;
 })();
 
+// Glass dome lamp on top (chrome style): a chrome collar and a red cap that breathes.
+const dome = (() => {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshPhysicalMaterial({ color: '#b8322a', roughness: 0.12, clearcoat: 1, emissive: '#b8322a', emissiveIntensity: 0.3 });
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.3, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat);
+  cap.scale.y = 0.55; cap.position.y = 0.08;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.09, 40),
+    new THREE.MeshPhysicalMaterial({ color: '#eeeef2', metalness: 1, roughness: 0.08 }));
+  collar.position.y = 0.045;
+  cap.castShadow = collar.castShadow = true;
+  g.add(collar, cap); g.userData.mat = mat; g.visible = false;
+  rig.add(g);
+  return g;
+})();
+
 /* ---------- load a shell ---------- */
 let shell = null, lever = null;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -459,7 +505,7 @@ const fontsReady = Promise.all([document.fonts.load('800 40px Unbounded'), docum
 const atlasReady = fontsReady;
 
 async function loadStyle(name) {
-  const gltf = await new Promise((res, rej) => loader.load(`models/cabinet-${name}.glb`, res, undefined, rej));
+  const gltf = await new Promise((res, rej) => loader.load(`models/cabinet-${LOOK[name].model ?? name}.glb`, res, undefined, rej));
   if (shell) {
     rig.remove(shell);
     shell.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose?.(); } });
@@ -490,10 +536,17 @@ async function loadStyle(name) {
     o.parent.add(hull);
   }
   shell = gltf.scene;
+  shell.updateMatrixWorld(true);
   rig.add(shell);
   lever = shell.getObjectByName('lever');
   RIGS[look.rig ?? name]();
-  bulbs.visible = glass.visible = sweep.visible = name === 'realistic';
+  bulbs.visible = glass.visible = sweep.visible = (look.model ?? name) === 'realistic';
+  dome.visible = !!look.dome;
+  if (look.dome) {
+    const box = new THREE.Box3().setFromObject(shell);
+    dome.position.set((box.min.x + box.max.x) / 2 - 0.1, box.max.y - 0.04, (box.min.z + box.max.z) / 2);
+    dome.userData.mat.color.set(look.dome); dome.userData.mat.emissive.set(look.dome);
+  }
   await fontsReady;
   reels.forEach((r) => {
     r.mat.uniforms.map.value?.dispose();
@@ -617,7 +670,7 @@ function frame(now) {
   // Buttons are the case indicators: the landed one glows, all of them flicker while spinning.
   lit.buttons.forEach((m, i) => {
     const spin = busy && !reduced ? 0.4 + 0.4 * Math.sin(now / 90 + i * 1.3) : 0;
-    m.emissiveIntensity = i === landed ? 1.6 : spin + (style === 'realistic' ? 0.05 : 0);
+    m.emissiveIntensity = i === landed ? 1.6 : spin + (LOOK[style].kind !== 'toon' ? 0.05 : 0);
   });
   if (bulbs.visible) {
     const speed = busy ? 45 : 140;
@@ -627,6 +680,7 @@ function frame(now) {
     }
     bulbs.instanceColor.needsUpdate = true;
   }
+  if (dome.visible) dome.userData.mat.emissiveIntensity = reduced ? 0.4 : (busy ? 0.6 + 0.5 * Math.sin(now / 70) : 0.3 + 0.15 * Math.sin(now / 900));
   if (sweep.visible && !reduced) {
     const t = (now % 7000) / 1800;
     sweepTex.offset.x = t < 1 ? 1.6 - t * 3.2 : 9;
