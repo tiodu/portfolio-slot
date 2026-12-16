@@ -42,13 +42,13 @@ const LOOK = {
     back: [PAL.paper, PAL.paper2, PAL.volt],
     colors: { slab: '#d9d4c8', mass: '#ece8df', frame: PAL.ultra, ledge: '#1a1a1a', bolt: '#1a1a1a', lever_ink: '#1a1a1a', cavity: '#0b0b0c', knob: PAL.volt, button: PAL.volt } },
   // After the fast-food tabletop reference: teal and slate body, orange and butter-yellow details.
-  tabletop: { kind: 'toon', outline: 0.03, rig: 'flat', reel: { a: '#3e6e8e', b: '#f25a0f', c: '#ffcc5c', paper: '#fbeff4', ink: '#1a1a1a' }, pay: '#f25a0f',
+  tabletop: { kind: 'paint', rig: 'realistic', metal: ['lever_arm'], reel: { a: '#3e6e8e', b: '#f25a0f', c: '#ffcc5c', paper: '#fbeff4', ink: '#1a1a1a' }, pay: '#f25a0f',
     back: ['#f25a0f', '#e24f0a', '#ffcc5c'],
     colors: { teal: '#6cbccb', teal_lt: '#94d6e3', slate: '#3e6e8e', slate_dk: '#2f4a66', yellow: '#ffcc5c', orange: '#f25a0f', peach: '#ff9b6b',
       cavity: '#16202a', lever_arm: '#3e6e8e', knob: '#f25a0f', button: '#f25a0f', dome: '#ff7a3d' },
     art: { marquee: 'tabletop-marquee' }, glow: { dome: 0.5 } },
   // After the screen-print poster, re-coloured with a natural palette: forest, sand, terracotta, mustard, sky.
-  poster: { kind: 'toon', outline: 0.028, rig: 'flat', reel: { a: '#2f6b57', b: '#c8553d', c: '#e3a83b', paper: '#f6efe0', ink: '#1b1b1b' }, pay: '#c8553d',
+  poster: { kind: 'paint', rig: 'realistic', metal: ['lever_arm', 'stud'], reel: { a: '#2f6b57', b: '#c8553d', c: '#e3a83b', paper: '#f6efe0', ink: '#1b1b1b' }, pay: '#c8553d',
     back: ['#f3ead7', '#e9dcc0', '#8db8c9'],
     colors: { shell: '#2f6b57', frame: '#e9dcc0', accent: '#c8553d', trim: '#e3a83b', cream: '#f6efe0', stud: '#e3a83b', foot: '#1f3b33',
       cavity: '#14140f', lever_arm: '#d9d4c8', knob: '#c8553d', button: '#e3a83b' },
@@ -289,6 +289,24 @@ function toonMaterial(name, look) {
   return m;
 }
 
+// Studio-lit paint: the realistic renderer (env reflections, clearcoat, soft shadow)
+// with a direction's own colours. Same material names, different surface model.
+function paintMaterial(name, look, ao) {
+  const b = { aoMap: ao ?? null };
+  if (look.art?.[name]) {
+    const map = posterArt(look.art[name]); map.channel = 1;
+    return new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.45, roughness: 0.5 });
+  }
+  const color = look.colors[name];
+  if (!color) return null;
+  if (name === 'cavity') return new THREE.MeshStandardMaterial({ ...b, color, roughness: 0.95 });
+  if (look.metal?.includes(name)) return new THREE.MeshPhysicalMaterial({ ...b, color, metalness: 1, roughness: 0.12 });
+  const glow = look.glow?.[name] ?? (name === 'button' || name === 'knob' ? 0.05 : 0);
+  const m = new THREE.MeshPhysicalMaterial({ ...b, color, roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.08, emissive: color, emissiveIntensity: glow });
+  if (name === 'button') lit.buttons.push(m);
+  return m;
+}
+
 // Inverted-hull outline: a back-face copy pushed out along the normals, in ink.
 const outlineMat = new THREE.ShaderMaterial({
   side: THREE.BackSide,
@@ -455,7 +473,7 @@ async function loadStyle(name) {
     if (ao) ao.colorSpace = THREE.NoColorSpace;
     const src = o.material.name;
     if (['marquee', 'belly', 'info'].includes(src)) planarUV1(o.geometry);
-    const m = look.kind === 'toon' ? toonMaterial(src, look) : realisticMaterial(src, ao);
+    const m = look.kind === 'toon' ? toonMaterial(src, look) : look.kind === 'paint' ? paintMaterial(src, look, ao) : realisticMaterial(src, ao);
     if (m) o.material = m;
     o.castShadow = true; o.receiveShadow = true;
     if (look.kind === 'toon' && src !== 'cavity') outlines.push(o);
