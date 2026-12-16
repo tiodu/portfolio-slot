@@ -143,7 +143,7 @@ Cut before extending.
 - Test device: Eduardo's own phone.
 - Models: Opus for slice 1. Sonnet for the rest, except Vegas (slice 3), which moves to Opus if it hits trouble.
 - Slice 2 (Swiss) waits. Vegas went first (slice 3, Opus), because the POC is about rebuilding the cabinet in different styles.
-- Per-theme envelope (slice 3): each theme's `cabinet.envelope` says how much room it needs, and the camera frames each theme to its own envelope. The default is today's, so Instrument does not move.
+- One shared envelope (slice 3, revised 16 Dec): a per-theme envelope made taller themes look smaller, because the camera framed each one to its own size. Now one core `ENVELOPE`, sized for the biggest theme, is what the camera frames, and every theme fits inside it.
 
 ## Still open
 

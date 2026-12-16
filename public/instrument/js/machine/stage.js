@@ -119,7 +119,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const s = slotRect && !centred
       ? slotRect
       : { left: size.w * 0.08, top: size.h * 0.1, width: size.w * 0.84, height: size.h * 0.8 };
-    const f = cabinet.frame;           // each theme is framed to its own envelope
+    const f = cabinet.frame;           // the same frame in every theme
     const dH = f.h / (2 * tanHalf * (s.height * 0.94 / size.h));
     const dW = f.w / (2 * tanHalf * camera.aspect * (s.width * 0.96 / size.w));
     return {
