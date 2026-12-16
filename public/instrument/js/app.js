@@ -11,6 +11,7 @@ import { createMachine } from './state.js';
 import { createRouter, caseHref, homeHref } from './router.js';
 import { studies, bySlug, reelStudies, slotOf, nextOnMachine } from './content.js';
 import { renderCase, enterCase, leaveCase } from './views/case.js';
+import { wireClips } from './views/media.js';
 import { renderIndex } from './views/home.js';
 import { animate, wait } from './motion.js';
 
@@ -192,11 +193,15 @@ async function openFromMachine(i, signal) {
   return showCase(i, { fromRect: m.heroRect(), mode: 'machine', signal, overStage: true });
 }
 
+let unwireClips = () => {};
+
 /* Put case i on screen. overStage: the machine is still on top and fades
    away to reveal the page, while the numeral flies to its hero spot. */
 async function showCase(i, { fromRect = null, mode, signal, overStage = false }) {
   current = i;
+  unwireClips();
   els.caseView.innerHTML = renderCase(i);
+  unwireClips = wireClips(els.caseView);
   if (mode === 'calm') {
     await calmSwap(() => { setView('case'); scrollTo(0, 0); });
   } else if (overStage) {
@@ -233,6 +238,7 @@ async function collapseToMachine(signal, { centred }) {
   if (signal.aborted) return false;
   setView('theatre');
   scrollTo(0, 0);
+  unwireClips();
   els.caseView.innerHTML = '';
   return true;
 }

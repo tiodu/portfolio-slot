@@ -8,16 +8,10 @@
 import { studies, awards, TODO, nextOnMachine } from '../content.js';
 import { dur, cssEase } from '../tokens.js';
 import { animate } from '../motion.js';
+import { media } from './media.js';
 
 const todo = (text = '') => `<span class="todo">${TODO}${text ? ` ${text}` : ''}</span>`;
 const val = (v) => (v === TODO ? todo() : v);
-
-function placeholder(label, kind = '') {
-  return `<figure class="ph ${kind}" data-reveal>
-    <div class="ph-box" role="img" aria-label="Image placeholder: ${label}"><span class="mono">Image placeholder</span></div>
-    <figcaption class="mono">${label} ${todo()}</figcaption>
-  </figure>`;
-}
 
 export function renderCase(index) {
   const s = studies[index];
@@ -48,7 +42,11 @@ export function renderCase(index) {
       <div><dt class="mono">Scope</dt><dd>${val(s.scope)}</dd></div>
     </dl>
 
-    ${placeholder(s.images[0], 'full')}
+    <div class="strip" data-reveal>
+      ${s.images.slice(0, 3).map((im) => media(im, { kind: 'thumb', reveal: false })).join('')}
+    </div>
+
+    ${media(s.images[0], { kind: 'full' })}
 
     <section class="cs-section" aria-labelledby="cs-problem" data-reveal>
       <h2 id="cs-problem" class="cs-h mono">The problem</h2>
@@ -62,8 +60,8 @@ export function renderCase(index) {
     </section>
 
     <div class="two-up">
-      ${placeholder(s.images[1])}
-      ${placeholder(`${s.images[1]}, second view`)}
+      ${media(s.images[1])}
+      ${media({ ...s.images[1], src: null, clip: null, caption: `${s.images[1].caption}, second view` })}
     </div>
 
     <section class="cs-section" aria-labelledby="cs-decisions" data-reveal>
@@ -76,7 +74,7 @@ export function renderCase(index) {
     </section>
 
     <div class="annotated" data-reveal>
-      ${placeholder(s.images[2], 'tall')}
+      ${media(s.images[2], { kind: 'tall' })}
       <ol class="notes">
         <li><span class="mono">1</span>${todo('Annotation')}</li>
         <li><span class="mono">2</span>${todo('Annotation')}</li>

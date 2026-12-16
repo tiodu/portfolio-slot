@@ -105,6 +105,11 @@
   --s-1: 0.5rem; --s-2: 1rem; --s-3: 1.5rem; --s-4: 2.5rem; --s-5: 4rem; --s-6: clamp(5rem, 3rem + 7vw, 10rem);
   --measure: 38rem;
 
+  /* Media: one poster ratio for every thumbnail and image slot (media/README.md) */
+  --media-ratio: 16 / 10;
+  --thumb-w: clamp(5rem, 3rem + 8vw, 9rem);   /* work-list cover */
+  --strip-gap: var(--s-2);
+
   /* Motion fallbacks */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);

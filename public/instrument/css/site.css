@@ -165,7 +165,7 @@ body:not([data-view="home"]) .bar-nav { display: none; }
 
 .work-list { border-top: 1px solid var(--ink); }
 .row {
-  display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto 2rem; align-items: baseline; gap: var(--s-2);
+  display: grid; grid-template-columns: 3rem var(--thumb-w) minmax(0, 1fr) auto 2rem; align-items: center; gap: var(--s-2);
   padding: var(--s-3) 0; border-bottom: 1px solid var(--rule);
   text-decoration: none;
   transition: padding 260ms var(--ease-settle);
@@ -173,6 +173,8 @@ body:not([data-view="home"]) .bar-nav { display: none; }
 .row-title { font: var(--display-weight) calc(var(--text-h) * var(--display-scale)) / var(--display-leading) var(--font-display); letter-spacing: calc(-0.02em + var(--display-tracking)); color: var(--display-ink); text-shadow: var(--glow); }
 .row-meta, .row-n { color: var(--ink-2); }
 .row-arrow { font-family: var(--font-display); font-size: 2rem; transition: transform 260ms var(--ease-settle); }
+.row-thumb { display: block; width: var(--thumb-w); }
+.row-thumb > * { display: block; width: 100%; }
 .row:hover { padding-left: var(--s-2); }
 .row:hover .row-arrow { transform: translateX(6px); color: var(--accent-ink); }
 
@@ -232,18 +234,29 @@ body:not([data-view="home"]) .bar-nav { display: none; }
 /* Image placeholders: clearly placeholders, never fake screenshots. */
 .ph { margin: var(--s-4) 0 0; }
 .ph-box {
-  display: grid; place-items: center; aspect-ratio: 16 / 10;
+  display: grid; place-items: center; aspect-ratio: var(--media-ratio);
   border: var(--border); border-radius: var(--radius);
   background:
     repeating-linear-gradient(-45deg, transparent 0 11px, color-mix(in srgb, var(--ink) 6%, transparent) 11px 12px),
     var(--paper-2);
   color: var(--ink-2);
 }
+.media-box { display: block; aspect-ratio: var(--media-ratio); overflow: hidden; border-radius: var(--radius); background: var(--paper-2); }
+.media-el { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ph.full .media-box { border-radius: 0; }
+.ph.full .media-box { aspect-ratio: 21 / 9; }
+.ph.tall .media-box { aspect-ratio: 4 / 5; }
+.row-thumb .ph-box, .row-thumb .media-box { border: var(--border); }
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--strip-gap); padding-top: var(--s-4); }
+.strip .ph { margin: 0; }
+.strip figcaption { font-size: 0.7rem; }
+.strip .ph-box span { font-size: 0.7rem; text-align: center; padding: 0 var(--s-1); }
 .ph figcaption { margin-top: var(--s-1); color: var(--ink-2); display: flex; gap: var(--s-1); flex-wrap: wrap; align-items: baseline; }
 .ph.full { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); }
 .ph.full .ph-box { aspect-ratio: 21 / 9; border-left: 0; border-right: 0; border-radius: 0; }
 .ph.full figcaption { padding: 0 var(--gutter); }
 .ph.tall .ph-box { aspect-ratio: 4 / 5; }
+.ph.thumb .ph-box { aspect-ratio: var(--media-ratio); }
 .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .annotated { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-4); align-items: end; padding-top: var(--s-4); }
 .notes { display: grid; gap: var(--s-2); padding-bottom: 2.5rem; }
@@ -332,9 +345,15 @@ body[data-engine="2d"] #stage { display: none; }
   .sheet > section, .cs-section { grid-template-columns: 1fr; }
   .cs-section > :not(.cs-h) { grid-column: 1; }
   .cs-h { grid-row: auto; }
-  .row { grid-template-columns: 2.5rem minmax(0, 1fr) 1.5rem; }
+  .row { grid-template-columns: var(--thumb-w) minmax(0, 1fr) 1.5rem; grid-template-areas: "thumb n arrow" "thumb title arrow"; row-gap: 0.25rem; }
+  .row-n { grid-area: n; }
+  .row-thumb { grid-area: thumb; }
+  .row-title { grid-area: title; }
+  .row-arrow { grid-area: arrow; }
   .row-meta { display: none; }
-  .row-title { font-size: calc(clamp(1.9rem, 8vw, 3rem) * var(--display-scale)); }
+  .row-title { font-size: calc(clamp(1.2rem, 5.5vw, 2rem) * var(--display-scale)); }
+  .strip { gap: var(--s-1); }
+  .strip figcaption { display: none; }
   .awards { grid-template-columns: 1fr; }
 
   .cs-hero { grid-template-columns: 1fr; grid-template-areas: "kicker" "num" "title" "summary"; }
