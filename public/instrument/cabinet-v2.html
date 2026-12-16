@@ -29,9 +29,11 @@
         <button type="button" class="pill" data-style="poster" aria-pressed="false">Poster</button>
       </div>
       <div class="seg" role="group" aria-label="Motion">
-        <button type="button" class="pill" data-fx="lever" aria-pressed="true">1 Lever</button>
-        <button type="button" class="pill" data-fx="ticket" aria-pressed="true">2 Ticket</button>
-        <button type="button" class="pill" data-fx="idle" aria-pressed="true">3 Idle</button>
+        <button type="button" class="pill" data-fx="lever" aria-pressed="true">Lever</button>
+        <button type="button" class="pill" data-fx="rumble" aria-pressed="true">Rumble</button>
+        <button type="button" class="pill" data-fx="lights" aria-pressed="true">Lights</button>
+        <button type="button" class="pill" data-fx="zoom" aria-pressed="true">Zoom</button>
+        <button type="button" class="pill" data-fx="idle" aria-pressed="true">Idle</button>
       </div>
       <button type="button" class="pill" id="dither" aria-pressed="true">Dither backdrop</button>
     </div>
@@ -44,9 +46,13 @@
       <button type="button" class="pull" id="pull"><i aria-hidden="true"></i>Pull the lever</button>
       <p class="hint">Space or Enter pulls. Drag the lever down, or drag the cabinet to turn it.</p>
       <p class="result" id="result" aria-live="polite"></p>
-      <a class="ticket-link" id="ticket" href="index.html" hidden>Open the case study</a>
     </div>
   </main>
+  <section class="card" id="card" hidden aria-labelledby="card-title">
+    <p class="card__kicker">Stand-in for the case study page</p>
+    <h2 id="card-title">Case study</h2>
+    <p class="card__links"><a href="index.html">Open the real page</a> <button type="button">Back to the machine</button></p>
+  </section>
   <noscript><p class="hint">This lab page needs JavaScript and WebGL.</p></noscript>
 </body>
 </html>

@@ -31,8 +31,8 @@ const PAL = {
 };
 
 const params = new URLSearchParams(location.search);
-// Motion experiments, each switchable on its own (?fx=lever,ticket,idle; ?fx= for none).
-const FX = { lever: true, ticket: true, idle: true };
+// Motion experiments, each switchable on its own (?fx=lever,rumble,lights,zoom,idle; ?fx= for none).
+const FX = { lever: true, rumble: true, lights: true, zoom: true, idle: true };
 if (params.has('fx')) { const on = params.get('fx').split(','); for (const k in FX) FX[k] = on.includes(k); }
 const STYLES = ['realistic', 'chrome', 'brutal', 'tabletop', 'poster'];
 let style = STYLES.includes(params.get('style')) ? params.get('style') : 'realistic';
@@ -203,6 +203,7 @@ const RIGS = {
 /* ---------- materials, by the names the Blender script gave them ---------- */
 const lit = { buttons: [], marquee: null, belly: null };
 const lean = { x: 0, y: 0 };
+let keyBase = 1.4, backBase = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
 
 function posterArt(kind) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = kind === 'poster-info' ? 512 : 320;
@@ -511,64 +512,6 @@ const dome = (() => {
   return g;
 })();
 
-/* ---------- 2. the ticket: the result prints out of a slot under the belly ---------- */
-const TICKET_W = 1.4, TICKET_H = 0.88;
-const ticketPivot = new THREE.Group();
-const ticketMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85, side: THREE.DoubleSide });
-const ticket = new THREE.Mesh(new THREE.PlaneGeometry(TICKET_W, TICKET_H, 1, 8).translate(0, -TICKET_H / 2, 0), ticketMat);
-ticket.castShadow = true;
-const slot = new THREE.Group();
-slot.add(new THREE.Mesh(new THREE.BoxGeometry(TICKET_W + 0.12, 0.05, 0.04), new THREE.MeshStandardMaterial({ color: '#070707', roughness: 1 })));
-const lip = new THREE.Mesh(new THREE.BoxGeometry(TICKET_W + 0.22, 0.03, 0.06), new THREE.MeshPhysicalMaterial({ color: '#eeeef2', metalness: 1, roughness: 0.08 }));
-lip.position.set(0, -0.045, 0.01); slot.add(lip);
-ticketPivot.add(ticket);
-rig.add(slot, ticketPivot);
-const TILT = -1.25;                       // the sheet leaves the slot heading out and a little down
-const tk = { p: 0, target: 0, t0: 0, study: -1 };
-function placeTicket(belly, model) {
-  const on = !belly.isEmpty() && model === 'realistic';
-  slot.visible = ticketPivot.visible = on;
-  if (!on) return;
-  const y = belly.min.y - 0.07, z = belly.max.z + 0.005;
-  slot.position.set((belly.min.x + belly.max.x) / 2, y, z);
-  ticketPivot.position.set(slot.position.x, y, z - 0.01);
-  ticketPivot.rotation.x = TILT;
-}
-function ticketTexture(st) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 644;
-  const g = c.getContext('2d'), w = c.width, h = c.height;
-  g.fillStyle = '#f4ecdc'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#b8322a'; g.fillRect(0, 0, w, 92);
-  g.fillStyle = '#f4ecdc'; for (let x = 16; x < w; x += 32) { g.beginPath(); g.arc(x, 0, 7, 0, 7); g.fill(); }
-  g.fillStyle = '#f4ecdc'; g.font = '500 30px "Geist Mono"'; g.fillText('PORTFOLIO TICKET', 40, 62);
-  g.textAlign = 'right'; g.fillText(`NO. ${st.n}`, w - 40, 62); g.textAlign = 'left';
-  g.fillStyle = '#1a1714'; g.font = '800 64px Unbounded';
-  const words = st.title.toUpperCase().split(' '); let line = '', y = 200;
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word;
-    if (g.measureText(next).width > w - 80 && line) { g.fillText(line, 40, y); line = word; y += 76; } else line = next;
-  }
-  g.fillText(line, 40, y);
-  g.font = '500 28px "Geist Mono"'; g.fillStyle = '#5b5248';
-  g.fillText(`${(st.role ?? '').toUpperCase()}  ·  ${st.year ?? ''}`, 40, y + 64);
-  g.setLineDash([10, 10]); g.strokeStyle = '#1a1714'; g.lineWidth = 3;
-  g.beginPath(); g.moveTo(40, h - 120); g.lineTo(w - 40, h - 120); g.stroke();
-  g.fillStyle = '#1a1714'; g.font = '500 32px "Geist Mono"'; g.fillText('OPEN THE CASE STUDY  →', 40, h - 56);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return t;
-}
-const ticketLink = document.getElementById('ticket');
-function printTicket(s) {
-  const st = studies[s];
-  ticketMat.map?.dispose(); ticketMat.map = ticketTexture(st); ticketMat.needsUpdate = true;
-  tk.study = s; tk.target = 1; tk.t0 = performance.now();
-  ticketLink.href = `index.html#/work/${st.slug}`;
-  ticketLink.textContent = `Open ${st.title}`;
-  ticketLink.hidden = false;
-}
-function tearTicket() { tk.target = 0; ticketLink.hidden = true; }
-const openTicket = () => { if (tk.p > 0.6 && tk.study >= 0) location.href = ticketLink.href; };
-
 /* ---------- load a shell ---------- */
 let shell = null, lever = null;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -609,12 +552,9 @@ async function loadStyle(name) {
   }
   shell = gltf.scene;
   shell.updateMatrixWorld(true);
-  // Measure before parenting, so the boxes are in cabinet space, not turned with the rig.
+  // Measure before parenting, so the box is in cabinet space, not turned with the rig.
   const shellBox = new THREE.Box3().setFromObject(shell);
-  const bellyBox = new THREE.Box3();
-  shell.traverse((o) => { if (o.isMesh && o.userData.src === 'belly') bellyBox.expandByObject(o); });
   rig.add(shell);
-  placeTicket(bellyBox, look.model ?? name);
   lever = shell.getObjectByName('lever');
   RIGS[look.rig ?? name]();
   bulbs.visible = glass.visible = sweep.visible = (look.model ?? name) === 'realistic';
@@ -633,6 +573,7 @@ async function loadStyle(name) {
   payline.material.color.set(look.pay); payline.material.emissive.set(look.pay);
   const bu = backdrop.material.uniforms;
   bu.uPaper.value.set(look.back[0]); bu.uMid.value.set(look.back[1]); bu.uInk.value.set(look.back[2]);
+  backBase = look.back.map((c) => new THREE.Color(c)); keyBase = key.intensity;
   style = name;
   document.documentElement.dataset.style = name;
   document.querySelectorAll('[data-style]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === name)));
@@ -643,6 +584,11 @@ document.querySelectorAll('[data-style]').forEach((b) => b.addEventListener('cli
 
 /* ---------- framing ---------- */
 const target = new THREE.Vector3(0.15, 2.15, 0);
+const camBase = new THREE.Vector3(), lookBase = new THREE.Vector3();
+// Stand-in zoom end point: just in front of the reel window, square on.
+const camNear = new THREE.Vector3(0, WIN_Y, PLATE_FRONT + 1.1), lookNear = new THREE.Vector3(0, WIN_Y, 0);
+const camTmp = new THREE.Vector3(), lookTmp = new THREE.Vector3();
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false);
@@ -650,8 +596,13 @@ function resize() {
   const fitH = 6.0, fitW = camera.aspect < 0.8 ? 4.6 : 5.2;
   const vfov = THREE.MathUtils.degToRad(camera.fov);
   const dist = Math.max(fitH / 2 / Math.tan(vfov / 2), fitW / 2 / (Math.tan(vfov / 2) * camera.aspect)) * 1.1;
-  camera.position.set(target.x + dist * 0.18, target.y + dist * 0.12, dist);
-  camera.lookAt(target.x, target.y - 0.25, 0);
+  camBase.set(target.x + dist * 0.18, target.y + dist * 0.12, dist);
+  lookBase.set(target.x, target.y - 0.25, 0);
+  camera.position.copy(camBase);
+  camera.lookAt(lookBase);
+  // The zoom ends with the reel window filling the frame, whatever the screen shape.
+  const t = Math.tan(vfov / 2);
+  camNear.z = PLATE_FRONT + Math.max((WIN_H * 1.5) / 2 / t, (WIN_W * 1.08) / 2 / (t * camera.aspect));
   camera.updateProjectionMatrix();
   const pr = renderer.getPixelRatio();
   backdrop.material.uniforms.uRes.value.set(w * pr, h * pr);
@@ -673,7 +624,6 @@ function hit(e, obj) {
 const pointer = { x: 0, y: 0, t: -1e9 };
 canvas.addEventListener('pointerdown', (e) => {
   canvas.setPointerCapture(e.pointerId);
-  if (FX.ticket && tk.p > 0.6 && hit(e, ticket)) { openTicket(); return; }
   if (FX.lever && !reduced && hit(e, lever)) { lv.held = true; lv.y0 = e.clientY; lv.fired = false; canvas.style.cursor = 'grabbing'; return; }
   dragging = true; lastX = e.clientX;
 });
@@ -686,7 +636,7 @@ canvas.addEventListener('pointermove', (e) => {
     return;
   }
   if (dragging) { yawVel = (e.clientX - lastX) * 0.006; yaw += yawVel; lastX = e.clientX; idle = 0; return; }
-  if (e.pointerType === 'mouse') canvas.style.cursor = FX.ticket && tk.p > 0.6 && hit(e, ticket) ? 'pointer' : FX.lever && hit(e, lever) ? 'grab' : '';
+  if (e.pointerType === 'mouse') canvas.style.cursor = FX.lever && hit(e, lever) ? 'grab' : '';
 });
 const release = () => { dragging = false; if (lv.held) { lv.held = false; canvas.style.cursor = ''; } };
 canvas.addEventListener('pointerup', release);
@@ -700,13 +650,23 @@ let busy = false, last = -1, leverT = -1, landed = -1;
 // 1. Lever with weight: a damped spring (angle a, velocity v) instead of a fixed tween.
 const lv = { a: 0, v: 0, held: false, y0: 0, fired: false, kick: -1 };
 const squash = { x: 0, v: 0 };
-let party = -1;                            // when the landing show started
+const rock = { x: 0, v: 0 };              // the cabinet rocking on its feet (rotation about x)
+// The landing sequence: lights down, then a stand-in for the site's zoom into the reel window.
+const seq = { dim: 0, dimTarget: 0, zoom: 0, zoomTarget: 0, timers: [] };
+const card = document.getElementById('card');
+card.querySelector('button').addEventListener('click', () => goBack());
+function clearSeq() { seq.timers.forEach(clearTimeout); seq.timers = []; }
+function goBack() {
+  clearSeq(); seq.zoomTarget = 0; seq.dimTarget = 0;
+  card.hidden = true; card.classList.remove('is-in');
+  pullBtn.focus();
+}
 
 function pull(byHand = false) {
   if (busy || !lever) return;
   busy = true; pullBtn.disabled = true; result.textContent = ''; landed = -1;
-  tearTicket(); party = -1;
-  if (FX.lever && !reduced) { if (!byHand) lv.kick = 0; squash.v = -1.6; }
+  clearSeq(); seq.dimTarget = 0; seq.zoomTarget = 0;
+  if (FX.lever && !reduced) { if (!byHand) lv.kick = 0; squash.v = -2.2; rock.v = -0.7; }
   let s; do { s = Math.floor(Math.random() * studies.length); } while (s === last && studies.length > 1);
   last = s;
   if (!FX.lever || reduced) leverT = 0;
@@ -725,12 +685,18 @@ function pull(byHand = false) {
     result.textContent = `Landed: ${st.n} ${st.title}`;
     landed = s;
     busy = false; pullBtn.disabled = false;
-    if (FX.ticket && ticketPivot.visible) { party = performance.now(); setTimeout(() => printTicket(s), reduced ? 0 : 450); }
+    // Beat after the last clunk, then lights down, then the zoom.
+    if (FX.lights) seq.timers.push(setTimeout(() => { seq.dimTarget = 1; }, reduced ? 0 : 250));
+    if (FX.zoom) seq.timers.push(setTimeout(() => {
+      seq.zoomTarget = 1;
+      card.querySelector('h2').textContent = st.title;
+      card.querySelector('a').href = `index.html#/work/${st.slug}`;
+    }, reduced ? 200 : FX.lights ? 1000 : 300));
   }, reduced ? 350 : 1300 + 2 * 380 + 300);
 }
 pullBtn.addEventListener('click', () => pull());
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && tk.target) { tearTicket(); return; }
+  if (e.key === 'Escape' && (seq.zoomTarget || seq.dimTarget)) { goBack(); return; }
   if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); pull(); }
 });
 canvas.addEventListener('dblclick', () => pull());
@@ -740,7 +706,7 @@ document.querySelectorAll('[data-fx]').forEach((b) => {
   b.addEventListener('click', () => {
     FX[b.dataset.fx] = !FX[b.dataset.fx];
     b.setAttribute('aria-pressed', String(FX[b.dataset.fx]));
-    if (!FX.ticket) { tearTicket(); party = -1; }
+    if (!FX.zoom || !FX.lights) goBack();
     const p = new URLSearchParams(location.search); p.set('fx', Object.keys(FX).filter((k) => FX[k]).join(','));
     history.replaceState(null, '', `?${p}`);
   });
@@ -766,11 +732,18 @@ function frame(now) {
     yaw = THREE.MathUtils.clamp(yaw, -1.1, 1.1);
   }
   // 3. Idle: lean a little towards the cursor (eased), back to rest when it goes quiet.
-  const leanOn = FX.idle && !reduced && now - pointer.t < 4000 && !dragging;
+  const leanOn = FX.idle && !reduced && now - pointer.t < 4000 && !dragging && seq.zoom === 0;
+  if (seq.zoomTarget) yaw += (0 - yaw) * Math.min(1, dt * 3);
   lean.y += ((leanOn ? pointer.x * 0.16 : 0) - lean.y) * Math.min(1, dt * 3);
   lean.x += ((leanOn ? pointer.y * 0.035 : 0) - lean.x) * Math.min(1, dt * 3);
   rig.rotation.y = yaw + lean.y;
-  rig.rotation.x = lean.x;
+  if (!reduced) { rock.v += (-120 * rock.x - 9 * rock.v) * dt; rock.x += rock.v * dt; } else rock.x = 0;
+  rig.rotation.x = lean.x + rock.x;
+  // Rumble: the cabinet hums in proportion to how fast the reels are going.
+  const hum = FX.rumble && !reduced ? reels.reduce((a, r) => a + r.mat.uniforms.uSpeed.value, 0) * 0.006 : 0;
+  rig.position.x = hum * Math.sin(now * 0.091) + hum * 0.6 * Math.sin(now * 0.153);
+  rig.position.z = hum * 0.7 * Math.sin(now * 0.117);
+  rig.rotation.z = hum * 0.5 * Math.sin(now * 0.083);
 
   // 1. Lever spring and the cabinet's squash, both integrated per frame.
   if (lever && FX.lever && !reduced) {
@@ -784,7 +757,7 @@ function frame(now) {
   }
   if (FX.lever && !reduced) {
     squash.v += (-260 * squash.x - 13 * squash.v) * dt; squash.x += squash.v * dt;
-    const q = THREE.MathUtils.clamp(squash.x * 0.05, -0.04, 0.04);
+    const q = THREE.MathUtils.clamp(squash.x * 0.22, -0.05, 0.05);
     rig.scale.set(1 - q * 0.5, 1 + q, 1 - q * 0.5);
   } else rig.scale.set(1, 1, 1);
 
@@ -805,7 +778,11 @@ function frame(now) {
         const ek = FX.lever && !reduced ? 0.85 * (1 - Math.pow(1 - k, 3.2)) + 0.15 * k : 1 - Math.pow(1 - k, 3.2);
         r.angle = r.from + (r.to - r.from) * ek;
         r.mat.uniforms.uSpeed.value = Math.min(Math.abs(r.angle - prev) * 6, 1.2);
-        if (k >= 1) { r.spinning = false; r.mat.uniforms.uSpeed.value = 0; r.stopT = now; }
+        if (k >= 1) {
+          r.spinning = false; r.mat.uniforms.uSpeed.value = 0; r.stopT = now;
+          // Clunk: each stop knocks the cabinet. The last one lands hardest.
+          if (FX.rumble && !reduced) { const last = reels.indexOf(r) === reels.length - 1; squash.v -= last ? 1.6 : 0.9; rock.v += last ? 0.45 : 0.25; }
+        }
       }
     }
     if (FX.lever && !reduced) {
@@ -823,44 +800,46 @@ function frame(now) {
     const spin = busy && !reduced ? 0.4 + 0.4 * Math.sin(now / 90 + i * 1.3) : 0;
     m.emissiveIntensity = i === landed ? 1.6 : spin + (LOOK[style].kind !== 'toon' ? 0.05 : 0);
   });
-  // 2. Landing show: about 2.4s of beacon and a light wave across the marquee.
-  const show = party >= 0 && !reduced && now - party < 2400 ? (now - party) / 2400 : -1;
+  // Lights down: the cabinet's lights and the room fade, the reels (unlit) are left glowing.
+  seq.dim += (seq.dimTarget - seq.dim) * (reduced ? 1 : Math.min(1, dt * 5));
+  const lightK = 1 - 0.88 * seq.dim;
+  scene.environmentIntensity = lightK; key.intensity = keyBase * lightK;
+  const bu = backdrop.material.uniforms, dk = 1 - 0.85 * seq.dim;
+  bu.uPaper.value.copy(backBase[0]).multiplyScalar(dk); bu.uMid.value.copy(backBase[1]).multiplyScalar(dk); bu.uInk.value.copy(backBase[2]).multiplyScalar(dk);
+  payline.material.emissiveIntensity = 0.9 + seq.dim * 2;
   if (bulbs.visible) {
     const speed = busy ? 45 : 140;
     for (let k = 0; k < bulbs.count; k++) {
       let on;
       if (reduced) on = 1;
-      else if (show >= 0) on = Math.sin(bulbX[k] * 14 - now / 60) > 0.2 ? 1.2 : 0.15;
       else if (busy || FX.idle) on = (Math.floor(now / speed) + k) % 3 === 0 ? 1 : 0.25;
       else on = 0.8;
-      bulbs.setColorAt(k, tmpC.setScalar(on));
+      bulbs.setColorAt(k, tmpC.setScalar(on * lightK));
     }
     bulbs.instanceColor.needsUpdate = true;
   }
-  if (lit.marquee) lit.marquee.emissiveIntensity = show >= 0 ? 0.45 + 0.4 * (Math.sin(now / 80) > 0 ? 1 : 0) * (1 - show) : 0.45;
+  if (lit.marquee) lit.marquee.emissiveIntensity = 0.45 * lightK;
   if (dome.visible) {
     const cap = dome.userData.cap;
     let glow;
     if (reduced) glow = 0.4;
-    else if (show >= 0) { glow = 1.6; cap.rotation.y += dt * 14 * (1 - show * 0.6); }
     else if (busy) glow = 0.6 + 0.5 * Math.sin(now / 70);
     else glow = FX.idle ? 0.3 + 0.15 * Math.sin(now / 900) : 0.35;
-    dome.userData.mat.emissiveIntensity = glow;
-  }
-  // Ticket feed: printers move paper in small steps, so the slide is quantised.
-  if (ticketPivot.visible) {
-    if (tk.target === 1) {
-      const t = reduced ? 1 : Math.min((now - tk.t0) / 1100, 1);
-      tk.p = reduced ? 1 : Math.floor(ease(t) * 14) / 14;
-    } else tk.p = Math.max(0, tk.p - dt * 5);
-    ticket.visible = tk.p > 0.001;
-    ticket.position.y = (1 - tk.p) * TICKET_H;
-    ticketPivot.rotation.x = TILT + (reduced ? 0 : 0.06 * tk.p * Math.sin(now / 700));
+    if (busy && !reduced) cap.rotation.y += dt * 9;   // beacon spins while the reels run
+    dome.userData.mat.emissiveIntensity = glow * lightK;
   }
   if (sweep.visible && !reduced) {
     const t = (now % 7000) / 1800;
     sweepTex.offset.x = t < 1 ? 1.6 - t * 3.2 : 9;
   }
+
+  // Stand-in zoom: dolly into the window with a slight (~16 deg) twist, then the dark card fades up.
+  const zStep = dt / (reduced ? 0.3 : 1.5);
+  seq.zoom = seq.zoomTarget ? Math.min(1, seq.zoom + zStep) : Math.max(0, seq.zoom - zStep * 1.4);
+  const ze = reduced ? 0 : easeInOut(seq.zoom);
+  camTmp.lerpVectors(camBase, camNear, ze); lookTmp.lerpVectors(lookBase, lookNear, ze);
+  camera.position.copy(camTmp); camera.lookAt(lookTmp); camera.rotateZ(ze * 0.28);
+  if (seq.zoomTarget && seq.zoom > 0.82 && card.hidden) { card.hidden = false; requestAnimationFrame(() => card.classList.add('is-in')); card.querySelector('button').focus({ preventScroll: true }); }
 
   renderer.clear();
   renderer.render(backScene, backCam);
