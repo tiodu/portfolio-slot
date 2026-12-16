@@ -9,7 +9,7 @@
 import { applyMotionTokens, dur, cssEase } from './tokens.js';
 import { createMachine } from './state.js';
 import { createRouter, caseHref, homeHref } from './router.js';
-import { studies, bySlug } from './content.js';
+import { studies, bySlug, reelStudies, slotOf, nextOnMachine } from './content.js';
 import { renderCase, enterCase, leaveCase } from './views/case.js';
 import { renderIndex } from './views/home.js';
 import { animate, wait } from './motion.js';
@@ -25,6 +25,8 @@ const els = {
   announcer: $('#announcer'), heroBits: [...document.querySelectorAll('[data-hero]')],
 };
 renderIndex($('#work-list'));
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+document.querySelectorAll('[data-reel-count]').forEach((el) => { el.textContent = WORDS[reelStudies.length] ?? String(reelStudies.length); });
 
 // ------------------------------------------------------------ environment
 const params = new URLSearchParams(location.search);
@@ -55,8 +57,11 @@ function fontsReady() {
 const fsm = createMachine('transitioning');
 fsm.subscribe((state) => { body.dataset.state = state; syncSpinButton(); syncStage(); });
 
+/* current is an index into all studies. The machine only knows slots
+   (positions on the reels): slotOf() converts, -1 if not on the machine. */
 let current = -1;                    // case on screen, or the last one landed
-const nextIndex = () => (current + 1) % studies.length;  // deterministic: every pull lands the next study
+const nextIndex = () => nextOnMachine(current);  // deterministic: every pull lands the next study on the machine
+const onMachine = (i) => slotOf(i) >= 0;
 
 let run = null;
 function begin() { run?.abort(); run = new AbortController(); return run.signal; }
@@ -127,7 +132,7 @@ const machineReady = (async () => {
       await fontsReady();
       const { createStage } = await import('./machine/stage.js');
       machine = await createStage({
-        mount: els.stage, slot: els.slot, studies,
+        mount: els.stage, slot: els.slot, studies: reelStudies,
         onLeverPull: ({ manual }) => spin({ manual }),
       });
       body.dataset.engine = 'webgl';
@@ -139,7 +144,7 @@ const machineReady = (async () => {
   }
   await fontsReady();
   const { createFallback } = await import('./machine/fallback.js');
-  machine = createFallback({ slot: els.slot, studies, reduced });
+  machine = createFallback({ slot: els.slot, studies: reelStudies, reduced });
   els.slot.addEventListener('click', (e) => { if (e.target.closest('.fb')) spin(); });
   body.dataset.engine = '2d';
   return machine;
@@ -158,7 +163,7 @@ async function spin({ manual = false } = {}) {
 }
 
 async function spinAndOpen(m, target, { manual = false, signal }) {
-  const ok = await m.pullAndSpin(target, {
+  const ok = await m.pullAndSpin(slotOf(target), {
     signal, manual,
     onSpin: () => fsm.send('SPIN'),
     onSettle: () => fsm.send('SETTLE'),
@@ -217,7 +222,7 @@ async function showCase(i, { fromRect = null, mode, signal, overStage = false })
    machine fades up over it, and the page underneath is swapped for home. */
 async function collapseToMachine(signal, { centred }) {
   const m = machine;
-  m.jump({ blend: 1, centred: centred ? 1 : 0, study: current });
+  m.jump({ blend: 1, centred: centred ? 1 : 0, study: slotOf(current) });
   m.setActive(true);
   await leaveCase(els.caseView, { toRect: m.heroRect(), signal });
   if (signal.aborted) return false;
@@ -240,8 +245,10 @@ async function goHome({ fromHistory = false, anchor = null, focusSpin = true } =
   if (signal.aborted) return;
   const view = body.dataset.view;
 
-  if (m.fallback || anchor || view === 'home') {
+  // A study that is not on the machine has no reel to fly back into.
+  if (m.fallback || anchor || view === 'home' || (view === 'case' && !onMachine(current))) {
     await calmSwap(() => {
+      if (!m.fallback) m.jump({ blend: 0, centred: 0 });   // the camera may still be inside a reel
       setView('home');
       heroShow();
       els.caseView.innerHTML = '';
@@ -268,8 +275,11 @@ async function pullAgain() {
   fsm.send('NAVIGATE');
   const m = machine;
   const target = nextIndex();
-  if (m.fallback) {
-    await calmSwap(() => { setView('home'); heroShow(); els.caseView.innerHTML = ''; scrollTo(0, 0); });
+  if (m.fallback || !onMachine(current)) {
+    await calmSwap(() => {
+      if (!m.fallback) m.jump({ blend: 0, centred: 0 });
+      setView('home'); heroShow(); els.caseView.innerHTML = ''; scrollTo(0, 0);
+    });
   } else {
     if (!(await collapseToMachine(signal, { centred: true }))) return;
     if (!(await m.pullOut(signal, { centred: true }))) return;
@@ -290,7 +300,7 @@ async function openCaseShort(i, { direct = false } = {}) {
     if (signal.aborted) return;
   }
   await showCase(i, { mode: reduced || fromCase ? 'calm' : 'short', signal });
-  machineReady.then((m) => { if (current === i) m.jump({ blend: 1, centred: 0, study: i }); });
+  if (onMachine(i)) machineReady.then((m) => { if (current === i) m.jump({ blend: 1, centred: 0, study: slotOf(i) }); });
 }
 
 // ----------------------------------------------------------------- wiring

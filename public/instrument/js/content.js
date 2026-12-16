@@ -2,15 +2,17 @@
  * All site copy for the case studies, as plain data.
  * Rule: only facts Eduardo has stated. Anything else is a visible [TODO].
  * Source: Eduardo's live-site copy, 25 Nov 2026 (project doc case-study-content).
- * The machine has four studies: the reels are built from eight cells, the
- * four studies twice. Changing the count means changing the reel geometry.
+ *
+ * One list, two uses. Every study gets a case page and a row in All work.
+ * Studies marked `machine: true` also go on the reels, up to MAX_REELS.
+ * The reel count is derived from this list, never hard-coded.
  */
 
 export const TODO = '[TODO]';
 
-export const studies = [
+const list = [
   {
-    n: '01',
+    machine: true,
     slug: 'pickem',
     title: "WA Fantasy Pick'em",
     reelLabel: "PICK'EM",
@@ -25,7 +27,7 @@ export const studies = [
     images: ["Pick'em general navigation", 'Competitive benchmarking: DraftKings and PrizePicks references', 'Default and operator-themed views, side by side'],
   },
   {
-    n: '02',
+    machine: true,
     slug: 'belloa-design-system',
     title: 'WA Belloa Design System',
     reelLabel: 'DESIGN SYSTEM',
@@ -39,7 +41,7 @@ export const studies = [
     images: ['Before and after: isolated verticals to one system', 'Radix primitives to semantic tokens to components', 'Token explorer'],
   },
   {
-    n: '03',
+    machine: true,
     slug: 'free-to-play',
     title: 'Free to Play Fantasy Games Library',
     reelLabel: 'FREE TO PLAY',
@@ -53,7 +55,7 @@ export const studies = [
     images: ['Player Reveals, card selection', 'Design language: dark surfaces and athlete photography', 'Predict 6, fixtures and leaderboard'],
   },
   {
-    n: '04',
+    machine: true,
     slug: 'road-ready',
     title: 'RoadReady',
     reelLabel: 'ROADREADY',
@@ -67,6 +69,23 @@ export const studies = [
     images: ['RoadReady brand and logo', 'Brand guidelines, 17 pages', 'Search-to-book flow'],
   },
 ];
+
+export const studies = list.map((s, i) => ({ ...s, n: String(i + 1).padStart(2, '0') }));
+
+/* The machine: 4 to 6 studies reads best (fewer feels empty, more and the
+   lamps crowd). The reels have 8 cells, so 8 is the hard limit. */
+export const MAX_REELS = 6;
+const onMachine = studies.map((s, i) => (s.machine ? i : -1)).filter((i) => i >= 0).slice(0, MAX_REELS);
+export const reelStudies = onMachine.map((i) => studies[i]);
+export const slotOf = (studyIndex) => onMachine.indexOf(studyIndex);
+export const studyAtSlot = (slot) => onMachine[slot];
+/* The next study a pull lands after this one. From a study that is not on
+   the machine, the first one. */
+export const nextOnMachine = (studyIndex) => onMachine[(slotOf(studyIndex) + 1) % onMachine.length];
+
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (reelStudies.length < 4 || reelStudies.length > 6)) {
+  console.warn(`The machine has ${reelStudies.length} studies. It reads best with 4 to 6.`);
+}
 
 export const awards = [
   { title: 'Sports Provider of the Year', by: 'AffPapa', year: '2024' },

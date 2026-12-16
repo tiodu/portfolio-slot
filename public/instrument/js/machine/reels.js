@@ -7,8 +7,11 @@
  * then solve for the time. Each reel uses a different k, so they settle
  * with slightly different characters, then bounce once and rest.
  *
- * Geometry: each reel is 8 cylinder segments (the four studies, twice),
- * so each face gets its own high resolution texture.
+ * Geometry: each reel is 8 cylinder segments, whatever the study count.
+ * Cell k shows study slot k % count, so 4 studies appear twice and 5 or 6
+ * fill the 8 cells with a few repeats. Each face gets its own high
+ * resolution texture. All slot numbers here are positions on the machine,
+ * not indices into the full work list.
  */
 import * as THREE from 'three';
 import { CORE } from './cabinet.js';
@@ -22,14 +25,6 @@ const VMAX = 15;                 // rad/s at full spin
 const K = [3, 3.6, 4.4];         // ease-out power per reel
 const OVERSHOOT = 0.05;          // radians past the stop, then back
 
-/* The reel group rotates around X by phi. Cell k faces the viewer when
-   phi = -k * STEP. Cells k and k+4 carry the same study, so any phi that
-   is -s * STEP modulo PI shows study s. */
-function landingAngle(study, atLeast) {
-  const base = -study * STEP;
-  return base + Math.ceil((atLeast - base) / Math.PI) * Math.PI;
-}
-
 function segmentGeometry(k) {
   const g = new THREE.CylinderGeometry(CORE.R, CORE.R, CORE.reelW, 28, 1, true, k * STEP - STEP / 2, STEP);
   // Swap UVs so the texture runs around the reel, top of cell first.
@@ -40,6 +35,19 @@ function segmentGeometry(k) {
 }
 
 export function createReels({ textures, blur, colors, onStop }) {
+  const count = textures.length;
+  /* The reel group rotates around X by phi. Cell k faces the viewer when
+     phi = -k * STEP (mod 2 PI). Every cell that carries the slot is a
+     candidate; land on the nearest one at or past atLeast. */
+  function landingAngle(slot, atLeast) {
+    let best = Infinity;
+    for (let k = slot; k < N; k += count) {
+      const base = -k * STEP;
+      best = Math.min(best, base + Math.ceil((atLeast - base) / (Math.PI * 2)) * Math.PI * 2);
+    }
+    return best;
+  }
+
   const root = new THREE.Group();
   root.position.set(0, CORE.winY, CORE.reelZ);
 
@@ -59,7 +67,7 @@ export function createReels({ textures, blur, colors, onStop }) {
   const reels = CORE.reelXs.map((x, i) => {
     const g = new THREE.Group();
     g.position.x = x;
-    geos.forEach((geo, k) => g.add(new THREE.Mesh(geo, faces[k % faces.length])));
+    geos.forEach((geo, k) => g.add(new THREE.Mesh(geo, faces[k % count])));
     const blurMat = new THREE.MeshBasicMaterial({ map: blur, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
     const blurMesh = new THREE.Mesh(blurGeo, blurMat);
     blurMesh.renderOrder = 1;
@@ -79,7 +87,7 @@ export function createReels({ textures, blur, colors, onStop }) {
   let study = 0;
 
   function show(indices) {
-    reels.forEach((r, i) => { r.phi = r.prev = landingAngle(indices[i], 0) - Math.PI; r.mode = 'rest'; r.g.rotation.x = r.phi; });
+    reels.forEach((r, i) => { r.phi = r.prev = landingAngle(indices[i], 0) - Math.PI * 2; r.mode = 'rest'; r.g.rotation.x = r.phi; });
   }
 
   function spin(target) {
