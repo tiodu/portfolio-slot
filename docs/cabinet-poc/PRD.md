@@ -142,6 +142,8 @@ Cut before extending.
 - No test automation. The dev panel numbers and by-hand checks are the gates.
 - Test device: Eduardo's own phone.
 - Models: Opus for slice 1. Sonnet for the rest, except Vegas (slice 3), which moves to Opus if it hits trouble.
+- Slice 2 (Swiss) waits. Vegas went first (slice 3, Opus), because the POC is about rebuilding the cabinet in different styles.
+- One shared envelope (slice 3, revised 16 Dec): a per-theme envelope made taller themes look smaller, because the camera framed each one to its own size. Now one core `ENVELOPE`, sized for the biggest theme, is what the camera frames, and every theme fits inside it.
 
 ## Still open
 
