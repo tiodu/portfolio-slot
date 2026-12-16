@@ -2,14 +2,13 @@
  * Concept: a build is a pure function of a spec.
  * The cabinet is a fixed core (CORE: the reel window, the reels, the lever,
  * four indicator slots, the payline and glass, the label zones and an
- * envelope) plus themeable slots. A theme fills the slots with data in
- * js/themes.js (`cabinet: { body, top, finish, ... }`) and buildCabinet()
- * turns that data into meshes, picking parts from small registries. Same
- * spec in, same cabinet out, and dispose() frees everything it made, so a
- * live theme switch can throw one cabinet away and build the next.
+ * envelope) plus slots. The stage passes a spec (`{ body, top, finish, ... }`)
+ * and buildCabinet() turns that data into meshes, picking parts from small
+ * registries. Same spec in, same cabinet out, and dispose() frees
+ * everything it made. Colours and faces in a spec are token names.
  *
- * The builder never names a theme. Everything that differs between themes
- * comes from the slots.
+ * The site ships one cabinet. The slots stay so other cabinets can come
+ * back after launch without touching the core.
  */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -65,7 +64,7 @@ export const DEFAULT_CABINET = {
     fascia: { preset: 'brushed', color: 'alu' },
   },
   trim: { style: 'none' },                       // later: neon edges, edge strips
-  decals: { font: '"IBM Plex Mono", monospace', weight: 500, grille: 'dots' },
+  decals: { font: 'label', weight: 500, grille: 'dots' },   // font: a type token name, or a family
   lights: { style: 'none' },                     // later: bulb ring, glow sprites
   base: { style: 'feet', height: FIRST.FEET },   // later: 'marquee'
   indicators: { style: 'led' },                  // later: bulbs, strips, printed cells
@@ -164,7 +163,8 @@ const GRILLES = {
    numbers and the small print, in the decal font. */
 function printDecals({ group, spec, colors, count, renderer }) {
   const { labels: L, winW, indicators } = CORE;
-  const { font, weight } = spec.decals;
+  const { weight } = spec.decals;
+  const font = colors.fonts?.[spec.decals.font] ?? spec.decals.font;
   const face = (px) => `${weight} ${px}px ${font}`;
   const printMat = (tex) => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
 

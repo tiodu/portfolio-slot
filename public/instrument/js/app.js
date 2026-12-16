@@ -13,12 +13,8 @@ import { studies, bySlug } from './content.js';
 import { renderCase, enterCase, leaveCase } from './views/case.js';
 import { renderIndex } from './views/home.js';
 import { animate, wait } from './motion.js';
-import { initTheme } from './themes.js';
-import { mountThemeSwitch } from './views/theme-switch.js';
 
 applyMotionTokens();
-initTheme();          // before the machine boots, so it builds the saved theme first
-mountThemeSwitch(document.querySelector('#theme-switch'));
 
 const $ = (s) => document.querySelector(s);
 const body = document.body;
@@ -43,10 +39,14 @@ function webglAvailable() {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
 }
 
+/* The machine draws its labels on canvas with the type tokens, and a
+   canvas draws with whatever font is loaded at that moment. */
 function fontsReady() {
+  const cs = getComputedStyle(document.documentElement);
+  const face = (weight, token) => `${cs.getPropertyValue(weight).trim() || 400} 100px ${cs.getPropertyValue(token).trim()}`;
   const load = Promise.all([
-    document.fonts.load('400 100px "Instrument Serif"'),
-    document.fonts.load('500 20px "IBM Plex Mono"'),
+    document.fonts.load(face('--display-weight', '--font-display')),
+    document.fonts.load(`500 20px ${cs.getPropertyValue('--font-label').trim()}`),
   ]);
   return Promise.race([load, new Promise((r) => setTimeout(r, 2500))]);
 }
@@ -129,7 +129,6 @@ const machineReady = (async () => {
       machine = await createStage({
         mount: els.stage, slot: els.slot, studies,
         onLeverPull: ({ manual }) => spin({ manual }),
-        canRebuild: () => fsm.is('idle'),   // a theme switch waits until no journey is running
       });
       body.dataset.engine = 'webgl';
       syncStage();

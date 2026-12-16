@@ -1,81 +1,43 @@
 /*
- * Type scale, space and motion fallbacks, plus the @font-face rules.
+ * Design tokens: every colour, surface and type choice has one name, here.
+ * site.css only reads them, and the 3D machine reads the colours and
+ * faces back with getComputedStyle (js/machine/textures.js readTokens).
  *
- * Colour, surface and type-family tokens are NOT authored here: they live
- * in js/themes.js, one object per theme, and applyTheme() writes them to
- * :root. The block marked "fallback" below is a copy of the "instrument"
- * theme so the first paint and no-JS visitors still get the default look.
- * On localhost, js/themes.js warns in the console if the copy drifts.
+ * PLACEHOLDER IDENTITY. These values are deliberately neutral: system
+ * sans, greys and one accent. The real palette and typeface replace them
+ * here, in one place, once the identity is chosen. Do not polish them.
  *
- * Pairing (instrument): Instrument Serif is warm and editorial against a
- * cold, machined object; IBM Plex Mono reads like the engraving on it.
+ * Rules for values:
+ * - paper, ink, accent, graphite and alu stay plain hex: Three.js and
+ *   canvas do not understand var() or color-mix().
+ * - Fonts are self-hosted woff2 (never Google's CDN: the site promises no
+ *   tracking). The display face must be a loaded webfont, not a system
+ *   font: the reel faces draw it on canvas and the shared numeral only
+ *   lines up if canvas and DOM use the exact same face. Inter is the
+ *   placeholder because it is neutral, not because it is the choice.
  */
 
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
-  font-weight: 400; font-style: italic; font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
-  font-weight: 500; font-style: normal; font-display: swap;
-}
-
-@font-face {
-  font-family: "Shrikhand";
-  src: url("../fonts/shrikhand-latin-400-normal.woff2") format("woff2");
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Jost";
-  src: url("../fonts/jost-latin-400-normal.woff2") format("woff2");
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Jost";
-  src: url("../fonts/jost-latin-500-normal.woff2") format("woff2");
-  font-weight: 500; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Open Sans";
-  src: url("../fonts/open-sans-latin-300-normal.woff2") format("woff2");
-  font-weight: 300; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Open Sans";
-  src: url("../fonts/open-sans-latin-400-normal.woff2") format("woff2");
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Open Sans";
-  src: url("../fonts/open-sans-latin-600-normal.woff2") format("woff2");
-  font-weight: 500 600; font-style: normal; font-display: swap;
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
 }
 
 :root {
-  /* Fallback: a copy of themes.instrument.tokens in js/themes.js. Edit there first. */
-  --paper: #f1eee8;
-  --paper-2: #e6e2da;
-  --ink: #141414;
-  --ink-2: #55524c;
-  --rule: rgba(20, 20, 20, 0.16);
-  --accent: #e5470e;
-  --accent-ink: #b3350a;
-  --accent-2: #e5470e;
-  --accent-3: #e5470e;
-  --graphite: #1d1e20;
-  --alu: #deded9;
+  /* Colour: paper, ink, one accent. Graphite and alu are the machine. */
+  --paper: #f2f2f0;
+  --paper-2: #e7e7e4;
+  --ink: #111111;
+  --ink-2: #5f5f5f;
+  --rule: rgba(17, 17, 17, 0.16);
+  --accent: #3355ff;
+  --accent-ink: #2340d9;
+  --accent-2: var(--accent);
+  --accent-3: var(--accent);
+  --graphite: #222222;
+  --alu: #d9d9d6;
+
+  /* Surfaces */
   --surface-fill: var(--paper);
   --panel: color-mix(in srgb, var(--paper) 88%, transparent);
   --panel-filter: blur(8px);
@@ -90,30 +52,36 @@
   --hero-border: none;
   --hero-filter: none;
   --hero-pad: 0px;
+
+  /* Controls */
   --button-fill: var(--ink);
   --button-ink: var(--paper);
   --button-hover: #000;
-  --knob: radial-gradient(circle at 35% 30%, #ff8a5c 0 18%, var(--accent) 45%, #a8300a 100%);
+  --knob: radial-gradient(circle at 35% 30%, #8fa2ff 0 18%, var(--accent) 45%, #1a2fa8 100%);
+
+  /* Effects and ornament: off in the placeholder. */
   --display-ink: var(--ink);
   --glow: none;
   --glow-2: none;
   --ornament: none;
   --divider: none;
   --label-mark: none;
-  --font-display: "Instrument Serif", "Times New Roman", serif;
-  --font-body: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  --font-label: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  /* Type */
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-label: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-lead: var(--font-display);
-  --display-weight: 400;
-  --display-scale: 1;
-  --display-leading: 1;
-  --display-tracking: 0em;
-  --quote-style: italic;
+  --display-weight: 700;
+  --display-scale: 0.86;
+  --display-leading: 1.1;
+  --display-tracking: -0.02em;
+  --quote-style: normal;
   --label-tracking: 0.04em;
   --label-case: uppercase;
 
-  /* Not themed yet: the 2D machine's label face (slice 2). */
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  /* The 2D machine's label face. */
+  --font-mono: var(--font-label);
 
   /* Type scale */
   --text-mono: 0.8125rem;
