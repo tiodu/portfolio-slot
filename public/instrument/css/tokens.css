@@ -3,39 +3,48 @@
  * site.css only reads them, and the 3D machine reads the colours and
  * faces back with getComputedStyle (js/machine/textures.js readTokens).
  *
- * PLACEHOLDER IDENTITY. These values are deliberately neutral: system
- * sans, greys and one accent. The real palette and typeface replace them
- * here, in one place, once the identity is chosen. Do not polish them.
+ * LOCKED IDENTITY (Eduardo, 16 Dec 2026): Volt colours with Arcade type.
+ * Sand paper, ink, a volt yellow-green, ultramarine for text-safe accent.
+ * Unbounded for display, Hanken Grotesk for body, Geist Mono for labels.
+ * Chosen on the identity-sans test page (PR #42).
  *
  * Rules for values:
  * - paper, ink, accent, graphite and alu stay plain hex: Three.js and
  *   canvas do not understand var() or color-mix().
- * - Fonts are self-hosted woff2 (never Google's CDN: the site promises no
- *   tracking). The display face must be a loaded webfont, not a system
- *   font: the reel faces draw it on canvas and the shared numeral only
- *   lines up if canvas and DOM use the exact same face. Inter is the
- *   placeholder because it is neutral, not because it is the choice.
+ * - Volt (#d7ff3a) is a fill colour only: never text on paper (1.0:1).
+ *   Text that wants the accent uses --accent-ink (ultramarine, 5.7:1).
+ * - Fonts are self-hosted woff2 from @fontsource (OFL). Never Google's CDN.
  */
 
 @font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-family: "Unbounded";
+  src: url("../fonts/unbounded-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("../fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
 }
 
 :root {
   /* Colour: paper, ink, one accent. Graphite and alu are the machine. */
-  --paper: #f2f2f0;
-  --paper-2: #e7e7e4;
-  --ink: #111111;
-  --ink-2: #5f5f5f;
-  --rule: rgba(17, 17, 17, 0.16);
-  --accent: #3355ff;
-  --accent-ink: #2340d9;
-  --accent-2: var(--accent);
-  --accent-3: var(--accent);
-  --graphite: #222222;
-  --alu: #d9d9d6;
+  --paper: #f2f0ea;        /* sand */
+  --paper-2: #e4e0d5;
+  --ink: #121212;          /* 16.4:1 on paper */
+  --ink-2: #57544c;        /* 6.6:1 on paper, 5.7:1 on paper-2 */
+  --rule: rgba(18, 18, 18, 0.14);
+  --accent: #d7ff3a;       /* volt: fills only, ink on volt 16.3:1 */
+  --accent-ink: #2b3dff;   /* ultramarine: accent text, 5.7:1 on paper */
+  --accent-2: #2b3dff;     /* ultramarine as a second object colour */
+  --accent-3: #121212;
+  --graphite: #121212;
+  --alu: #e4e0d5;
 
   /* Surfaces */
   --surface-fill: var(--paper);
@@ -57,7 +66,7 @@
   --button-fill: var(--ink);
   --button-ink: var(--paper);
   --button-hover: #000;
-  --knob: radial-gradient(circle at 35% 30%, #8fa2ff 0 18%, var(--accent) 45%, #1a2fa8 100%);
+  --knob: radial-gradient(circle at 35% 30%, #f3ffc2 0 18%, var(--accent) 45%, #9fc21a 100%);
 
   /* Effects and ornament: off in the placeholder. */
   --display-ink: var(--ink);
@@ -68,14 +77,14 @@
   --label-mark: none;
 
   /* Type */
-  --font-display: "Inter", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-label: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-lead: var(--font-display);
-  --display-weight: 700;
-  --display-scale: 0.86;
-  --display-leading: 1.1;
-  --display-tracking: -0.02em;
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", system-ui, sans-serif;
+  --font-label: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-lead: var(--font-body);   /* Unbounded 800 is too loud for lead paragraphs */
+  --display-weight: 800;
+  --display-scale: 0.62;   /* Unbounded runs about a quarter wider than Inter */
+  --display-leading: 1.04;
+  --display-tracking: -0.01em;
   --quote-style: normal;
   --label-tracking: 0.04em;
   --label-case: uppercase;
