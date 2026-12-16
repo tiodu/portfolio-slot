@@ -83,28 +83,8 @@ body:not([data-view="home"]) .back { display: inline-flex; }
 body:not([data-view="home"]) .bar-name,
 body:not([data-view="home"]) .bar-nav { display: none; }
 
-/* Theme switcher: native radios, so arrows move the choice and screen
-   readers say "Theme, radio group, Vegas, 2 of 3". */
-.theme-switch {
-  display: inline-flex; align-items: center; gap: 2px;
-  padding: 3px; border: var(--border); border-radius: 999px;
-  background: var(--panel); box-shadow: var(--shadow);
-  backdrop-filter: var(--panel-filter); -webkit-backdrop-filter: var(--panel-filter);
-}
-/* Desktop: centred in the bar and out of the flex flow, so the name, nav
-   and Back keep exactly their places. */
-@media (min-width: 900px) {
-  .theme-switch { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-}
-.theme-switch-label { padding: 0 0.5rem 0 0.75rem; color: var(--ink-2); }
-.theme-opt { position: relative; display: inline-flex; cursor: pointer; }
-.theme-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.theme-opt span { display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.8rem; border-radius: 999px; }
-.theme-opt:hover span { text-decoration: underline; text-underline-offset: 4px; }
-.theme-opt input:checked + span { background: var(--button-fill); color: var(--button-ink); text-decoration: none; }
-.theme-opt input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .theme-switch, .back { background: var(--paper); }
+  .back { background: var(--paper); }
   .hero-copy, .hero-actions { background: var(--hero-fill), var(--paper); }
 }
 
@@ -120,18 +100,18 @@ body:not([data-view="home"]) .bar-nav { display: none; }
   row-gap: var(--s-3);
   padding: calc(var(--s-5) + var(--s-2)) var(--gutter) var(--s-4);
   pointer-events: none;                   /* let the canvas get the lever */
-  overflow-x: clip;                       /* theme ornaments never widen the page */
+  overflow-x: clip;                       /* ornaments never widen the page */
 }
 .hero a, .hero button { pointer-events: auto; }
 .hero-copy { grid-area: copy; align-self: center; position: relative; margin-top: var(--s-4); }
-/* Instrument: the copy sits straight on the machine's backdrop. Other
-   themes put it on a panel, so it stays legible whatever is behind it. */
+/* The copy sits on the machine's backdrop; the hero-* tokens can put it
+   on a panel if a backdrop ever needs one. */
 .hero-copy, .hero-actions {
   padding: var(--hero-pad);
   background: var(--hero-fill); border: var(--hero-border); border-radius: var(--radius); box-shadow: var(--shadow);
   backdrop-filter: var(--hero-filter); -webkit-backdrop-filter: var(--hero-filter);
 }
-/* Theme ornament (a starburst, bubbles), behind the panel. Decorative only. */
+/* Ornament token, behind the copy. Decorative only. */
 .hero-copy::before { content: ''; position: absolute; inset: -3rem; z-index: -1; background: var(--ornament); pointer-events: none; }
 .machine-slot { grid-area: machine; position: relative; min-height: 0; }
 .hero-actions { grid-area: actions; display: grid; justify-items: start; gap: var(--s-2); }
@@ -314,7 +294,7 @@ body:not([data-view="home"]) .bar-nav { display: none; }
   background: linear-gradient(180deg, #b8b5ae 0%, var(--paper) 30%, var(--paper) 70%, #b8b5ae 100%);
   border-radius: 3px; overflow: hidden;
 }
-.fb-num { font: 400 clamp(2.5rem, 7vw, 5.5rem) / 1 var(--font-display); }
+.fb-num { font: var(--display-weight) clamp(2.5rem, 7vw, 5.5rem) / 1 var(--font-display); }
 .fb-label { font: 500 clamp(0.4rem, 0.8vw, 0.6rem) var(--font-mono); letter-spacing: 0.1em; opacity: 0.85; }
 .fb-payline { position: absolute; left: 1%; right: 1%; top: 50%; height: 2px; background: var(--accent); }
 .fb-leds { display: flex; justify-content: center; gap: 9%; font: 500 clamp(0.5rem, 1vw, 0.7rem) var(--font-mono); }
@@ -323,7 +303,7 @@ body:not([data-view="home"]) .bar-nav { display: none; }
 .fb-leds .on i { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .fb-print { align-self: end; font: 500 clamp(0.45rem, 0.9vw, 0.65rem) / 1.5 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
 .fb-lever { position: absolute; right: max(0px, calc(50% - min(46%, 17rem) - 2.2rem)); top: 30%; width: 14px; height: 32%; background: linear-gradient(90deg, #aaa, #eee, #999); border-radius: 7px; transform-origin: 50% 100%; transition: transform 260ms var(--ease-standard); }
-.fb-lever i { position: absolute; left: 50%; top: -18px; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a5c 0 18%, var(--accent) 45%, #a8300a 100%); }
+.fb-lever i { position: absolute; left: 50%; top: -18px; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: var(--knob); }
 .fb.pulled .fb-lever { transform: scaleY(0.25); }
 body[data-engine="2d"] #stage { display: none; }
 
@@ -347,11 +327,7 @@ body[data-engine="2d"] #stage { display: none; }
   .skip-game { justify-self: center; }
   .note { justify-self: center; }
   .bar-nav { gap: var(--s-2); }
-  /* The switcher gets its own row under the name and nav; the hero and
-     case page start lower by that row. */
-  .theme-switch { order: 3; }
-  .theme-switch-label { display: none; }
-  .hero { padding-top: calc(var(--s-4) + var(--s-3) + 2.75rem); }
+  .hero { padding-top: calc(var(--s-4) + var(--s-3)); }
 
   .sheet > section, .cs-section { grid-template-columns: 1fr; }
   .cs-section > :not(.cs-h) { grid-column: 1; }

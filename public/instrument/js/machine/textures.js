@@ -3,24 +3,26 @@
  * Every image on the machine is drawn on a <canvas>: the reel faces, the
  * printed labels, the brushed metal, the shadow. No image downloads, and
  * the reel numerals are set in the same font as the page, which is what
- * lets a reel face turn into the case study hero. They are drawn when a
- * cabinet is built, so a theme switch draws them again in the new colours.
+ * lets a reel face turn into the case study hero. Colours and faces come
+ * from the CSS tokens, read once by readTokens().
  */
 import * as THREE from 'three';
 
-export function readColors() {
+/* Colours and type for the canvas and Three.js, read from the CSS tokens.
+   Colours must be plain hex in tokens.css: canvas and Three.js do not
+   understand var() or color-mix(). */
+export function readTokens() {
   const cs = getComputedStyle(document.documentElement);
   const get = (n) => cs.getPropertyValue(n).trim();
   return {
     paper: get('--paper'), ink: get('--ink'), accent: get('--accent'),
     graphite: get('--graphite'), alu: get('--alu'),
+    fonts: {
+      display: get('--font-display'), displayWeight: get('--display-weight') || '400',
+      label: get('--font-label'),
+    },
   };
 }
-
-// The reels are core: the same faces in every theme.
-const DISPLAY = '"Instrument Serif", "Times New Roman", serif';
-const MONO = '"IBM Plex Mono", ui-monospace, monospace';
-export const REEL_FONTS = [`400 1em ${DISPLAY}`, `500 1em ${MONO}`];
 
 function canvas(w, h) {
   const c = document.createElement('canvas');
@@ -70,7 +72,7 @@ export function drawCell(study, w, h, colors) {
 
   // The numeral, placed by its line box exactly like the DOM will.
   const size = h * NUMERAL.size;
-  x.font = `400 ${size}px ${DISPLAY}`;
+  x.font = `${colors.fonts.displayWeight} ${size}px ${colors.fonts.display}`;
   x.textAlign = 'center';
   x.textBaseline = 'alphabetic';
   const mt = x.measureText(study.n);
@@ -83,7 +85,7 @@ export function drawCell(study, w, h, colors) {
   const box = { x: (w / 2 - mt.width / 2) / w, y: boxTop / h, w: mt.width / w, h: size / h };
 
   // Mono label.
-  x.font = `500 ${Math.round(h * 0.062)}px ${MONO}`;
+  x.font = `500 ${Math.round(h * 0.062)}px ${colors.fonts.label}`;
   if ('letterSpacing' in x) x.letterSpacing = `${Math.round(h * 0.012)}px`;
   x.fillText(study.reelLabel, w / 2, h * 0.86);
   return { canvas: c, box };

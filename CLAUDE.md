@@ -9,7 +9,7 @@ Eduardo de Souza's portfolio: a Googie slot-machine hero over a neon Vegas-strip
 - The Next.js app on `main` and the Googie cabinet (PRs #27 to #30) are kept as history. Do not delete those branches or PRs.
 - "Locked decisions" and "Map" below describe the Next.js app. They do not apply to the instrument unless its own PR says so.
 - The portfolio is built from its own design system: tokens first, then components, documented on a `/system` page.
-- Themes (decided 25 Nov 2026): "instrument" (default, the current look), "vegas" and "aero" (Frutiger Aero). Themes are data: one theme object feeds the CSS variables, then the 3D scene.
+- Launch scope (decided 16 Dec 2026): one cabinet (instrument geometry), pull the lever, zoom into a project. Themes and the switcher are parked until after launch (branches `poc/slice-*`, PRs #37 to #41). All colour and type live in `public/instrument/css/tokens.css` as neutral placeholders until the new identity lands.
 - Fonts: Google Fonts families are fine, self-hosted as latin woff2 (from @fontsource, OFL). Never link to Google's CDN: the site promises no tracking.
 
 ## Stack

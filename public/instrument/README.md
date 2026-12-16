@@ -19,13 +19,12 @@ Query flags for testing:
 
 - `?2d` forces the 2D machine.
 - `?3d` skips the low-power guess (devices with 2 cores or less, 2 GB memory or Save-Data get 2D by default). Reduced motion always gets 2D.
-- `?theme=vegas` (or `instrument`, `aero`) opens in that theme and saves it.
 
-## Themes
+## One machine, placeholder identity
 
-Three themes, switchable from the bar: **Instrument** (the default, described below), **Vegas** (night-sky purple, hot pink and cyan neon, bulb yellow, Shrikhand and Jost) and **Aero** (Frutiger Aero: sky to grass gradients, glass panels, gloss, Open Sans). A theme is one object in `js/themes.js`; `site.css` only reads its tokens and never names a theme. The 3D machine follows a live switch: it listens for `themechange` and, once idle, rebuilds the cabinet from the theme's `cabinet` spec.
+Decided 16 Dec 2026: the site launches with one cabinet (the instrument geometry) and the motif is pull the lever, zoom into a project. The theme switcher, Vegas, Aero and Command are parked until after launch; their code lives in git history and on the `poc/slice-*` branches (#37 to #41).
 
-`poc.html` is the cabinet POC page (see `docs/cabinet-poc/`): the shared stage, the switcher, a headline and, on localhost or with `?dev`, a dev panel with FPS, GPU counts and a "switch x50" leak test.
+All colour and type sit in `css/tokens.css` as neutral placeholders (Inter, greys, one blue accent). The real identity replaces those values in that one file.
 
 ## Art direction
 
@@ -37,14 +36,13 @@ Three directions were on the table:
 
 Picked 3: it is the only one that is unmistakably a designed tool and not a gambling machine, which matters most to hiring managers outside iGaming.
 
-Type: Instrument Serif for display, IBM Plex Mono for labels. A warm editorial serif against a cold machined object; the mono reads as the engraving on it. The reel faces are printed on the page's own paper colour, in the page's own font, so a reel face can become the page.
+The reel faces are printed on the page's own paper colour, in the page's own display font, so a reel face can become the page. That is why the display face must be a loaded webfont: canvas and DOM must draw the exact same face.
 
 ## How it is built (read in this order)
 
 | File | The one concept |
 | --- | --- |
-| `js/tokens.js`, `css/tokens.css` | Design tokens: every colour, curve and duration has one name |
-| `js/themes.js` | Themes are data: one object per theme, written to `:root` as CSS variables, announced with a `themechange` event |
+| `js/tokens.js`, `css/tokens.css` | Design tokens: every colour, typeface, curve and duration has one name |
 | `js/state.js` | A finite state machine: idle, pulled, spinning, settling, landed, transitioning, caseStudy |
 | `js/motion.js` | One animation loop, and tweens you can cancel with an AbortSignal |
 | `js/router.js` | Hash routing: every case study has its own URL |
@@ -52,11 +50,10 @@ Type: Instrument Serif for display, IBM Plex Mono for labels. A warm editorial s
 | `js/machine/stage.js` | One camera, one number: the whole dolly is driven by `blend` (0 home, 1 inside the reel) |
 | `js/machine/reels.js` | Velocity-matched easing: reels slow down from exactly the speed they were spinning at |
 | `js/machine/lever.js` | A damped spring, which is where the weight and overshoot come from |
-| `js/machine/cabinet.js` | A build is a pure function of a spec: a fixed core plus themeable slots, with `dispose()` |
+| `js/machine/cabinet.js` | A build is a pure function of a spec: a fixed core plus slots, with `dispose()` |
 | `js/machine/textures.js` | Procedural textures, drawn once on a canvas |
 | `js/machine/fallback.js` | Same interface, different engine: the 2D machine |
 | `js/views/case.js` | One template, four fillings, with the shared-element entrance |
-| `js/views/theme-switch.js` | The switcher is built from the theme data: native radios do the keyboard work |
 
 ## Still [TODO]
 
