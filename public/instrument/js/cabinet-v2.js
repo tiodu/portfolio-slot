@@ -34,7 +34,7 @@ const params = new URLSearchParams(location.search);
 // Motion experiments, each switchable on its own (?fx=lever,rumble,lights,zoom,idle; ?fx= for none).
 const FX = { lever: true, rumble: true, lights: true, zoom: true, idle: true };
 if (params.has('fx')) { const on = params.get('fx').split(','); for (const k in FX) FX[k] = on.includes(k); }
-const STYLES = ['realistic', 'chrome', 'brutal', 'tabletop', 'poster'];
+const STYLES = ['realistic', 'chrome', 'instrument', 'brutal', 'tabletop', 'poster'];
 let style = STYLES.includes(params.get('style')) ? params.get('style') : 'realistic';
 
 /* Per-direction looks. Toon directions list a colour per Blender material name. */
@@ -49,6 +49,15 @@ const LOOK = {
     colors: { body: '#eceef2', plinth: '#c4c8ce', chrome: '#eeeef2', lever_chrome: '#eeeef2', door: '#1c1814', deck: '#1c1814',
       cavity: '#0b0b0c', knob: '#b8322a', button: '#b8322a' },
     art: { marquee: 'chrome-marquee', belly: 'chrome-belly' } },
+  // The realistic shell in the first instrument cabinet's finish: graphite lacquer and brushed
+  // aluminium, with volt lime as the one signal colour. Plain printed reels, no colour.
+  instrument: { kind: 'paint', model: 'realistic', rig: 'realistic', cells: 'instrument', bulbs: false,
+    reel: { a: PAL.ink, b: PAL.volt, paper: '#f2f0ea', ink: '#141414' }, pay: PAL.volt,
+    back: [PAL.paper, PAL.paper2, PAL.volt],
+    metal: { chrome: 0.34, lever_chrome: 0.08 },
+    colors: { body: '#1d1e20', plinth: '#141516', door: '#2a2b2e', deck: '#26272a', chrome: '#deded9', lever_chrome: '#eeeef2',
+      cavity: '#0b0b0c', knob: PAL.volt, button: PAL.volt },
+    art: { marquee: 'instrument-marquee', belly: 'instrument-belly' } },
   brutal: { kind: 'toon', outline: 0.024, rig: 'hard', reel: { a: PAL.ultra, b: PAL.volt, paper: PAL.paper, ink: PAL.ink }, pay: PAL.volt,
     back: [PAL.paper, PAL.paper2, PAL.volt],
     colors: { slab: '#d9d4c8', mass: '#ece8df', frame: PAL.ultra, ledge: '#1a1a1a', bolt: '#1a1a1a', lever_ink: '#1a1a1a', cavity: '#0b0b0c', knob: PAL.volt, button: PAL.volt } },
@@ -213,6 +222,16 @@ function posterArt(kind) {
     g.fillStyle = '#ffcc5c';
     for (let k = 0; k < 5; k++) { const x = 140 + k * 186; g.beginPath(); g.roundRect(x - 60, h * 0.25, 120, h * 0.5, 40); g.fill(); }
     g.fillStyle = '#ff9b6b'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(140 + k * 186, h / 2, 26, 0, 7); g.fill(); }
+  } else if (kind === 'instrument-marquee' || kind === 'instrument-belly') {
+    // Brushed aluminium with a punched speaker grille and one lime pilot lamp. No words.
+    g.fillStyle = '#d6d6d1'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * 0.06})`; g.fillRect(0, y, w, 1); }
+    const rows = kind === 'instrument-belly' ? 5 : 6, cols = 34, x0 = 230, y0 = h * 0.18, gx = (w - x0 - 60) / cols, gy = (h * 0.64) / (rows - 1);
+    g.fillStyle = '#2a2b2e';
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { g.beginPath(); g.arc(x0 + x * gx, y0 + y * gy, 5, 0, 7); g.fill(); }
+    g.fillStyle = '#1d1e20'; g.beginPath(); g.arc(110, h / 2, 46, 0, 7); g.fill();
+    g.fillStyle = PAL.volt; g.beginPath(); g.arc(110, h / 2, 30, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(100, h / 2 - 10, 9, 0, 7); g.fill();
   } else if (kind === 'chrome-marquee') {
     // A dark board of warm lamps, a cream badge in the middle. No words.
     g.fillStyle = '#15120f'; g.fillRect(0, 0, w, h);
@@ -356,10 +375,32 @@ const outlineMat = new THREE.ShaderMaterial({
 /* ---------- reels: one atlas per reel, eight cells, drawn on canvas ---------- */
 const CELL_W = 420, CELL_H = Math.round(CELL_W * ((2 * Math.PI * R) / CELLS) / REEL_W);
 
+// The instrument reel face: printed paper, registration marks, one big numeral, a mono label.
+// The numeral is the same type as the case page's hero, so the zoom can hand one to the other.
+function drawPrintedCell(g, w, h, st, P) {
+  g.fillStyle = P.paper; g.fillRect(0, 0, w, h);
+  const img = g.getImageData(0, 0, w, h);
+  for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 6; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  g.fillStyle = P.ink; g.globalAlpha = 0.2; g.fillRect(0, 0, w, 2); g.fillRect(0, h - 2, w, 2);
+  g.globalAlpha = 0.35;
+  const m = w * 0.06, k = w * 0.02;
+  for (const [px, py] of [[m, h * 0.12], [w - m, h * 0.12], [m, h * 0.88], [w - m, h * 0.88]]) { g.fillRect(px - k, py - 1, k * 2, 2); g.fillRect(px - 1, py - k, 2, k * 2); }
+  g.globalAlpha = 1;
+  g.textAlign = 'center';
+  g.font = `800 ${Math.round(h * 0.46)}px Unbounded`; g.fillText(st.n, w / 2, h * 0.62);
+  g.font = `500 ${Math.round(h * 0.06)}px "Geist Mono"`;
+  if ('letterSpacing' in g) g.letterSpacing = '3px';
+  g.fillText(st.reelLabel.toUpperCase(), w / 2, h * 0.84);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.textAlign = 'left';
+}
+
 function drawCell(g, x, y, s, P) {
   // Placeholder thumbnail: an abstract composition per study, until Eduardo's real ones land.
   const w = CELL_W, h = CELL_H;
   g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+  if (P.cells === 'instrument') { drawPrintedCell(g, w, h, studies[s], P); g.restore(); return; }
   const C = P.c ?? P.b;
   const looks = [
     () => { g.fillStyle = P.a; g.fillRect(0, 0, w, h); g.fillStyle = P.b; g.beginPath(); g.arc(w * 0.74, h * 0.6, h * 0.3, 0, 7); g.fill(); },
@@ -558,6 +599,7 @@ async function loadStyle(name) {
   lever = shell.getObjectByName('lever');
   RIGS[look.rig ?? name]();
   bulbs.visible = glass.visible = sweep.visible = (look.model ?? name) === 'realistic';
+  if (look.bulbs === false) bulbs.visible = false;
   dome.visible = !!look.dome;
   if (look.dome) {
     const box = shellBox;
@@ -567,7 +609,7 @@ async function loadStyle(name) {
   await fontsReady;
   reels.forEach((r) => {
     r.mat.uniforms.map.value?.dispose();
-    r.mat.uniforms.map.value = reelAtlas(look.reel);
+    r.mat.uniforms.map.value = reelAtlas({ ...look.reel, cells: look.cells });
     r.mat.uniforms.uSteps.value = look.kind === 'toon' ? 3 : 0;
   });
   payline.material.color.set(look.pay); payline.material.emissive.set(look.pay);
@@ -577,7 +619,7 @@ async function loadStyle(name) {
   style = name;
   document.documentElement.dataset.style = name;
   document.querySelectorAll('[data-style]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === name)));
-  const p = new URLSearchParams(location.search); p.set('style', name); history.replaceState(null, '', `?${p}`);
+  const p = new URLSearchParams(location.search); p.set('style', name); history.replaceState(history.state, '', `?${p}${location.hash}`);
 }
 
 document.querySelectorAll('[data-style]').forEach((b) => b.addEventListener('click', () => loadStyle(b.dataset.style)));
@@ -652,13 +694,76 @@ const lv = { a: 0, v: 0, held: false, y0: 0, fired: false, kick: -1 };
 const squash = { x: 0, v: 0 };
 const rock = { x: 0, v: 0 };              // the cabinet rocking on its feet (rotation about x)
 // The landing sequence: lights down, then a stand-in for the site's zoom into the reel window.
-const seq = { dim: 0, dimTarget: 0, zoom: 0, zoomTarget: 0, timers: [] };
-const card = document.getElementById('card');
-card.querySelector('button').addEventListener('click', () => goBack());
+const seq = { dim: 0, dimTarget: 0, zoom: 0, zoomTarget: 0, timers: [], pending: -1 };
 function clearSeq() { seq.timers.forEach(clearTimeout); seq.timers = []; }
+
+/* ---------- pages: the zoom lands on a real case study page ---------- */
+// Concept: the URL is the state. #/work/<slug> means "inside this study"; no hash means
+// "at the machine". Zooming in pushes a history entry, so the browser's Back button zooms out.
+const page = document.getElementById('page');
+const pageBody = page.querySelector('.page__body');
+const CASE = '#/work/';
+let openStudy = -1;
+const todo = (t = '') => `<span class="todo">[TODO]${t ? ` ${t}` : ''}</span>`;
+function renderStudy(i) {
+  const st = studies[i], n = studies.length;
+  const prev = studies[(i - 1 + n) % n], next = studies[(i + 1) % n];
+  const fact = (k, v) => `<div><dt>${k}</dt><dd>${v ?? todo()}</dd></div>`;
+  pageBody.innerHTML = `
+    <p class="page__kicker">Case study ${st.n} of ${String(n).padStart(2, '0')}</p>
+    <p class="page__numeral" aria-hidden="true">${st.n}</p>
+    <h1 class="page__title" id="page-title" tabindex="-1">${st.title}</h1>
+    <p class="page__summary">${st.summary ?? todo()}</p>
+    <ul class="page__strip" aria-label="Project media">
+      ${st.images.map((im) => `<li><div class="page__ph" role="img" aria-label="Image placeholder: ${im}"></div><span>${im} ${todo()}</span></li>`).join('')}
+    </ul>
+    <dl class="page__facts">${fact('Role', st.role)}${fact('Year', st.year)}${fact('Team', st.team)}${fact('Platform', st.platform)}${fact('Scope', st.scope)}</dl>
+    <section class="page__section"><h2>The problem</h2><p>${todo('What was broken, for whom, and how you knew.')}</p></section>
+    <section class="page__section"><h2>What I did</h2><p>${todo('Your role, the team around you, and the work in order.')}</p></section>
+    <nav class="page__pager" aria-label="Case studies">
+      <a href="${CASE}${prev.slug}" data-go="${(i - 1 + n) % n}"><span>Previous</span>${prev.n} ${prev.title}</a>
+      <a href="${CASE}${next.slug}" data-go="${(i + 1) % n}"><span>Next</span>${next.n} ${next.title}</a>
+    </nav>`;
+  document.title = `${st.title}: cabinet v2 lab`;
+}
+function setReelsTo(i) {
+  // Leave the machine showing the study you were last reading, so zooming out matches.
+  reels.forEach((r) => { r.spinning = false; r.angle = cellAngle(i); r.stopT = 0; r.mat.uniforms.uSpeed.value = 0; });
+  landed = i; last = i;
+}
+function showPage(i, { push = true, swap = false } = {}) {
+  const go = () => {
+    renderStudy(i); openStudy = i;
+    page.hidden = false; page.scrollTop = 0;
+    requestAnimationFrame(() => page.classList.add('is-in'));
+    page.querySelector('#page-title').focus({ preventScroll: true });
+    setReelsTo(i);
+    result.textContent = `Opened ${studies[i].n} ${studies[i].title}`;
+  };
+  // Opening from the machine pushes an entry; moving between studies replaces it, so Back always returns to the machine.
+  const url = `${location.search}${CASE}${studies[i].slug}`;
+  if (push && swap) history.replaceState({ study: i }, '', url);
+  else if (push) history.pushState({ study: i }, '', url);
+  if (swap && !reduced) { page.classList.remove('is-in'); setTimeout(go, 200); } else go();
+}
+function closePage() {
+  page.classList.remove('is-in'); page.hidden = true; openStudy = -1;
+  document.title = 'Cabinet v2: lab';
+}
+page.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-go]');
+  if (a) { e.preventDefault(); showPage(Number(a.dataset.go), { swap: true }); return; }
+  if (e.target.closest('[data-back]')) { e.preventDefault(); if (history.state?.study !== undefined) history.back(); else { history.replaceState(null, '', location.search || location.pathname); goBack(); } }
+});
+addEventListener('popstate', () => {
+  const slug = location.hash.startsWith(CASE) ? location.hash.slice(CASE.length) : null;
+  const i = slug ? studies.findIndex((s) => s.slug === slug) : -1;
+  if (i >= 0) { showPage(i, { push: false, swap: openStudy >= 0 }); seq.zoom = 1; seq.zoomTarget = 1; seq.dimTarget = 1; }
+  else if (openStudy >= 0 || seq.zoomTarget) goBack();
+});
 function goBack() {
   clearSeq(); seq.zoomTarget = 0; seq.dimTarget = 0;
-  card.hidden = true; card.classList.remove('is-in');
+  closePage();
   pullBtn.focus();
 }
 
@@ -688,15 +793,15 @@ function pull(byHand = false) {
     // Beat after the last clunk, then lights down, then the zoom.
     if (FX.lights) seq.timers.push(setTimeout(() => { seq.dimTarget = 1; }, reduced ? 0 : 250));
     if (FX.zoom) seq.timers.push(setTimeout(() => {
-      seq.zoomTarget = 1;
-      card.querySelector('h2').textContent = st.title;
-      card.querySelector('a').href = `index.html#/work/${st.slug}`;
+      seq.zoomTarget = 1; seq.pending = s;
     }, reduced ? 200 : FX.lights ? 1000 : 300));
   }, reduced ? 350 : 1300 + 2 * 380 + 300);
 }
 pullBtn.addEventListener('click', () => pull());
 addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && openStudy >= 0) { page.querySelector('[data-back]').click(); return; }
   if (e.key === 'Escape' && (seq.zoomTarget || seq.dimTarget)) { goBack(); return; }
+  if (openStudy >= 0) return;
   if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); pull(); }
 });
 canvas.addEventListener('dblclick', () => pull());
@@ -708,7 +813,7 @@ document.querySelectorAll('[data-fx]').forEach((b) => {
     b.setAttribute('aria-pressed', String(FX[b.dataset.fx]));
     if (!FX.zoom || !FX.lights) goBack();
     const p = new URLSearchParams(location.search); p.set('fx', Object.keys(FX).filter((k) => FX[k]).join(','));
-    history.replaceState(null, '', `?${p}`);
+    history.replaceState(history.state, '', `?${p}${location.hash}`);
   });
 });
 
@@ -833,13 +938,13 @@ function frame(now) {
     sweepTex.offset.x = t < 1 ? 1.6 - t * 3.2 : 9;
   }
 
-  // Stand-in zoom: dolly into the window with a slight (~16 deg) twist, then the dark card fades up.
+  // Zoom: dolly into the window with a slight (~16 deg) twist, then the case page fades up.
   const zStep = dt / (reduced ? 0.3 : 1.5);
   seq.zoom = seq.zoomTarget ? Math.min(1, seq.zoom + zStep) : Math.max(0, seq.zoom - zStep * 1.4);
   const ze = reduced ? 0 : easeInOut(seq.zoom);
   camTmp.lerpVectors(camBase, camNear, ze); lookTmp.lerpVectors(lookBase, lookNear, ze);
   camera.position.copy(camTmp); camera.lookAt(lookTmp); camera.rotateZ(ze * 0.28);
-  if (seq.zoomTarget && seq.zoom > 0.82 && card.hidden) { card.hidden = false; requestAnimationFrame(() => card.classList.add('is-in')); card.querySelector('button').focus({ preventScroll: true }); }
+  if (seq.zoomTarget && seq.zoom > 0.82 && openStudy < 0 && seq.pending >= 0) { const i = seq.pending; seq.pending = -1; showPage(i); }
 
   renderer.clear();
   renderer.render(backScene, backCam);
@@ -849,5 +954,8 @@ function frame(now) {
 
 Promise.all([loadStyle(style), atlasReady]).then(() => {
   document.documentElement.classList.add('is-ready');
+  const slug = location.hash.startsWith(CASE) ? location.hash.slice(CASE.length) : null;
+  const i = slug ? studies.findIndex((st) => st.slug === slug) : -1;
+  if (i >= 0) { history.replaceState({ study: i }, '', location.href); seq.zoom = seq.zoomTarget = seq.dim = seq.dimTarget = 1; showPage(i, { push: false }); }
   requestAnimationFrame(frame);
 }).catch((e) => { result.textContent = 'The cabinet failed to load.'; console.error(e); });

@@ -24,6 +24,7 @@
       <div class="seg" role="group" aria-label="Cabinet direction">
         <button type="button" class="pill" data-style="realistic" aria-pressed="true">Realistic</button>
         <button type="button" class="pill" data-style="chrome" aria-pressed="false">Chrome</button>
+        <button type="button" class="pill" data-style="instrument" aria-pressed="false">Instrument</button>
         <button type="button" class="pill" data-style="brutal" aria-pressed="false">Brutalist</button>
         <button type="button" class="pill" data-style="tabletop" aria-pressed="false">Tabletop</button>
         <button type="button" class="pill" data-style="poster" aria-pressed="false">Poster</button>
@@ -48,10 +49,12 @@
       <p class="result" id="result" aria-live="polite"></p>
     </div>
   </main>
-  <section class="card" id="card" hidden aria-labelledby="card-title">
-    <p class="card__kicker">Stand-in for the case study page</p>
-    <h2 id="card-title">Case study</h2>
-    <p class="card__links"><a href="index.html">Open the real page</a> <button type="button">Back to the machine</button></p>
+  <section class="page" id="page" hidden aria-labelledby="page-title">
+    <div class="page__bar">
+      <a href="#" data-back class="page__back">Back to the machine</a>
+      <span class="page__hint">Esc or browser Back zooms out</span>
+    </div>
+    <article class="page__body"></article>
   </section>
   <noscript><p class="hint">This lab page needs JavaScript and WebGL.</p></noscript>
 </body>
