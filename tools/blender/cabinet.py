@@ -652,6 +652,118 @@ def build_poster():
     return cabinet, lever, buttons
 
 
+def side_decal(name, outline, y, z, mat, lift=0.0):
+    """A thin flat shape stuck on the +x side of the body (outline in its own x, y)."""
+    ob = prism(name, outline, 0, 0.012 + lift, mat=mat)
+    ob.rotation_euler.z = math.pi / 2          # face +x
+    ob.location = V(W / 2 + 0.002, y, z)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.transform_apply(location=True, rotation=True)
+    ob.select_set(False)
+    return ob
+
+
+def star_pts(n, r_out, r_in, rot=0.0):
+    return [((r_out if k % 2 == 0 else r_in) * math.cos(rot + k * math.pi / n),
+             (r_out if k % 2 == 0 else r_in) * math.sin(rot + k * math.pi / n)) for k in range(2 * n)]
+
+
+def build_googie():
+    """After a 1950s countertop slot: a loaf-topped cream front on a teal body,
+    a deep chrome bezel, a winged chrome badge with teal fins, a chrome coin
+    tray, a big chrome hub and a red-ball lever, stickers on the side."""
+    M = {
+        'body': material('body', '#efe2c6', rough=0.25, coat=1.0),      # cream enamel front
+        'side': material('side', '#2a9a9c', rough=0.25, coat=1.0),      # teal enamel body
+        'chrome': material('chrome', '#e8e8ec', rough=0.06, metal=1.0),
+        'cavity': material('cavity', '#0a0a0b', rough=0.9),
+        'fin': material('fin', '#2fa3a2', rough=0.25, coat=1.0),
+        'badge': material('badge', '#25888c', rough=0.3, coat=1.0),
+        'sticker_o': material('sticker_o', '#f26b1d', rough=0.5),
+        'sticker_p': material('sticker_p', '#e2187a', rough=0.5),
+        'sticker_w': material('sticker_w', '#fbfbf7', rough=0.6),
+        'foot': material('foot', '#1b1b1b', rough=0.6),
+    }
+    LM = {'lever_chrome': material('lever_chrome', '#e8e8ed', rough=0.06, metal=1.0),
+          'knob': material('knob', '#d0141c', rough=0.15, coat=1.0),
+          'button': material('button', '#f2a33a', rough=0.3, coat=1.0)}
+    parts = []
+    fz, y0, y1 = FACE_Z, FEET, H
+    cy, h = (y0 + y1) / 2, y1 - y0
+    split = fz - 0.2                               # where the cream front meets the teal body
+    outline = rrect(0, cy, W, h, 0.2, 0.9)
+    parts.append(prism('side', outline, -D / 2, split, soften=0.06, mat=M['side']))
+    front = prism('front', outline, split, PLATE_FRONT, soften=0.07, mat=M['body'])
+    # Window, and the hood seam across the front.
+    cut(front, box('win', 0, WIN_Y, PLATE_FRONT, WIN_W, WIN_H, 0.9, bevel=0.08, seg=6))
+    hood_y = WIN_Y + WIN_H / 2 + 0.55
+    cut(front, box('seam', 0, hood_y, PLATE_FRONT, W + 0.2, 0.022, 0.03))
+    # Coin tray mouth.
+    tray_y = 0.42
+    cut(front, box('mouth', 0, tray_y + 0.1, PLATE_FRONT, W - 0.7, 0.16, 0.24, bevel=0.03, seg=3))
+    parts.append(front)
+    parts.append(box('cavity', 0, WIN_Y, split + 0.02, WIN_W + 0.02, WIN_H + 0.02, 0.02, mat=M['cavity']))
+    parts.append(box('mouth_back', 0, tray_y + 0.1, PLATE_FRONT - 0.12, W - 0.68, 0.18, 0.02, mat=M['cavity']))
+    # Chrome: the seam band between front and body, the front edge, the deep window bezel.
+    parts.append(ring('seam_band', 0, cy, split - 0.03, split + 0.03, W + 0.05, h + 0.05, 0.06, 0.9, M['chrome']))
+    parts.append(ring('bezel', 0, WIN_Y, PLATE_FRONT - 0.1, PLATE_FRONT + 0.06, WIN_W + 0.3, WIN_H + 0.3, 0.16, 0.2, M['chrome']))
+    parts.append(ring('bezel_in', 0, WIN_Y, split + 0.03, PLATE_FRONT - 0.05, WIN_W + 0.04, WIN_H + 0.04, 0.03, 0.08, M['chrome']))
+    # Winged badge: a chrome medallion with chrome feathers, teal fins either side.
+    by = 1.24
+    ell = [(0.2 * math.cos(a / 32 * 2 * math.pi), by + 0.26 * math.sin(a / 32 * 2 * math.pi)) for a in range(32)]
+    parts.append(prism('medallion', ell, PLATE_FRONT - 0.02, PLATE_FRONT + 0.09, soften=0.03, mat=M['chrome']))
+    inner = [(0.1 * x / 0.2, by + (yy - by) * 0.62) for x, yy in ell]
+    parts.append(prism('medallion_in', inner, PLATE_FRONT + 0.05, PLATE_FRONT + 0.1, soften=0.015, mat=M['badge']))
+    for sx in (-1, 1):
+        for k in range(4):
+            yb = by + 0.11 - k * 0.07
+            ln = 0.72 - k * 0.13
+            pts = [(0.18, yb - 0.025), (0.18 + ln, yb + 0.03 - k * 0.012), (0.18 + ln - 0.03, yb + 0.055 - k * 0.012), (0.18, yb + 0.025)]
+            pts = [(sx * x, y) for x, y in pts]
+            if sx < 0:
+                pts = pts[::-1]
+            parts.append(prism(f'feather{k}', pts, PLATE_FRONT - 0.01, PLATE_FRONT + 0.05, soften=0.012, mat=M['chrome']))
+        fin = [(0.62, 0.98), (0.95, 1.0), (1.25, 1.1), (1.48, 1.3), (1.6, 1.62), (1.4, 1.5), (1.12, 1.36), (0.85, 1.2), (0.66, 1.08)]
+        fin = [(sx * x, y) for x, y in fin]
+        if sx < 0:
+            fin = fin[::-1]
+        parts.append(prism('fin', fin, PLATE_FRONT - 0.02, PLATE_FRONT + 0.04, soften=0.015, mat=M['fin']))
+    # Chrome coin tray, standing proud of the front.
+    tw, td = W - 0.4, 0.6
+    tray = box('tray', 0, tray_y, PLATE_FRONT + td / 2 - 0.05, tw, 0.22, td, bevel=0.05, seg=4, mat=M['chrome'])
+    cut(tray, box('tray_in', 0, tray_y + 0.08, PLATE_FRONT + td / 2 - 0.05, tw - 0.16, 0.22, td - 0.14, bevel=0.03, seg=3))
+    parts.append(tray)
+    # Side: chrome louvres low down, a slot plate, stickers.
+    for k in range(3):
+        parts.append(box('louvre', W / 2 + 0.01, 0.3 + k * 0.08, -0.1, 0.03, 0.035, 1.1, bevel=0.012, seg=2, mat=M['chrome']))
+    lx, ly = LEVER['x'], LEVER['y']
+    parts.append(box('slot_plate', W / 2 + 0.02, ly + 0.95, -0.15, 0.04, 0.12, 0.6, bevel=0.02, seg=2, mat=M['chrome']))
+    star = star_pts(6, 0.24, 0.09, math.pi / 2)
+    parts.append(side_decal('sticker_w1', [(x, y) for x, y in star_pts(6, 0.29, 0.14, math.pi / 2)], 0.95, 0.38, M['sticker_w']))
+    parts.append(side_decal('sticker_star', star, 0.95, 0.38, M['sticker_o'], lift=0.006))
+    parts.append(side_decal('sticker_w2', star_pts(4, 0.27, 0.12), 2.45, 0.3, M['sticker_w']))
+    parts.append(side_decal('sticker_spark', star_pts(4, 0.22, 0.07), 2.45, 0.3, M['sticker_p'], lift=0.006))
+    # Hub: a big chrome boss.
+    parts.append(cyl_x('hub_base', W / 2 + 0.04, ly, 0.1, 0.3, 0.08, bevel=0.03, mat=M['chrome']))
+    parts.append(cyl_x('hub', lx - 0.08, ly, 0.1, 0.2, 0.26, bevel=0.05, mat=M['chrome']))
+    # Feet.
+    for fx in (-(W / 2 - 0.3), W / 2 - 0.3):
+        for fzz in (-D / 2 + 0.25, fz - 0.05):
+            parts.append(cyl_y('foot', fx, FEET / 2, fzz, 0.12, FEET, verts=24, mat=M['foot']))
+    for o in parts:
+        shade_smooth(o)
+    cabinet = join(parts, 'cabinet')
+    lever = lever_parts(M, lx + 0.06, ly, 0.1, 1.6, LM['lever_chrome'], LM['knob'])
+    buttons = []
+    for i, x in enumerate(IND_XS):
+        b = cyl_z(f'btn{i}', x * 1.5, WIN_Y + WIN_H / 2 + 0.3, PLATE_FRONT + 0.01, 0.075, 0.06, verts=32, bevel=0.025, mat=LM['button'])
+        b.name = f'btn{i}'
+        shade_smooth(b, 60)
+        buttons.append(b)
+    return cabinet, lever, buttons
+
+
 def unwrap(ob):
     bpy.ops.object.select_all(action='DESELECT')
     ob.select_set(True)
@@ -794,7 +906,7 @@ def main():
     ap.add_argument('--bake', action='store_true')
     ap.add_argument('--samples', type=int, default=64)
     ap.add_argument('--form', default='block', choices=['block', 'capsule', 'rake'])
-    ap.add_argument('--style', default='capsule', choices=['capsule', 'realistic', 'brutal', 'tabletop', 'poster'])
+    ap.add_argument('--style', default='capsule', choices=['capsule', 'realistic', 'brutal', 'tabletop', 'poster', 'googie'])
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     global FORM
@@ -810,6 +922,8 @@ def main():
         cabinet, lever, buttons = build_tabletop()
     elif a.style == 'poster':
         cabinet, lever, buttons = build_poster()
+    elif a.style == 'googie':
+        cabinet, lever, buttons = build_googie()
     else:
         cabinet, lever, _ = build()
     unwrap(cabinet)

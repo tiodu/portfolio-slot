@@ -34,7 +34,7 @@ const params = new URLSearchParams(location.search);
 // Motion experiments, each switchable on its own (?fx=lever,rumble,lights,zoom,idle; ?fx= for none).
 const FX = { lever: true, rumble: true, lights: true, zoom: true, idle: true };
 if (params.has('fx')) { const on = params.get('fx').split(','); for (const k in FX) FX[k] = on.includes(k); }
-const STYLES = ['realistic', 'chrome', 'instrument', 'brutal', 'tabletop', 'poster'];
+const STYLES = ['realistic', 'chrome', 'instrument', 'googie', 'brutal', 'tabletop', 'poster'];
 let style = STYLES.includes(params.get('style')) ? params.get('style') : 'realistic';
 
 /* Per-direction looks. Toon directions list a colour per Blender material name. */
@@ -58,6 +58,15 @@ const LOOK = {
     colors: { body: '#1d1e20', plinth: '#141516', door: '#2a2b2e', deck: '#26272a', chrome: '#deded9', lever_chrome: '#eeeef2',
       cavity: '#0b0b0c', knob: PAL.volt, button: PAL.volt },
     art: { marquee: 'instrument-marquee', belly: 'instrument-belly' } },
+  // After the 1950s countertop reference: cream enamel front, teal body, chrome, a red-ball lever.
+  // Reels carry one painted symbol per study (star, diamond, moon, sparkle) with its number.
+  googie: { kind: 'paint', model: 'googie', rig: 'realistic', cells: 'symbols', glass: true,
+    reel: { a: '#f29a1f', b: '#2a9a9c', c: '#e2187a', d: '#4a5bd6', paper: '#f4ead4', ink: '#1c1a17' }, pay: '#d0141c',
+    back: ['#f6f2ea', '#ebe3d4', '#2a9a9c'],
+    metal: { chrome: 0.06, lever_chrome: 0.06 },
+    colors: { body: '#f7ecd4', side: '#2a9a9c', chrome: '#eeeef2', cavity: '#0b0b0c', fin: '#2fa3a2', badge: '#25888c',
+      sticker_o: '#f26b1d', sticker_p: '#e2187a', sticker_w: '#fbfbf7', foot: '#1b1b1b', lever_chrome: '#eeeef2',
+      knob: '#d0141c', button: '#f2a33a' } },
   brutal: { kind: 'toon', outline: 0.024, rig: 'hard', reel: { a: PAL.ultra, b: PAL.volt, paper: PAL.paper, ink: PAL.ink }, pay: PAL.volt,
     back: [PAL.paper, PAL.paper2, PAL.volt],
     colors: { slab: '#d9d4c8', mass: '#ece8df', frame: PAL.ultra, ledge: '#1a1a1a', bolt: '#1a1a1a', lever_ink: '#1a1a1a', cavity: '#0b0b0c', knob: PAL.volt, button: PAL.volt } },
@@ -396,11 +405,34 @@ function drawPrintedCell(g, w, h, st, P) {
   g.textAlign = 'left';
 }
 
+// Painted symbols with a dark keyline, like enamel decals: one per study.
+function drawSymbolCell(g, w, h, s, P) {
+  g.fillStyle = P.paper; g.fillRect(0, 0, w, h);
+  const sh = g.createLinearGradient(0, 0, 0, h);
+  sh.addColorStop(0, 'rgba(0,0,0,0.08)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.08)');
+  g.fillStyle = sh; g.fillRect(0, 0, w, h);
+  const cx = w / 2, cy = h * 0.47, r = Math.min(w, h) * 0.3;
+  g.beginPath();
+  const kind = s % 4;
+  if (kind === 0) { for (let k = 0; k < 16; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 8, rr = k % 2 ? r * 0.48 : r; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.fillStyle = P.a; }
+  else if (kind === 1) { g.moveTo(cx, cy - r); g.quadraticCurveTo(cx + r * 0.15, cy - r * 0.15, cx + r * 0.85, cy); g.quadraticCurveTo(cx + r * 0.15, cy + r * 0.15, cx, cy + r);
+    g.quadraticCurveTo(cx - r * 0.15, cy + r * 0.15, cx - r * 0.85, cy); g.quadraticCurveTo(cx - r * 0.15, cy - r * 0.15, cx, cy - r); g.fillStyle = P.b; }
+  else if (kind === 2) { g.arc(cx, cy, r, Math.PI * 0.35, Math.PI * 1.65, true); g.arc(cx - r * 0.45, cy - r * 0.08, r * 0.82, Math.PI * 1.6, Math.PI * 0.42, false); g.closePath(); g.fillStyle = P.c; }
+  else { g.arc(cx, cy, r * 0.55, 0, 7); g.fillStyle = P.d; g.fill(); g.lineWidth = r * 0.12; g.strokeStyle = P.ink; g.stroke();
+    g.beginPath(); g.ellipse(cx, cy, r * 1.05, r * 0.3, -0.35, 0, 7); g.fillStyle = 'rgba(0,0,0,0)'; }
+  g.fill(); g.lineJoin = 'round'; g.lineWidth = r * 0.1; g.strokeStyle = P.ink; g.stroke();
+  g.fillStyle = P.ink; g.textAlign = 'left';
+  g.font = `800 ${Math.round(h * 0.09)}px Unbounded`; g.fillText(studies[s].n, w * 0.07, h * 0.15);
+  g.textAlign = 'center'; g.font = `500 ${Math.round(h * 0.055)}px "Geist Mono"`;
+  g.fillText(studies[s].reelLabel.toUpperCase(), w / 2, h * 0.9); g.textAlign = 'left';
+}
+
 function drawCell(g, x, y, s, P) {
   // Placeholder thumbnail: an abstract composition per study, until Eduardo's real ones land.
   const w = CELL_W, h = CELL_H;
   g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip();
   if (P.cells === 'instrument') { drawPrintedCell(g, w, h, studies[s], P); g.restore(); return; }
+  if (P.cells === 'symbols') { drawSymbolCell(g, w, h, s, P); g.restore(); return; }
   const C = P.c ?? P.b;
   const looks = [
     () => { g.fillStyle = P.a; g.fillRect(0, 0, w, h); g.fillStyle = P.b; g.beginPath(); g.arc(w * 0.74, h * 0.6, h * 0.3, 0, 7); g.fill(); },
@@ -600,6 +632,7 @@ async function loadStyle(name) {
   RIGS[look.rig ?? name]();
   bulbs.visible = glass.visible = sweep.visible = (look.model ?? name) === 'realistic';
   if (look.bulbs === false) bulbs.visible = false;
+  if (look.glass) glass.visible = true;
   dome.visible = !!look.dome;
   if (look.dome) {
     const box = shellBox;
