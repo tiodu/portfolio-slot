@@ -203,6 +203,7 @@ body.is-locked .grid-pick { display: none; }
 .case__back { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.15s; }
 .case__back:hover { color: var(--fg); }
 .case__kicker { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--label); margin-bottom: 16px; }
+.case .case__numeral { display: inline-block; font-size: clamp(5.5rem, 15vw, 10rem); line-height: 1; font-weight: 600; color: var(--fg); margin: 0 0 8px -0.04em; transform-origin: center; will-change: transform; }
 .case h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; font-weight: 500; margin-bottom: 12px; }
 .case h1:focus { outline: none; }
 .case__meta { font-size: 14px; color: var(--muted); margin-bottom: 56px; }

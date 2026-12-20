@@ -17,7 +17,7 @@ import { buildCabinet, CORE } from './machine/cabinet.js';
 import { createLever } from './machine/lever.js';
 
 /* ---------- the core: reel window, reels and lever, from the first instrument cabinet ---------- */
-const { R, reelW: REEL_W, winW: WIN_W, winH: WIN_H, winY: WIN_Y, plateFront: PLATE_FRONT, reelZ: REEL_Z, reelXs: REEL_XS, cells: CELLS } = CORE;
+const { R, reelW: REEL_W, winY: WIN_Y, plateFront: PLATE_FRONT, reelZ: REEL_Z, reelXs: REEL_XS, cells: CELLS } = CORE;
 
 // Black and white only. These feed the machine the way the theme tokens did on the first build.
 const COLORS = { paper: '#f2f0ea', ink: '#111111', accent: '#111111', graphite: '#1d1e20', alu: '#deded9' };
@@ -105,6 +105,7 @@ function renderCase(i) {
       <a class="case__back" href="#top" data-back>← Work</a>
     </div>
     <p class="case__kicker">Case study ${st.n} of ${String(n).padStart(2, '0')}</p>
+    <p class="case__numeral" data-flip aria-hidden="true">${st.n}</p>
     <h1 id="case-title" tabindex="-1">${esc(st.title)}</h1>
     <p class="case__meta">${esc(st.meta)}</p>
     <ul class="case__strip" aria-label="Project media">${st.thumbs.map(tile).join('')}</ul>
@@ -147,7 +148,7 @@ const renderer = gl;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 100);
-const BG = new THREE.Color('#ffffff'), BG_DARK = new THREE.Color('#111111');
+const BG = new THREE.Color('#ffffff');
 const rig = new THREE.Group();
 scene.add(rig);
 
@@ -170,6 +171,7 @@ if (renderer) {
 
 /* ---------- reels: printed paper, one big numeral per study, nothing else ---------- */
 const CELL_W = 420, CELL_H = Math.round(CELL_W * ((2 * Math.PI * R) / CELLS) / REEL_W);
+const numeralBoxes = studies.map(() => ({ x: 0.3, y: 0.23, w: 0.4, h: 0.6 }));
 function drawCell(g, y, st) {
   const w = CELL_W, h = CELL_H;
   g.save(); g.translate(0, y); g.beginPath(); g.rect(0, 0, w, h); g.clip();
@@ -182,9 +184,16 @@ function drawCell(g, y, st) {
   const m = w * 0.06, k = w * 0.02;
   for (const [px, py] of [[m, h * 0.12], [w - m, h * 0.12], [m, h * 0.88], [w - m, h * 0.88]]) { g.fillRect(px - k, py - 1, k * 2, 2); g.fillRect(px - 1, py - k, 2, k * 2); }
   g.globalAlpha = 1;
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `600 ${Math.round(h * 0.6)}px "Cal Sans"`;
-  g.fillText(st.n, w / 2, h * 0.53);
+  // The numeral is set by its line box (size = line height, like the page's line-height: 1),
+  // so the box measured here is the same box the case page numeral has: the shared element.
+  const size = Math.round(h * 0.6), cy = h * 0.53;
+  g.font = `600 ${size}px "Cal Sans"`;
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const mt = g.measureText(st.n);
+  const asc = mt.fontBoundingBoxAscent ?? size * 0.8, desc = mt.fontBoundingBoxDescent ?? size * 0.2;
+  const top = cy - size / 2;
+  g.fillText(st.n, w / 2, top + (size - (asc + desc)) / 2 + asc);
+  numeralBoxes[studies.indexOf(st)] = { x: (w / 2 - mt.width / 2) / w, y: top / h, w: mt.width / w, h: size / h };
   g.restore();
 }
 function reelAtlas() {
@@ -258,9 +267,6 @@ const setLed = (i) => cabinet?.setLed(i);
 /* ---------- framing ---------- */
 const target = new THREE.Vector3(CORE.frame.cx, CORE.frame.cy, 0);
 const camBase = new THREE.Vector3(), lookBase = new THREE.Vector3();
-const camNear = new THREE.Vector3(0, WIN_Y, PLATE_FRONT + 1.1), lookNear = new THREE.Vector3(0, WIN_Y, 0);
-const camTmp = new THREE.Vector3(), lookTmp = new THREE.Vector3();
-const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 let lastW = 0, lastH = 0;
 let restYaw = -0.32;
 onGridChange = () => { if (renderer) { resize(true); yaw = restYaw; } };
@@ -291,8 +297,6 @@ function resize(force = false) {
     lookBase.set(target.x, target.y - 0.12, 0);
     restYaw = -0.32;
   }
-  // The zoom ends with the reel window filling the frame, whatever the screen shape.
-  camNear.z = PLATE_FRONT + Math.max((WIN_H * 1.5) / 2 / t, (WIN_W * 1.08) / 2 / (t * camera.aspect));
   camera.updateProjectionMatrix();
 }
 
@@ -307,11 +311,10 @@ function hitLever(e) {
   return ray.intersectObject(lever.hit, false).length > 0 || ray.intersectObject(lever.knob, false).length > 0;
 }
 const lv = { held: false, y0: 0, fired: false };
-const squash = { x: 0, v: 0 }, rock = { x: 0, v: 0 };
 const pointer = { x: 0, y: 0, t: -1e9 };
 if (renderer) {
   canvas.addEventListener('pointerdown', (e) => {
-    if (seq.zoomTarget) return;
+    if (view.blend > 0.001) return;
     canvas.setPointerCapture(e.pointerId);
     if (!reduced && hitLever(e)) { lv.held = true; lv.y0 = e.clientY; lv.fired = false; return; }
     dragging = true; lastX = e.clientX;
@@ -335,20 +338,45 @@ if (renderer) {
 }
 
 /* ======================================================================
-   The sequence: pull, rumble, clunk x3, lights down, zoom, page
+   The sequence: the first instrument zoom, as it was.
+   Pull, the reels land, a beat, the words fade, the camera dollies square
+   into the middle reel (one number, `blend`, distance in log space), then
+   the canvas fades while the reel numeral flies to the case page's numeral.
+   No shake, no lights down, no camera roll.
    ====================================================================== */
 let busy = false, last = -1, landed = -1, openStudy = -1, openedFromMachine = false;
-const seq = { dim: 0, dimTarget: 0, zoom: 0, zoomTarget: 0, timers: [], pending: -1 };
+const seq = { timers: [] };
 const clearSeq = () => { seq.timers.forEach(clearTimeout); seq.timers = []; };
 const later = (fn, ms) => seq.timers.push(setTimeout(fn, ms));
 
+// Motion tokens from the first build (js/tokens.js).
+const DUR = { holdOnWin: 620, heroOut: 220, dolly: 1300, pullBack: 1050, canvasFade: 260, flip: 820, stagger: 70, reveal: 680, pageOut: 280 };
+const EASE = { push: [0.72, 0, 0.16, 1], pull: [0.3, 0, 0.12, 1], flip: [0.6, 0, 0.18, 1], standard: [0.2, 0, 0, 1], settle: [0.16, 1, 0.3, 1], exit: [0.5, 0, 0.75, 0] };
+const css = (e) => `cubic-bezier(${e.join(',')})`;
+function bezier([x1, y1, x2, y2]) {
+  // CSS cubic-bezier as a function of time: solve x(u) = t by Newton, return y(u).
+  const cx = (u) => 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3;
+  const cy = (u) => 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
+  const dx = (u) => 3 * x1 * (1 - u) ** 2 + 6 * (x2 - x1) * u * (1 - u) + 3 * (1 - x2) * u * u;
+  return (t) => { let u = t; for (let i = 0; i < 6; i++) { const d = dx(u); if (Math.abs(d) < 1e-6) break; u -= (cx(u) - t) / d; u = Math.min(1, Math.max(0, u)); } return cy(u); };
+}
+const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// blend: 0 is the machine framed in the hero, 1 is nose to nose with the middle reel.
+const view = { blend: 0, tween: null };
+function tweenBlend(to, dur, ease) {
+  return new Promise((resolve) => {
+    if (reduced) { view.blend = to; view.tween = null; resolve(true); return; }
+    view.tween = { from: view.blend, to, t0: performance.now(), dur, fn: bezier(ease), resolve };
+  });
+}
+
 function pull(byHand = false) {
-  if (busy || !ready || openStudy >= 0) return;
+  if (busy || !ready || openStudy >= 0 || view.blend > 0.001) return;
   busy = true; pullBtn.disabled = true; result.textContent = ''; landed = -1;
-  clearSeq(); seq.dimTarget = 0; seq.zoomTarget = 0;
+  clearSeq();
   setLed(-1);
   if (!byHand) lever.pull();
-  if (!reduced) { squash.v = -2.2; rock.v = -0.7; }
   let s; do { s = Math.floor(Math.random() * studies.length); } while (s === last && studies.length > 1);
   last = s;
   const now = performance.now();
@@ -364,8 +392,7 @@ function pull(byHand = false) {
     const st = studies[s];
     result.textContent = `Landed on ${st.n}, ${st.title}. Opening the case study.`;
     landed = s; busy = false;
-    later(() => { seq.dimTarget = 1; }, reduced ? 0 : 250);
-    later(() => zoomIn(s), reduced ? 150 : 1000);
+    later(() => zoomIn(s), reduced ? 150 : DUR.holdOnWin);
   }, reduced ? 350 : 1300 + 2 * 380 + 300);
 }
 
@@ -390,10 +417,18 @@ function collapseStage(done) {
   if (reduced) end(); else setTimeout(end, 720);
 }
 
-function zoomIn(i) {
+const heroBits = [...document.querySelectorAll('.hero__intro, .machine-bar')];
+const fadeHero = (show) => heroBits.map((el) => el.animate(show
+  ? [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }]
+  : [{ opacity: 1 }, { opacity: 0 }], { duration: show ? DUR.reveal : DUR.heroOut, easing: css(show ? EASE.settle : EASE.exit), fill: show ? 'none' : 'forwards' }).finished);
+
+async function zoomIn(i) {
   openedFromMachine = true;
+  if (reduced) { showCase(i); return; }
+  fadeHero(false);
   expandStage();
-  seq.zoomTarget = 1; seq.pending = i;
+  await tweenBlend(1, DUR.dolly, EASE.push);
+  if (view.blend >= 1) showCase(i, { fromMachine: true });
 }
 
 function setReelsTo(i) {
@@ -402,47 +437,103 @@ function setReelsTo(i) {
   landed = i; last = i;
 }
 
-function showCase(i, { push = true, swap = false, quick = false } = {}) {
+// Screen rectangle of the middle reel's numeral: the shared element.
+const tmpV = new THREE.Vector3();
+function heroRect(i) {
+  applyCamera();
+  rig.updateMatrixWorld(true);
+  camera.updateMatrixWorld();
+  const b = numeralBoxes[i], { cellArc } = CORE;
+  const a0 = (0.5 - b.y) * cellArc / R, a1 = (0.5 - b.y - b.h) * cellArc / R;
+  const r = canvas.getBoundingClientRect();
+  const pts = [[-REEL_W / 2 + b.x * REEL_W, a0], [-REEL_W / 2 + (b.x + b.w) * REEL_W, a1]].map(([x, a]) => {
+    tmpV.set(x, WIN_Y + R * Math.sin(a), REEL_Z + R * Math.cos(a));
+    rig.localToWorld(tmpV).project(camera);
+    return { x: r.left + (tmpV.x * 0.5 + 0.5) * r.width, y: r.top + (-tmpV.y * 0.5 + 0.5) * r.height };
+  });
+  return { left: pts[0].x, top: pts[0].y, width: pts[1].x - pts[0].x, height: pts[1].y - pts[0].y };
+}
+function flipTransform(from, to) {
+  const k = from.height / to.height;
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+  return `translate(${dx}px, ${dy}px) scale(${k})`;
+}
+
+let caseCovers = false;
+function showCase(i, { push = true, swap = false, quick = false, fromMachine = false } = {}) {
   const url = `${location.pathname}${location.search}${CASE}${studies[i].slug}`;
   if (push && (swap || openStudy >= 0)) history.replaceState({ study: i }, '', url);
   else if (push) history.pushState({ study: i }, '', url);
   const go = () => {
     renderCase(i); openStudy = i;
     casePage.hidden = false; casePage.scrollTop = 0;
-    casePage.classList.toggle('is-quick', quick || reduced);
     document.body.classList.add('is-locked');
-    requestAnimationFrame(() => requestAnimationFrame(() => casePage.classList.add('is-in')));
     casePage.querySelector('#case-title').focus({ preventScroll: true });
-    if (renderer) setReelsTo(i);
+    if (renderer && !fromMachine) setReelsTo(i);
+    if (fromMachine && renderer) {
+      // The page arrives over the machine: the background fades in, the numeral flies from the reel, the rest settles.
+      casePage.classList.add('is-in', 'is-quick');
+      const numeral = caseBody.querySelector('[data-flip]');
+      numeral.animate([{ transform: flipTransform(heroRect(i), numeral.getBoundingClientRect()) }, { transform: 'none' }],
+        { duration: DUR.flip, easing: css(EASE.flip) });
+      casePage.animate([{ backgroundColor: 'rgba(255,255,255,0)' }, { backgroundColor: '#ffffff' }],
+        { duration: DUR.canvasFade, easing: css(EASE.standard) }).finished.then(() => { caseCovers = true; });
+      [...caseBody.children].filter((el) => !el.hasAttribute('data-flip')).forEach((el, k) => el.animate(
+        [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+        { duration: DUR.reveal, delay: DUR.canvasFade + Math.min(k, 6) * DUR.stagger, easing: css(EASE.settle), fill: 'backwards' }));
+      return;
+    }
+    casePage.classList.toggle('is-quick', quick || reduced);
+    requestAnimationFrame(() => requestAnimationFrame(() => { casePage.classList.add('is-in'); caseCovers = true; }));
   };
   if (swap && !reduced) { casePage.classList.remove('is-in'); setTimeout(go, 200); } else go();
 }
 
 let restoreFocus = null;
-function closeCase() {
+async function closeCase() {
   if (openStudy < 0) return;
-  const fromMachine = openedFromMachine;
-  openStudy = -1; openedFromMachine = false;
+  const i = openStudy, fromMachine = openedFromMachine && renderer && !reduced && view.blend >= 1;
+  openStudy = -1; openedFromMachine = false; caseCovers = false;
+  document.title = 'Eduardo de Souza, Product Design Manager';
+  const done = () => { casePage.hidden = true; casePage.classList.remove('is-in'); caseBody.innerHTML = ''; };
+  if (fromMachine) {
+    // Reverse: the words leave, the numeral flies back onto the reel, the canvas shows again, the camera pulls out.
+    casePage.scrollTop = 0;
+    const numeral = caseBody.querySelector('[data-flip]');
+    [...caseBody.children].filter((el) => el !== numeral).forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }],
+      { duration: DUR.pageOut, easing: css(EASE.exit), fill: 'forwards' }));
+    const fly = numeral.animate([{ transform: 'none' }, { transform: flipTransform(heroRect(i), numeral.getBoundingClientRect()) }],
+      { duration: DUR.flip, easing: css(EASE.flip), fill: 'forwards' }).finished;
+    await casePage.animate([{ backgroundColor: '#ffffff' }, { backgroundColor: 'rgba(255,255,255,0)' }],
+      { duration: DUR.canvasFade, delay: DUR.pageOut, easing: css(EASE.standard), fill: 'forwards' }).finished;
+    await fly;
+    done();
+    await tweenBlend(0, DUR.pullBack, EASE.pull);
+    collapseStage(() => {
+      document.body.classList.remove('is-locked');
+      pullBtn.disabled = false;
+      fadeHero(true);
+      heroBits.forEach((el) => el.getAnimations().forEach((a) => { if (a.effect?.getComputedTiming().fill === 'forwards') a.cancel(); }));
+      pullBtn.focus({ preventScroll: true });
+    });
+    return;
+  }
   casePage.classList.add('is-quick');
   casePage.classList.remove('is-in');
-  document.title = 'Eduardo de Souza, Product Design Manager';
-  setTimeout(() => { casePage.hidden = true; caseBody.innerHTML = ''; }, 220);
-  if (fromMachine && renderer) {
-    // Reverse the trip: dolly out of the window, lights up, then the stage settles back into the page.
-    seq.zoomTarget = 0; seq.dimTarget = 0;
-    later(() => collapseStage(() => { document.body.classList.remove('is-locked'); pullBtn.disabled = false; pullBtn.focus({ preventScroll: true }); }), reduced ? 0 : 700);
-  } else {
-    document.body.classList.remove('is-locked');
-    pullBtn.disabled = false;
-    (restoreFocus ?? pullBtn).focus({ preventScroll: true });
-  }
+  setTimeout(done, 220);
+  view.blend = 0; view.tween = null;
+  if (stage.classList.contains('is-fixed')) collapseStage();
+  heroBits.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+  document.body.classList.remove('is-locked');
+  pullBtn.disabled = false;
+  (restoreFocus ?? pullBtn).focus({ preventScroll: true });
 }
 
 document.addEventListener('click', (e) => {
   const open = e.target.closest('[data-open]');
   if (open) { e.preventDefault(); restoreFocus = open; openedFromMachine = false; showCase(Number(open.dataset.open), { quick: true }); return; }
   const go = e.target.closest('[data-go]');
-  if (go) { e.preventDefault(); showCase(Number(go.dataset.go), { swap: true }); return; }
+  if (go) { e.preventDefault(); openedFromMachine = false; showCase(Number(go.dataset.go), { swap: true }); if (renderer) { view.blend = 0; collapseStage(); } return; }
   if (e.target.closest('[data-back]')) {
     e.preventDefault();
     if (history.state?.study !== undefined) history.back();
@@ -462,10 +553,44 @@ const stageInView = { on: false };
 new IntersectionObserver(([e]) => { stageInView.on = e.intersectionRatio > 0.6; }, { threshold: [0, 0.6, 1] }).observe(slot);
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && openStudy >= 0) { casePage.querySelector('[data-back]')?.click(); return; }
-  if (e.key === 'Escape' && (seq.dimTarget || seq.zoomTarget) && openStudy < 0) { clearSeq(); seq.dimTarget = 0; if (seq.zoomTarget) { seq.zoomTarget = 0; seq.pending = -1; collapseStage(() => document.body.classList.remove('is-locked')); } return; }
   // Space pulls only while the machine fills the view and nothing else has focus, so it still scrolls elsewhere.
   if (e.key === ' ' && e.target === document.body && stageInView.on && openStudy < 0) { e.preventDefault(); pull(); }
 });
+
+/* ---------- camera from blend ---------- */
+const dir0 = new THREE.Vector3(), dir1 = new THREE.Vector3(0, 0, 1), dirT = new THREE.Vector3();
+const inTarget = new THREE.Vector3(), tgt = new THREE.Vector3();
+function insidePose(i) {
+  // Close enough that the reel face covers the screen, never so close that the numeral crops.
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), b = numeralBoxes[Math.max(0, i)];
+  const { cellArc } = CORE, reelFront = PLATE_FRONT - 0.05;
+  const cover = Math.min(cellArc / (2 * t), REEL_W / (2 * t * camera.aspect)) * 0.98;
+  const fit = Math.max((b.h * cellArc) / (2 * t * 0.86), (b.w * REEL_W) / (2 * t * camera.aspect * 0.86));
+  inTarget.set(0, WIN_Y + cellArc * (0.5 - (b.y + b.h / 2)), reelFront);
+  return Math.max(cover, fit);
+}
+function applyCamera() {
+  const b = view.blend;
+  const d0 = camBase.distanceTo(lookBase), d1 = insidePose(landed);
+  dir0.subVectors(camBase, lookBase).normalize();
+  const k = smoothstep(0, 1, b);
+  const dist = Math.exp(Math.log(d0) + (Math.log(d1) - Math.log(d0)) * b);
+  tgt.lerpVectors(lookBase, inTarget, k);
+  dirT.lerpVectors(dir0, dir1, k).normalize();
+  camera.position.copy(tgt).addScaledVector(dirT, dist);
+  camera.lookAt(tgt);
+  // The machine squares up to the camera on the way in.
+  rig.rotation.y = (yaw + (rig.userData.leanY ?? 0)) * (1 - smoothstep(0, 0.8, b));
+  // Glass, payline and shading leave as the camera passes through them.
+  if (cabinet) {
+    const through = 1 - smoothstep(0.55, 0.9, b);
+    cabinet.glass.material.opacity = 0.12 * through;
+    cabinet.payline.material.opacity = through;
+    cabinet.marks.forEach((m) => { m.visible = through > 0.01; });
+    cabinet.shades.forEach((m) => { m.visible = through > 0.01; m.material.opacity = through; });
+    cabinet.sweep.visible = through > 0.01;
+  }
+}
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
@@ -475,8 +600,13 @@ new IntersectionObserver(([e]) => { stageVisible = e.isIntersecting; }, { thresh
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05);
-  // Nothing to draw: the machine is scrolled away, or a case page covers it fully.
-  if ((!stageVisible && !stage.classList.contains('is-fixed')) || (openStudy >= 0 && casePage.classList.contains('is-in') && seq.zoom >= 1 && !busy)) return;
+  if (view.tween) {
+    const tw = view.tween, t = Math.min(1, (now - tw.t0) / tw.dur);
+    view.blend = tw.from + (tw.to - tw.from) * tw.fn(t);
+    if (t >= 1) { view.tween = null; tw.resolve(true); }
+  }
+  // Nothing to draw: the machine is scrolled away, or a case page covers it.
+  if ((!stageVisible && !stage.classList.contains('is-fixed')) || (caseCovers && !view.tween && !busy)) return;
   resize();
 
   if (!dragging) {
@@ -484,27 +614,10 @@ function frame(now) {
     if (!reduced && idle > 2.5) yaw += (restYaw + Math.sin(now / 3200) * (restYaw > -0.2 ? 0.05 : 0.12) - yaw) * 0.01;
     yaw = THREE.MathUtils.clamp(yaw, -1.1, 1.1);
   }
-  if (seq.zoomTarget) yaw += (0 - yaw) * Math.min(1, dt * 3);
-  const leanOn = !reduced && now - pointer.t < 4000 && !dragging && seq.zoom === 0;
-  const lean = rig.userData.lean ?? (rig.userData.lean = { x: 0, y: 0 });
-  lean.y += ((leanOn ? pointer.x * 0.14 : 0) - lean.y) * Math.min(1, dt * 3);
-  lean.x += ((leanOn ? pointer.y * 0.03 : 0) - lean.x) * Math.min(1, dt * 3);
-  rig.rotation.y = yaw + lean.y;
-  if (!reduced) { rock.v += (-120 * rock.x - 9 * rock.v) * dt; rock.x += rock.v * dt; } else rock.x = 0;
-  rig.rotation.x = lean.x + rock.x;
-  const hum = reduced ? 0 : reels.reduce((a, r) => a + r.mat.uniforms.uSpeed.value, 0) * 0.006;
-  rig.position.x = hum * Math.sin(now * 0.091) + hum * 0.6 * Math.sin(now * 0.153);
-  rig.position.z = hum * 0.7 * Math.sin(now * 0.117);
-  rig.rotation.z = hum * 0.5 * Math.sin(now * 0.083);
-
-  if (lever) {
-    lever.update(dt);
-  }
-  if (!reduced) {
-    squash.v += (-260 * squash.x - 13 * squash.v) * dt; squash.x += squash.v * dt;
-    const q = THREE.MathUtils.clamp(squash.x * 0.22, -0.05, 0.05);
-    rig.scale.set(1 - q * 0.5, 1 + q, 1 - q * 0.5);
-  }
+  // Pointer drift: the machine leans a touch towards the cursor at rest.
+  const leanOn = !reduced && now - pointer.t < 4000 && !dragging && view.blend === 0;
+  rig.userData.leanY = (rig.userData.leanY ?? 0) + ((leanOn ? pointer.x * 0.1 : 0) - (rig.userData.leanY ?? 0)) * Math.min(1, dt * 3);
+  if (lever) lever.update(dt);
 
   for (const r of reels) {
     if (r.spinning) {
@@ -514,36 +627,20 @@ function frame(now) {
         const ek = reduced ? 1 - Math.pow(1 - k, 3.2) : 0.85 * (1 - Math.pow(1 - k, 3.2)) + 0.15 * k;
         r.angle = r.from + (r.to - r.from) * ek;
         r.mat.uniforms.uSpeed.value = Math.min(Math.abs(r.angle - prev) * 6, 1.2);
-        if (k >= 1) {
-          r.spinning = false; r.mat.uniforms.uSpeed.value = 0; r.stopT = now;
-          if (!reduced) { const lastReel = reels.indexOf(r) === reels.length - 1; squash.v -= lastReel ? 1.6 : 0.9; rock.v += lastReel ? 0.45 : 0.25; }
-        }
+        if (k >= 1) { r.spinning = false; r.mat.uniforms.uSpeed.value = 0; r.stopT = now; }
       }
     }
+    // Each reel settles on its stop with a small bounce.
     const e = r.stopT ? (now - r.stopT) / 1000 : 9;
     r.mesh.rotation.x = r.angle + (!reduced && e < 1.5 ? (r.vEnd / 22) * Math.exp(-e * 6) * Math.sin(e * 22) : 0);
   }
 
-  // Lamps flicker while spinning; the landed one holds.
+  // The lamps run while spinning; the landed one holds.
   const lamp = busy && !reduced ? Math.floor(now / 110) % CORE.indicators.xs.length : landed;
   if (cabinet && cabinet.led !== lamp) setLed(lamp);
+  if (!reduced && cabinet && view.blend === 0) { const t = (now % 7400) / 1800; cabinet.sweep.material.opacity = t < 1 ? 0.5 : 0; cabinet.sweep.material.map.offset.x = t < 1 ? 0.8 - t * 1.6 : 0; }
 
-  // Lights down: the room goes dark and only the reels stay lit.
-  seq.dim += (seq.dimTarget - seq.dim) * (reduced ? 1 : Math.min(1, dt * 5));
-  const lightK = 1 - 0.9 * seq.dim;
-  scene.environmentIntensity = 1.05 * lightK; key.intensity = 1.5 * lightK;
-  scene.background.copy(BG).lerp(BG_DARK, seq.dim);
-  reels.forEach((r) => (r.mat.uniforms.uGlow.value = 1 + seq.dim * 0.15));
-  if (!reduced && cabinet) { const t = (now % 7000) / 1800; cabinet.sweep.material.opacity = t < 1 ? 0.5 : 0; cabinet.sweep.material.map.offset.x = t < 1 ? 0.8 - t * 1.6 : 0; }
-
-  // Zoom: dolly into the window with a slight (~16 deg) twist; the page fades up near the end.
-  const zStep = dt / (reduced ? 0.3 : 1.5);
-  seq.zoom = seq.zoomTarget ? Math.min(1, seq.zoom + zStep) : Math.max(0, seq.zoom - zStep * 1.4);
-  const ze = reduced ? 0 : easeInOut(seq.zoom);
-  camTmp.lerpVectors(camBase, camNear, ze); lookTmp.lerpVectors(lookBase, lookNear, ze);
-  camera.position.copy(camTmp); camera.lookAt(lookTmp); camera.rotateZ(ze * 0.28);
-  if (seq.zoomTarget && seq.zoom > 0.82 && openStudy < 0 && seq.pending >= 0) { const i = seq.pending; seq.pending = -1; showCase(i); }
-
+  applyCamera();
   renderer.render(scene, camera);
 }
 
