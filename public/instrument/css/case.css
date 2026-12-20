@@ -53,7 +53,7 @@
 /* Stats: big stated facts, never invented numbers. */
 .cs-stats { margin-top: var(--s-5); }
 .cs-stats .cs-h { display: block; padding: 0 0 var(--s-2); }
-.cs-stats dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); border-top: 1px solid var(--ink); }
+.cs-stats dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); border-top: 1px solid var(--ink); }
 .cs-stats dl > div { display: grid; gap: 0.35rem; align-content: start; padding: var(--s-3) var(--s-2) var(--s-3) 0; }
 .cs-stats dd {
   order: -1;
@@ -70,6 +70,8 @@
 @media (max-width: 899px) {
   .cs-pair { grid-template-columns: 1fr; }
   .cs-pair:has(.is-phone) { grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+  /* A landscape cover reads tiny on a phone: crop it to portrait. */
+  .cs-cover .cs-media :is(img, video) { aspect-ratio: 4 / 5; height: auto; object-fit: cover; }
 }
 
 /* Gallery: many screens in a grid, two columns on phones. */

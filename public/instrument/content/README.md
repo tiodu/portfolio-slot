@@ -6,7 +6,7 @@ visible `[TODO]`s. Summary data for the machine and the work list (number,
 slug, reel label) stays in `js/content.js`.
 
 ```js
-export default {
+const study = {
   // Optional overrides of js/content.js
   title, summary, role, year, team, platform, scope,
   links: [{ href, label }],                 // optional, under the hero
@@ -24,6 +24,7 @@ export default {
     { type: 'html', html, wide? },                         // raw block for diagrams
   ],
 };
+export default study;   // named first: lint flags anonymous default exports
 ```
 
 Rules: copy may hold inline HTML. Any literal `[TODO]` renders as the badge.

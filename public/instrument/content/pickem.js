@@ -9,14 +9,8 @@ const M = 'media/pickem/';
    are the Radix Mauve dark scale with the purple accent, for
    illustration only. */
 const layers = [
-  ['08', 'Overlay', 'Scrims and sheets over everything'],
-  ['07', 'Accent', 'Selected picks, primary actions'],
-  ['06', 'Icon &amp; Text', 'Content that sits on any layer'],
-  ['05', 'High Contrast', 'Chips and badges that must pop'],
-  ['04', 'Elevated', 'Drawers and the bet slip'],
-  ['03', 'Surface', 'Player cards and panels'],
-  ['02', 'Base', 'Lists and page sections'],
-  ['01', 'Background', 'The darkest step, the page itself'],
+  ['08', 'Overlay'], ['07', 'Accent'], ['06', 'Icon &amp; Text'], ['05', 'High Contrast'],
+  ['04', 'Elevated'], ['03', 'Surface'], ['02', 'Base'], ['01', 'Background'],
 ];
 const pizza = `
 <figure class="pz">
@@ -24,9 +18,9 @@ const pizza = `
     ${layers.map(([n], i) => `<span class="pz-layer" style="--i:${7 - i}" data-n="${n}"></span>`).join('')}
   </div>
   <ol class="pz-key" reversed>
-    ${layers.map(([n, name, use]) => `<li><span class="pz-n">${n}</span><span class="pz-name">${name}</span><span class="pz-use">${use}</span></li>`).join('')}
+    ${layers.map(([n, name]) => `<li><span class="pz-n">${n}</span><span class="pz-name">${name}</span></li>`).join('')}
   </ol>
-  <figcaption>Each layer steps one level lighter than the one under it. Swatches are illustrative, from the Radix Mauve dark scale. Example uses: [TODO] confirm.</figcaption>
+  <figcaption>The eight Pizza Logic layers, from the bottom up. Each one steps a level lighter than the one under it. Swatches are illustrative, from the Radix Mauve dark scale.</figcaption>
 </figure>`;
 
 /* Launch, as a path rather than dates: the dates are a gap. */
@@ -38,7 +32,7 @@ const path = `
   <li><span class="pk-step">04</span><strong>Next operators</strong><span>Manat365, Poligon, SpinPokio</span></li>
 </ol>`;
 
-export default {
+const pickem = {
   title: "WA Fantasy Pick'em",
   summary: 'A white-label Pick\'em engine any sportsbook can plug in and make its own. I led the design, from the first benchmark to the launch in Brazil.',
   role: 'Product Design Manager',
@@ -177,7 +171,7 @@ export default {
     },
     { type: 'html', wide: true, html: path },
     {
-      type: 'image', size: 'wide', src: `${M}ice.webp`, width: 800, height: 600,
+      type: 'image', size: 'column', src: `${M}ice.webp`, width: 800, height: 600,
       alt: 'The WA Technology booth at the ICE convention, seen from above an escalator, with Pick\'em on the screens.',
       caption: 'Pick\'em on the WA Technology booth at ICE.',
     },
@@ -201,3 +195,5 @@ export default {
     },
   ],
 };
+
+export default pickem;
