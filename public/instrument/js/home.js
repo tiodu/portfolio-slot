@@ -44,9 +44,10 @@ fetch('/build.json').then((r) => (r.ok ? r.json() : null)).then((b) => {
 const params = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ?2d forces the 2D machine, ?3d skips the low-power guess (not reduced motion).
+// No core-count check: WebKit caps navigator.hardwareConcurrency at 2 on
+// iOS, so that guess sent every iPhone to the 2D machine.
 const lowPower = params.has('2d') || (!params.has('3d') && (
   (navigator.deviceMemory && navigator.deviceMemory <= 2)
-  || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)
   || navigator.connection?.saveData === true));
 
 function webglAvailable() {
