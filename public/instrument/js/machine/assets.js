@@ -8,7 +8,7 @@
  * canvas draws with whatever font is loaded at that moment.
  */
 import { resolveSpec } from './cabinet.js';
-import { REEL_FONTS } from './textures.js';
+import { reelFonts } from './textures.js';
 
 const TIMEOUT = 2500;       // never hold the machine hostage to a slow font
 const pending = new Map();  // theme name -> promise
@@ -20,7 +20,7 @@ function fontsFor(theme) {
     `400 1em ${t['font-body']}`,
     `500 1em ${t['font-label']}`,
     `${decals.weight} 1em ${decals.font}`,
-    ...REEL_FONTS,
+    ...reelFonts(),
   ];
 }
 

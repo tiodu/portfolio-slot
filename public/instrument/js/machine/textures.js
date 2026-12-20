@@ -17,10 +17,20 @@ export function readColors() {
   };
 }
 
-// The reels are core: the same faces in every theme.
+// The reels are core: the same faces in every theme. A page can set its own
+// numeral face with --reel-font, --reel-weight and --reel-tracking (the
+// column home does, so the reel numeral matches its Helvetica case pages).
 const DISPLAY = '"Instrument Serif", "Times New Roman", serif';
 const MONO = '"IBM Plex Mono", ui-monospace, monospace';
-export const REEL_FONTS = [`400 1em ${DISPLAY}`, `500 1em ${MONO}`];
+function reelFace() {
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    font: cs.getPropertyValue('--reel-font').trim() || DISPLAY,
+    weight: cs.getPropertyValue('--reel-weight').trim() || '400',
+    tracking: parseFloat(cs.getPropertyValue('--reel-tracking')) || 0,   // in em
+  };
+}
+export const reelFonts = () => { const f = reelFace(); return [`${f.weight} 1em ${f.font}`, `500 1em ${MONO}`]; };
 
 function canvas(w, h) {
   const c = document.createElement('canvas');
@@ -70,7 +80,9 @@ export function drawCell(study, w, h, colors) {
 
   // The numeral, placed by its line box exactly like the DOM will.
   const size = h * NUMERAL.size;
-  x.font = `400 ${size}px ${DISPLAY}`;
+  const face = reelFace();
+  x.font = `${face.weight} ${size}px ${face.font}`;
+  if ('letterSpacing' in x) x.letterSpacing = `${face.tracking * size}px`;
   x.textAlign = 'center';
   x.textBaseline = 'alphabetic';
   const mt = x.measureText(study.n);

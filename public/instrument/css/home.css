@@ -1,0 +1,148 @@
+/*
+ * The column home: one narrow column, top to bottom. Name, the machine,
+ * a few lines about me, the work, links, footer.
+ *
+ * Concept: tokens as an override layer. This file loads after tokens.css
+ * and site.css and only re-points a handful of tokens (the type families,
+ * weight and tracking), so the case pages restyle themselves without a
+ * single new case-page rule. The reels read --reel-* the same way, so the
+ * numeral on the reel and the numeral on the page stay one shape.
+ *
+ * Helvetica is not licensed for web embedding, so it is a system stack:
+ * real Helvetica on Apple devices, Arial elsewhere.
+ */
+:root {
+  --font-helvetica: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-helvetica);
+  --font-body: var(--font-helvetica);
+  --font-lead: var(--font-helvetica);
+  --display-weight: 500;
+  --display-tracking: -0.02em;   /* added to each heading's own negative tracking */
+  --quote-style: normal;
+  --body-tracking: -0.011em;
+  --reel-font: var(--font-helvetica);
+  --reel-weight: 500;
+  --reel-tracking: -0.04em;
+
+  --column: 35rem;               /* 560px */
+  --col-pad: clamp(1.25rem, 0.8rem + 2vw, 2rem);
+}
+
+.column-home { letter-spacing: var(--body-tracking); font-size: 1rem; line-height: 1.55; }
+.column-home .mono { letter-spacing: var(--label-tracking); }
+/* The shared numeral: same tracking as the reel face it flies out of. */
+.column-home .cs-numeral { letter-spacing: var(--reel-tracking); }
+
+/* ---------------------------------------------------------------- stage
+   On the column home the canvas scrolls with the page (absolute, one
+   screen tall at the top), so the cabinet moves with its column. During
+   the zoom (theatre, reveal) it is fixed over everything, as on the
+   original page. The app always returns to the top before that switch,
+   so the two positions line up. */
+.column-home #stage { position: absolute; inset: 0 0 auto 0; height: 100svh; }
+.column-home[data-view="theatre"] #stage,
+.column-home[data-view="reveal"] #stage { position: fixed; inset: 0; height: auto; }
+.column-home[data-view="home"] .bar { display: none; }
+
+/* --------------------------------------------------------------- column */
+.col {
+  width: 100%;
+  max-width: calc(var(--column) + 2 * var(--col-pad));
+  margin: 0 auto;
+  padding: clamp(2.5rem, 1.5rem + 5vw, 6rem) var(--col-pad) 0;
+}
+/* The canvas sits behind the column: let the pointer reach the lever
+   through the machine slot, and nowhere else. */
+.col > *:not(.machine) , .machine-actions { pointer-events: auto; }
+.machine-slot { pointer-events: none; }
+
+.intro { display: grid; gap: 0.1rem; }
+.name { font: 500 1rem / 1.4 var(--font-helvetica); letter-spacing: var(--body-tracking); }
+.role { color: var(--ink-2); }
+
+/* ------------------------------------------------------------- machine */
+.machine { margin: var(--s-3) 0 var(--s-4); }
+.machine-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.92;
+  max-height: 60svh;
+}
+.machine-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2);
+  margin-top: var(--s-2);
+}
+.lever-btn {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  min-height: 44px; padding: 0 1.1rem 0 0.6rem;
+  border: 0; border-radius: 999px;
+  background: var(--ink); color: var(--paper);
+  font: 500 0.9375rem / 1 var(--font-helvetica); letter-spacing: var(--body-tracking);
+  cursor: pointer;
+  transition: background 160ms var(--ease-standard), transform 160ms var(--ease-standard);
+}
+.lever-btn:hover { background: #000; }
+.lever-btn:active { transform: translateY(1px); }
+.lever-btn[aria-disabled="true"] { cursor: progress; }
+.lever-knob { width: 22px; height: 22px; border-radius: 50%; background: var(--knob); box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.35); }
+.lever-btn[aria-disabled="true"] .lever-knob { animation: knob 700ms var(--ease-standard) infinite alternate; }
+.caption { color: var(--ink-2); font-size: 0.8125rem; }
+
+/* --------------------------------------------------------------- about */
+.about { display: grid; gap: var(--s-2); }
+.bio { font-weight: 500; }
+.contact a, .links a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.contact a:hover, .links a:hover { text-decoration-thickness: 2px; }
+
+/* ----------------------------------------------------------- sections */
+.work, .connect { margin-top: var(--s-5); }
+.label {
+  font: 500 var(--text-mono) / 1.4 var(--font-label);
+  letter-spacing: var(--label-tracking); text-transform: var(--label-case);
+  color: var(--ink-2);
+  margin-bottom: var(--s-2);
+}
+
+/* One line per study: thumb, title, what it is, year. */
+.work-list { border-top: 1px solid var(--rule); }
+.work-row {
+  display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: center; gap: var(--s-2);
+  padding: 0.75rem 0; border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+/* The thumb is a tiny reel face, the same print as the machine. A real
+   image replaces it once Eduardo hands over thumbnails. */
+.thumb {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px;
+  background: var(--graphite); padding: 3px;
+}
+.thumb span {
+  display: grid; place-items: center; width: 100%; height: 100%; border-radius: 3px;
+  background: var(--paper); color: var(--ink);
+  font: 500 1.05rem / 1 var(--font-helvetica); letter-spacing: var(--reel-tracking);
+}
+.work-text { display: grid; min-width: 0; }
+.work-title { font-weight: 500; }
+.work-what { color: var(--ink-2); font-size: 0.875rem; }
+.work-year { color: var(--ink-2); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.work-row:hover .work-title { text-decoration: underline; text-underline-offset: 3px; }
+.work-row:hover .thumb { background: var(--accent); }
+
+.links { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
+
+.foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-1);
+  margin-top: var(--s-5); padding: var(--s-3) 0 var(--s-5);
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2); font-size: 0.8125rem;
+}
+.hash { font-family: var(--font-label); letter-spacing: 0; }
+
+/* -------------------------------------------------------- case pages
+   The case view is the shared one from site.css. Its body copy now sits
+   in Helvetica, so ease the measure a touch. */
+.column-home .cs-summary { max-width: 44ch; }
+
+@media (max-width: 899px) {
+  .machine-slot { aspect-ratio: 1 / 1.02; max-height: 58svh; }
+}
