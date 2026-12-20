@@ -1,0 +1,11 @@
+/*
+ * Free to Play only. The Predict 6 screens are phone captures with their
+ * own bezel, so they sit on a quiet tile at roughly phone size instead of
+ * stretching to the column, and stay side by side on phones too.
+ */
+[data-case="free-to-play"] .cs-pair { grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+[data-case="free-to-play"] .cs-pair .cs-media {
+  background: var(--paper-2);
+  padding: clamp(0.75rem, 0.4rem + 2vw, 2.5rem) clamp(0.5rem, 0.2rem + 1.5vw, 2rem);
+}
+[data-case="free-to-play"] .cs-pair .cs-media img { max-width: 17.5rem; margin: 0 auto; }
