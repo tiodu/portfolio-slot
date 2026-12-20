@@ -8,7 +8,7 @@
  * no hash means "on the home page". Zooming in pushes a history entry, so the
  * browser's Back button is the zoom out.
  *
- * ?grid=split|centred|columns picks one of three page grids to compare.
+ * ?grid=machine|split|centred|columns picks the page grid to compare.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -38,14 +38,16 @@ const casePage = $('#case'), caseBody = $('#case-body');
 const CASE = '#/work/';
 
 /* Three page grids to compare. Only CSS changes between them: data-grid on <html>. */
-const GRIDS = ['split', 'centred', 'columns'];
+const GRIDS = ['machine', 'split', 'centred', 'columns'];
 function setGrid(g) {
   document.documentElement.dataset.grid = g;
   document.querySelectorAll('[data-grid-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gridPick === g)));
   const p = new URLSearchParams(location.search); p.set('grid', g);
   history.replaceState(history.state, '', `${location.pathname}?${p}${location.hash}`);
+  if (typeof onGridChange === 'function') onGridChange();
 }
-setGrid(GRIDS.includes(params.get('grid')) ? params.get('grid') : 'split');
+let onGridChange = null;
+setGrid(GRIDS.includes(params.get('grid')) ? params.get('grid') : 'machine');
 document.querySelectorAll('[data-grid-pick]').forEach((b) => b.addEventListener('click', () => setGrid(b.dataset.gridPick)));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -260,18 +262,35 @@ const camNear = new THREE.Vector3(0, WIN_Y, PLATE_FRONT + 1.1), lookNear = new T
 const camTmp = new THREE.Vector3(), lookTmp = new THREE.Vector3();
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 let lastW = 0, lastH = 0;
-function resize() {
+let restYaw = -0.32;
+onGridChange = () => { if (renderer) { resize(true); yaw = restYaw; } };
+function resize(force = false) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h || (w === lastW && h === lastH)) return;
+  if (!w || !h || (!force && w === lastW && h === lastH)) return;
   lastW = w; lastH = h;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  // Fit the cabinet and lever, a 4.4 x 4.6 box, with a little air.
-  const fitH = CORE.frame.h + 0.75, fitW = CORE.frame.w + (camera.aspect < 0.8 ? 0.5 : 1.1);
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-  const dist = Math.max(fitH / 2 / t, fitW / 2 / (t * camera.aspect)) * 1.08;
-  camBase.set(target.x + dist * 0.18, target.y + dist * 0.12, dist);
-  lookBase.set(target.x, target.y - 0.12, 0);
+  if (document.documentElement.dataset.grid === 'machine') {
+    // The hero is the machine: nearly front-on, big, its feet near the bottom edge,
+    // so the name and intro float over the upper face. Phone and desktop frame it differently.
+    const phone = camera.aspect < 0.9;
+    const fitH = phone ? 0 : 4.15, fitW = phone ? 3.95 : 0;
+    const dist = Math.max(fitH / 2 / t, fitW / 2 / (t * camera.aspect));
+    const viewH = 2 * t * dist;
+    const floor = phone ? -0.05 : 0.3;                // world y that sits at the bottom edge
+    const cy = floor + viewH / 2;
+    camBase.set(CORE.frame.cx + dist * 0.07, cy + dist * 0.03, dist);
+    lookBase.set(CORE.frame.cx, cy, 0);
+    restYaw = -0.14;
+  } else {
+    // Fit the cabinet and lever with a little air, turned to show its side.
+    const fitH = CORE.frame.h + 0.75, fitW = CORE.frame.w + (camera.aspect < 0.8 ? 0.5 : 1.1);
+    const dist = Math.max(fitH / 2 / t, fitW / 2 / (t * camera.aspect)) * 1.08;
+    camBase.set(target.x + dist * 0.18, target.y + dist * 0.12, dist);
+    lookBase.set(target.x, target.y - 0.12, 0);
+    restYaw = -0.32;
+  }
   // The zoom ends with the reel window filling the frame, whatever the screen shape.
   camNear.z = PLATE_FRONT + Math.max((WIN_H * 1.5) / 2 / t, (WIN_W * 1.08) / 2 / (t * camera.aspect));
   camera.updateProjectionMatrix();
@@ -462,7 +481,7 @@ function frame(now) {
 
   if (!dragging) {
     yawVel *= 0.92; yaw += yawVel; idle += dt;
-    if (!reduced && idle > 2.5) yaw += (-0.32 + Math.sin(now / 3200) * 0.12 - yaw) * 0.01;
+    if (!reduced && idle > 2.5) yaw += (restYaw + Math.sin(now / 3200) * (restYaw > -0.2 ? 0.05 : 0.12) - yaw) * 0.01;
     yaw = THREE.MathUtils.clamp(yaw, -1.1, 1.1);
   }
   if (seq.zoomTarget) yaw += (0 - yaw) * Math.min(1, dt * 3);
@@ -535,7 +554,7 @@ function deepLink() {
   if (i >= 0) { history.replaceState(null, '', location.pathname + location.search); showCase(i, { quick: true }); }
 }
 if (renderer) {
-  loadShell().then(() => { resize(); requestAnimationFrame(frame); deepLink(); }).catch((err) => {
+  loadShell().then(() => { resize(); yaw = restYaw; requestAnimationFrame(frame); deepLink(); }).catch((err) => {
     console.error(err); stage.hidden = true; pullBtn.disabled = true; deepLink();
   });
 } else {
