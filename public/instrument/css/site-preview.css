@@ -80,16 +80,54 @@ a { color: inherit; }
 .link-btn:hover { color: var(--ink-4); border-color: var(--ink-4); }
 .link-btn:disabled { color: var(--muted); border-color: #dddddd; cursor: progress; }
 
+.hero__index { display: none; }
+.hero__index ol { list-style: none; margin-top: 12px; }
+.hero__index li { border-top: 1px solid var(--rule); }
+.hero__index li:last-child { border-bottom: 1px solid var(--rule); }
+.hero__index a { display: flex; gap: 12px; padding: 10px 0; font-size: 15px; color: var(--fg); text-decoration: none; transition: color 0.15s; }
+.hero__index a:hover { color: var(--ink-4); }
+.hero__index span { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Grid A, split: the intro as a text column on the left, the machine on the right. */
 @media (min-width: 960px) {
-  .hero {
+  [data-grid="split"] .hero {
     grid-template-columns: minmax(320px, 420px) 1fr; grid-template-rows: 1fr auto auto 1fr;
     grid-template-areas: ". slot" "intro slot" "bar slot" ". slot";
     column-gap: 48px; padding-top: 24px; min-height: calc(100vh - 56px - 64px); max-height: 860px;
   }
-  .hero__intro, .machine-bar { margin: 0; }
-  .machine-bar { margin-top: 32px; padding: 0; }
-  .slot { height: auto; min-height: 520px; margin: 0; }
+  [data-grid="split"] .hero__intro, [data-grid="split"] .machine-bar { margin: 0; }
+  [data-grid="split"] .machine-bar { margin-top: 32px; padding: 0; }
+  [data-grid="split"] .slot { height: auto; min-height: 520px; margin: 0; }
 }
+
+/* Grid B, centred: the live site's 550px column, then the machine full width under it. */
+@media (min-width: 960px) {
+  [data-grid="centred"] .slot { height: clamp(520px, 72vh, 780px); }
+  [data-grid="centred"] .machine-bar { align-items: center; }
+}
+
+/* Grid C, 12 columns: intro in 3, machine in 6, an index of the four studies in 3.
+   The rows below go two up on the same columns. */
+@media (min-width: 960px) {
+  [data-grid="columns"] .hero {
+    grid-template-columns: repeat(12, 1fr); column-gap: 24px; grid-template-rows: auto 1fr auto;
+    grid-template-areas: none; padding-top: 48px; min-height: calc(100vh - 56px - 64px); max-height: 900px;
+  }
+  [data-grid="columns"] .hero__intro { grid-column: 1 / span 3; grid-row: 1; margin: 0; }
+  [data-grid="columns"] .machine-bar { grid-column: 1 / span 3; grid-row: 3; margin: 0; padding: 0 0 24px; }
+  [data-grid="columns"] .slot { grid-column: 4 / span 6; grid-row: 1 / span 3; height: auto; min-height: 560px; margin: 0; }
+  [data-grid="columns"] .hero__index { display: block; grid-column: 10 / span 3; grid-row: 3; padding-bottom: 24px; }
+  [data-grid="columns"] .rows { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
+  [data-grid="columns"] .row { grid-column: span 6; }
+  [data-grid="columns"] .row__title { font-size: clamp(1.25rem, 2.2vw, 1.75rem); }
+}
+
+/* Preview-only switcher. Not part of the site. */
+.grid-pick { position: fixed; left: 16px; bottom: 16px; z-index: 70; display: flex; align-items: center; gap: 2px; padding: 4px; background: rgba(255, 255, 255, 0.92); border: 1px solid var(--rule); border-radius: 999px; font-size: 12px; backdrop-filter: blur(8px); }
+.grid-pick span { padding: 0 8px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: 11px; }
+.grid-pick button { appearance: none; border: 0; background: none; font: inherit; color: #666666; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.grid-pick button[aria-pressed="true"] { background: var(--fg); color: #ffffff; }
+body.is-locked .grid-pick { display: none; }
 
 /* ---------- selected work: the live site's project rows ---------- */
 .rule-label { border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 40px; scroll-margin-top: 72px; }

@@ -1,6 +1,6 @@
 /*
- * Site preview: the current portfolio's hero with the round 1 block cabinet,
- * in the instrument finish, as the thing you play with. Pull, the reels land,
+ * Site preview: the current portfolio's hero with the first instrument
+ * cabinet (unprinted, black and white) as the thing you play with. Pull, the reels land,
  * the lights go down, the stage grows to full screen while the camera dollies
  * into the reel window, and the case study page fades up.
  *
@@ -8,41 +8,23 @@
  * no hash means "on the home page". Zooming in pushes a history entry, so the
  * browser's Back button is the zoom out.
  *
- * ?finish=radio    (default: round 1, light grey shell, black face)
- * ?finish=graphite (graphite shell, brushed aluminium face)
- * ?finish=classic  (round 1's warmer grey)
+ * ?grid=split|centred|columns picks one of three page grids to compare.
  */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { studies } from './site-content.js';
+import { buildCabinet, CORE } from './machine/cabinet.js';
+import { createLever } from './machine/lever.js';
 
-/* ---------- numbers shared with tools/blender/cabinet.py (block form) ---------- */
-const H0 = 3.4, H = 3.7, D = 1.7, FEET = 0.07;
-const FACE_Z = D / 2, PLATE_FRONT = FACE_Z - 0.02 + 0.28;
-const R = 0.86, REEL_W = 0.8, GAP = 0.1;
-const WIN_W = REEL_W * 3 + GAP * 2 + 0.12, WIN_H = 1.1;
-const WIN_Y = FEET + H0 * 0.62 + (H - H0) * 0.5;
-const REEL_Z = PLATE_FRONT - 0.05 - R;
-const REEL_XS = [-(REEL_W + GAP), 0, REEL_W + GAP];
-const IND_XS = [-0.54, -0.18, 0.18, 0.54], IND_Y = WIN_Y - WIN_H / 2 - 0.3;
-const CELLS = 8;
+/* ---------- the core: reel window, reels and lever, from the first instrument cabinet ---------- */
+const { R, reelW: REEL_W, winW: WIN_W, winH: WIN_H, winY: WIN_Y, plateFront: PLATE_FRONT, reelZ: REEL_Z, reelXs: REEL_XS, cells: CELLS } = CORE;
 
-// Black and white only: no signal colour. The lamps glow white.
-const INK = '#141414', LAMP = '#ffffff';
-const FINISHES = {
-  // Round 1, the grey radio box: light grey powder-coat shell, black anodised face. The default.
-  radio: { body: '#d6d6d3', bodyRough: 0.5, bodyCoat: 0.35, powder: true, fascia: '#141416', fasciaMetal: 0.55, fasciaRough: 0.34,
-    steel: '#c8c8cb', seam: '#101010', hub: '#141416' },
-  // The instrument finish: graphite lacquer shell, brushed aluminium face, lime as the one signal colour.
-  graphite: { body: '#1f2022', bodyRough: 0.32, bodyCoat: 0.9, fascia: '#cfcfca', fasciaMetal: 1, fasciaRough: 0.38, brushed: true,
-    steel: '#e4e4e0', seam: '#0c0c0d', hub: '#1f2022' },
-  // Round 1 as it was, minus the print: warm grey powder coat, black anodised face.
-  classic: { body: '#dcd7cb', bodyRough: 0.52, bodyCoat: 0.35, powder: true, fascia: '#161618', fasciaMetal: 0.55, fasciaRough: 0.34,
-    steel: '#c4c4c8', seam: '#101010', hub: '#161618' },
-};
+// Black and white only. These feed the machine the way the theme tokens did on the first build.
+const COLORS = { paper: '#f2f0ea', ink: '#111111', accent: '#111111', graphite: '#1d1e20', alu: '#deded9' };
+// The first instrument cabinet, unprinted: graphite lacquer body, brushed aluminium face, dot grille, no words.
+const CABINET = { decals: { font: '"IBM Plex Mono", monospace', weight: 500, grille: 'dots', text: false } };
+
 const params = new URLSearchParams(location.search);
-const finish = FINISHES[params.get('finish')] ?? FINISHES.radio;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const $ = (s) => document.querySelector(s);
@@ -54,6 +36,17 @@ const casePage = $('#case'), caseBody = $('#case-body');
    Page: project rows, case pages, avatar
    ====================================================================== */
 const CASE = '#/work/';
+
+/* Three page grids to compare. Only CSS changes between them: data-grid on <html>. */
+const GRIDS = ['split', 'centred', 'columns'];
+function setGrid(g) {
+  document.documentElement.dataset.grid = g;
+  document.querySelectorAll('[data-grid-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gridPick === g)));
+  const p = new URLSearchParams(location.search); p.set('grid', g);
+  history.replaceState(history.state, '', `${location.pathname}?${p}${location.hash}`);
+}
+setGrid(GRIDS.includes(params.get('grid')) ? params.get('grid') : 'split');
+document.querySelectorAll('[data-grid-pick]').forEach((b) => b.addEventListener('click', () => setGrid(b.dataset.gridPick)));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function tile(t) {
@@ -72,6 +65,8 @@ $('#rows').innerHTML = studies.map((st, i) => `
     <p class="row__desc">${st.summary}</p>
     <a class="read" href="${CASE}${st.slug}" data-open="${i}">Read case study <span aria-hidden="true">→</span></a>
   </article>`).join('');
+
+$('#index').innerHTML = studies.map((st, i) => `<li><a href="${CASE}${st.slug}" data-open="${i}"><span>${st.n}</span>${esc(st.title)}</a></li>`).join('');
 
 // Clips only play while on screen (and never under reduced motion): the poster stands in.
 const clipObserver = new IntersectionObserver((entries) => {
@@ -149,93 +144,26 @@ try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: '
 const renderer = gl;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 100);
 const BG = new THREE.Color('#ffffff'), BG_DARK = new THREE.Color('#111111');
 const rig = new THREE.Group();
 scene.add(rig);
 
-let key, catcher, studioEnv;
+let key;
 if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 0.95;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene.background = BG.clone();
-
-  // Studio: softboxes rendered once into an environment map, for reflections on lacquer and metal.
-  const env = new THREE.Scene();
-  env.background = new THREE.Color('#77746c');
-  const panel = (w, h, x, y, z, ry, rx, k, color = '#ffffff') => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }));
-    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m);
-  };
-  panel(14, 6, 0, 9, 2, 0, Math.PI / 2, 2.2);
-  panel(2.2, 12, -8, 3, 3, Math.PI / 2.6, 0, 3.2);
-  panel(1.4, 12, 8, 3, -1, -Math.PI / 2.2, 0, 2.4);
-  panel(10, 3, 0, 1, 10, Math.PI, 0, 0.9, '#fff6e6');
-  panel(30, 30, 0, -2, 0, 0, -Math.PI / 2, 0.45, '#ffffff');
+  // The first build's studio: a room environment for reflections, a warm key and a cool rim.
   const pmrem = new THREE.PMREMGenerator(renderer);
-  studioEnv = pmrem.fromScene(env, 0.02).texture;
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 1.05;
   pmrem.dispose();
-  scene.environment = studioEnv;
-
-  key = new THREE.DirectionalLight('#ffffff', 1.4);
-  key.position.set(-4, 9, 6);
-  key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
-  key.shadow.radius = 6;
-  Object.assign(key.shadow.camera, { left: -4, right: 4, top: 5, bottom: -3, near: 1, far: 30 });
-  key.shadow.bias = -0.0004;
-  scene.add(key);
-
-  catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.12 }));
-  catcher.rotation.x = -Math.PI / 2;
-  catcher.receiveShadow = true;
-  scene.add(catcher);
-
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 10, 128, 128, 128);
-  gr.addColorStop(0, 'rgba(0,0,0,0.42)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.13)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-  const blob = new THREE.Mesh(new THREE.PlaneGeometry(3.4 * 1.7, D * 2.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  blob.rotation.x = -Math.PI / 2; blob.position.y = 0.002;
-  rig.add(blob);
-}
-
-/* ---------- surface textures ---------- */
-function noiseNormal(repeat, streak) {
-  // Speckle for powder coat, or horizontal streaks for brushed aluminium.
-  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
-  const g = c.getContext('2d'), img = g.createImageData(s, s);
-  const row = new Float32Array(s).map(() => Math.random() * 2 - 1);
-  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
-    const i = y * s + x;
-    const n = streak ? (row[y] * 22 + (Math.random() - 0.5) * 6) : Math.random() * 30 - 15;
-    img.data[i * 4] = 128 + (streak ? 0 : n); img.data[i * 4 + 1] = 128 - n; img.data[i * 4 + 2] = 255; img.data[i * 4 + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, streak ? repeat * 3 : repeat);
-  return t;
-}
-
-function makeMaterial(name, ao) {
-  const b = { aoMap: ao ?? null };
-  const F = finish;
-  switch (name) {
-    case 'body': return new THREE.MeshPhysicalMaterial({ ...b, color: F.body, roughness: F.bodyRough, clearcoat: F.bodyCoat, clearcoatRoughness: F.powder ? 0.45 : 0.08,
-      ...(F.powder ? { normalMap: noiseNormal(10, false), normalScale: new THREE.Vector2(0.08, 0.08) } : {}) });
-    case 'fascia': return new THREE.MeshPhysicalMaterial({ ...b, color: F.fascia, metalness: F.fasciaMetal, roughness: F.fasciaRough, clearcoat: F.brushed ? 0.2 : 0.6, clearcoatRoughness: 0.2,
-      ...(F.brushed ? { normalMap: noiseNormal(2, true), normalScale: new THREE.Vector2(0.05, 0.05) } : {}) });
-    case 'steel': return new THREE.MeshPhysicalMaterial({ ...b, color: F.steel, metalness: 1, roughness: 0.2 });
-    case 'rubber': return new THREE.MeshStandardMaterial({ ...b, color: '#1a1a1a', roughness: 0.92 });
-    case 'accent': return new THREE.MeshPhysicalMaterial({ ...b, color: INK, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04 });
-    case 'accent2': return new THREE.MeshPhysicalMaterial({ ...b, color: F.hub, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 });
-    case 'cavity': return new THREE.MeshStandardMaterial({ ...b, color: '#0b0b0c', roughness: 0.95 });
-    case 'seam': return new THREE.MeshStandardMaterial({ ...b, color: F.seam, roughness: 0.8 });
-    default: return null;
-  }
+  key = new THREE.DirectionalLight('#fff6ec', 1.5);
+  key.position.set(-4, 6, 7);
+  const rim = new THREE.DirectionalLight('#e9f0ff', 2.6);
+  rim.position.set(5, 4, -6);
+  scene.add(key, rim, new THREE.AmbientLight('#ffffff', 0.15));
 }
 
 /* ---------- reels: printed paper, one big numeral per study, nothing else ---------- */
@@ -311,68 +239,22 @@ const reels = REEL_XS.map((x, i) => {
   return { mesh, mat, angle, from: angle, to: angle, t0: 0, dur: 1, spinning: false, stopT: 0, vEnd: 0 };
 });
 
-/* ---------- glass, payline, indicator lamps (no print anywhere) ---------- */
-const glass = new THREE.Mesh(new THREE.PlaneGeometry(WIN_W, WIN_H),
-  new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.04, transparent: true, opacity: 0.1, clearcoat: 1, envMapIntensity: 2.2 }));
-glass.position.set(0, WIN_Y, PLATE_FRONT - 0.035);
-rig.add(glass);
-
-const sweepTex = (() => {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 4;
-  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 256, 0);
-  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 4);
-  const t = new THREE.CanvasTexture(c);
-  t.repeat.set(3, 1); t.center.set(0.5, 0.5); t.rotation = 0.35;
-  return t;
-})();
-const sweep = new THREE.Mesh(new THREE.PlaneGeometry(WIN_W, WIN_H),
-  new THREE.MeshBasicMaterial({ map: sweepTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5 }));
-sweep.position.set(0, WIN_Y, PLATE_FRONT - 0.03);
-rig.add(sweep);
-
-const inkMat = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.6 });
-const payline = new THREE.Mesh(new THREE.BoxGeometry(WIN_W - 0.04, 0.012, 0.004), inkMat);
-payline.position.set(0, WIN_Y, PLATE_FRONT - 0.04);
-rig.add(payline);
-for (const side of [-1, 1]) {
-  const tri = new THREE.Mesh(new THREE.CircleGeometry(0.06, 3), inkMat);
-  tri.rotation.z = side > 0 ? 0 : Math.PI;
-  tri.position.set(side * (WIN_W / 2 + 0.11), WIN_Y, PLATE_FRONT + 0.002);
-  rig.add(tri);
-}
-// One lamp per study: the landed one lights. They are unlabelled; the reels carry the numbers.
-const leds = IND_XS.map((x) => {
-  const m = new THREE.MeshPhysicalMaterial({ color: '#1c1d17', emissive: LAMP, emissiveIntensity: 0, roughness: 0.15, clearcoat: 1 });
-  const led = new THREE.Mesh(new THREE.SphereGeometry(0.052, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), m);
-  led.rotation.x = Math.PI / 2;
-  led.position.set(x, IND_Y, PLATE_FRONT - 0.045);
-  rig.add(led);
-  return m;
-});
-
-/* ---------- load the shell ---------- */
-let lever = null, ready = false;
+/* ---------- the shell and lever: the first instrument cabinet's builder ---------- */
+let cabinet = null, lever = null, ready = false;
 const fontReady = document.fonts.load('600 80px "Cal Sans"').catch(() => {});
 async function loadShell() {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [gltf] = await Promise.all([loader.loadAsync('models/cabinet-block.glb'), fontReady]);
-  gltf.scene.traverse((o) => {
-    if (!o.isMesh) return;
-    const ao = o.material.aoMap;
-    if (ao) ao.colorSpace = THREE.NoColorSpace;
-    const m = makeMaterial(o.material.name, ao);
-    if (m) o.material = m;
-    o.castShadow = true; o.receiveShadow = true;
-  });
-  rig.add(gltf.scene);
-  lever = gltf.scene.getObjectByName('lever');
+  await fontReady;
+  cabinet = buildCabinet(renderer, CABINET, COLORS, studies.length);
+  rig.add(cabinet.group);
+  lever = createLever({ materials: cabinet.materials, accent: COLORS.accent, spec: { knob: 'ball', guard: 'none' } });
+  rig.add(lever.pivot);
   reels.forEach((r) => { r.mat.uniforms.map.value = reelAtlas(); });
   ready = true;
 }
+const setLed = (i) => cabinet?.setLed(i);
 
 /* ---------- framing ---------- */
-const target = new THREE.Vector3(0.15, 1.95, 0);
+const target = new THREE.Vector3(CORE.frame.cx, CORE.frame.cy, 0);
 const camBase = new THREE.Vector3(), lookBase = new THREE.Vector3();
 const camNear = new THREE.Vector3(0, WIN_Y, PLATE_FRONT + 1.1), lookNear = new THREE.Vector3(0, WIN_Y, 0);
 const camTmp = new THREE.Vector3(), lookTmp = new THREE.Vector3();
@@ -385,7 +267,7 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   // Fit the cabinet and lever, a 4.4 x 4.6 box, with a little air.
-  const fitH = 4.9, fitW = camera.aspect < 0.8 ? 4.5 : 5.0;
+  const fitH = CORE.frame.h + 0.75, fitW = CORE.frame.w + (camera.aspect < 0.8 ? 0.5 : 1.1);
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
   const dist = Math.max(fitH / 2 / t, fitW / 2 / (t * camera.aspect)) * 1.08;
   camBase.set(target.x + dist * 0.18, target.y + dist * 0.12, dist);
@@ -403,9 +285,9 @@ function hitLever(e) {
   const r = canvas.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  return ray.intersectObject(lever, true).length > 0;
+  return ray.intersectObject(lever.hit, false).length > 0 || ray.intersectObject(lever.knob, false).length > 0;
 }
-const lv = { a: 0, v: 0, held: false, y0: 0, fired: false, kick: -1 };
+const lv = { held: false, y0: 0, fired: false };
 const squash = { x: 0, v: 0 }, rock = { x: 0, v: 0 };
 const pointer = { x: 0, y: 0, t: -1e9 };
 if (renderer) {
@@ -420,14 +302,14 @@ if (renderer) {
     pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1; pointer.y = ((e.clientY - r.top) / r.height) * 2 - 1; pointer.t = performance.now();
     if (lv.held) {
       // Drag down to pull. Past 80% of the travel it fires, like a real catch.
-      lv.a = THREE.MathUtils.clamp((e.clientY - lv.y0) * 0.0065, 0, 1); lv.v = 0;
-      if (!lv.fired && lv.a > 0.8) { lv.fired = true; pull(true); }
+      lever.drag(THREE.MathUtils.clamp((e.clientY - lv.y0) * 0.0065, 0, 1));
+      if (!lv.fired && lever.theta > 0.8) { lv.fired = true; pull(true); }
       return;
     }
     if (dragging) { yawVel = (e.clientX - lastX) * 0.006; yaw += yawVel; lastX = e.clientX; idle = 0; return; }
     if (e.pointerType === 'mouse') canvas.style.cursor = hitLever(e) ? 'ns-resize' : '';
   });
-  const release = () => { dragging = false; lv.held = false; };
+  const release = () => { dragging = false; if (lv.held) { lv.held = false; lever.release(); } };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   canvas.addEventListener('dblclick', () => pull());
@@ -445,8 +327,9 @@ function pull(byHand = false) {
   if (busy || !ready || openStudy >= 0) return;
   busy = true; pullBtn.disabled = true; result.textContent = ''; landed = -1;
   clearSeq(); seq.dimTarget = 0; seq.zoomTarget = 0;
-  leds.forEach((m) => (m.emissiveIntensity = 0));
-  if (!reduced) { if (!byHand) lv.kick = 0; squash.v = -2.2; rock.v = -0.7; }
+  setLed(-1);
+  if (!byHand) lever.pull();
+  if (!reduced) { squash.v = -2.2; rock.v = -0.7; }
   let s; do { s = Math.floor(Math.random() * studies.length); } while (s === last && studies.length > 1);
   last = s;
   const now = performance.now();
@@ -496,7 +379,7 @@ function zoomIn(i) {
 
 function setReelsTo(i) {
   reels.forEach((r) => { r.spinning = false; r.angle = cellAngle(i); r.stopT = 0; r.mat.uniforms.uSpeed.value = 0; });
-  leds.forEach((m, k) => (m.emissiveIntensity = k === i ? 2.4 : 0));
+  setLed(i);
   landed = i; last = i;
 }
 
@@ -596,12 +479,7 @@ function frame(now) {
   rig.rotation.z = hum * 0.5 * Math.sin(now * 0.083);
 
   if (lever) {
-    if (reduced) lever.rotation.x = 0;
-    else {
-      if (lv.kick >= 0) { lv.kick += dt * 1000; lv.a += (1 - lv.a) * Math.min(1, dt * 24); if (lv.kick > 170) lv.kick = -1; }
-      else if (!lv.held) { lv.v += (-150 * lv.a - 7 * lv.v) * dt; lv.a += lv.v * dt; }
-      lever.rotation.x = lv.a * 0.95;
-    }
+    lever.update(dt);
   }
   if (!reduced) {
     squash.v += (-260 * squash.x - 13 * squash.v) * dt; squash.x += squash.v * dt;
@@ -628,16 +506,16 @@ function frame(now) {
   }
 
   // Lamps flicker while spinning; the landed one holds.
-  leds.forEach((m, i) => { m.emissiveIntensity = busy && !reduced ? 0.6 + 0.6 * Math.sin(now / 90 + i * 1.3) : i === landed ? 2.4 : 0; });
+  const lamp = busy && !reduced ? Math.floor(now / 110) % CORE.indicators.xs.length : landed;
+  if (cabinet && cabinet.led !== lamp) setLed(lamp);
 
   // Lights down: the room goes dark and only the reels stay lit.
   seq.dim += (seq.dimTarget - seq.dim) * (reduced ? 1 : Math.min(1, dt * 5));
   const lightK = 1 - 0.9 * seq.dim;
-  scene.environmentIntensity = lightK; key.intensity = 1.4 * lightK;
+  scene.environmentIntensity = 1.05 * lightK; key.intensity = 1.5 * lightK;
   scene.background.copy(BG).lerp(BG_DARK, seq.dim);
-  catcher.material.opacity = 0.12 * lightK;
   reels.forEach((r) => (r.mat.uniforms.uGlow.value = 1 + seq.dim * 0.15));
-  if (!reduced) { const t = (now % 7000) / 1800; sweepTex.offset.x = t < 1 ? 1.6 - t * 3.2 : 9; }
+  if (!reduced && cabinet) { const t = (now % 7000) / 1800; cabinet.sweep.material.opacity = t < 1 ? 0.5 : 0; cabinet.sweep.material.map.offset.x = t < 1 ? 0.8 - t * 1.6 : 0; }
 
   // Zoom: dolly into the window with a slight (~16 deg) twist; the page fades up near the end.
   const zStep = dt / (reduced ? 0.3 : 1.5);

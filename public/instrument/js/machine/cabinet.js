@@ -65,7 +65,7 @@ export const DEFAULT_CABINET = {
     fascia: { preset: 'brushed', color: 'alu' },
   },
   trim: { style: 'none' },                       // later: neon edges, edge strips
-  decals: { font: '"IBM Plex Mono", monospace', weight: 500, grille: 'dots' },
+  decals: { font: '"IBM Plex Mono", monospace', weight: 500, grille: 'dots', text: true },   // text: false keeps the grille, drops every word
   lights: { style: 'none' },                     // later: bulb ring, glow sprites
   base: { style: 'feet', height: FIRST.FEET },   // later: 'marquee'
   indicators: { style: 'led' },                  // later: bulbs, strips, printed cells
@@ -213,6 +213,14 @@ function printDecals({ group, spec, colors, count, renderer }) {
   const printMesh = new THREE.Mesh(new THREE.PlaneGeometry(L.print.w, L.print.h), printMat(print));
   printMesh.position.set(L.print.x, L.print.y, L.z);
 
+  if (spec.decals.text === false) {
+    // Unprinted: no words or numbers anywhere, only the grille.
+    for (const m of [name, numbersMesh]) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); }
+    printMesh.material.map.dispose();
+    printMesh.material.map = decal(1024, 512, (x, w, h) => { x.fillStyle = colors.ink; part(GRILLES, spec.decals.grille, 'decals.grille')(x, w, h); }, renderer);
+    group.add(printMesh);
+    return;
+  }
   group.add(name, numbersMesh, printMesh);
 }
 
