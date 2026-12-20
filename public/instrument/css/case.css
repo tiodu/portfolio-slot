@@ -1,0 +1,74 @@
+/*
+ * Case pages with a detail file (content/<slug>.js): the blocks they are
+ * built from. The hero, facts, quote and footer are the shared ones in
+ * site.css; this file only adds what real media needs.
+ *
+ * Concept: one layout grid, three widths. Every block sits on the same
+ * 12 columns as .cs-section (3 for the label, 9 for the copy), and picks
+ * a width: column (the copy measure), wide (the 9 copy columns), full
+ * (edge to edge). Images then line up with the text above them.
+ */
+.cs-detail { --media-radius: 10px; --media-bg: var(--paper-2); }
+
+.cs-fig { margin: var(--s-4) 0 0; display: grid; gap: var(--s-1); }
+.cs-media {
+  overflow: hidden;
+  border-radius: var(--media-radius);
+  background: var(--media-bg);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.cs-media img, .cs-media video { display: block; width: 100%; height: auto; }
+.cs-fig figcaption { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; max-width: var(--measure); }
+
+/* Widths. Desktop only: under 900px everything is one column. */
+@media (min-width: 900px) {
+  .cs-column, .cs-wide, .cs-raw, .cs-pair, .cs-stats { margin-left: calc(25% + var(--s-3) * 0.75); }
+  .cs-column { max-width: var(--measure); }
+}
+.cs-full { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); }
+.cs-full .cs-media { border-radius: 0; box-shadow: none; }
+.cs-full figcaption { padding: 0 var(--gutter); }
+.cs-cover { margin-top: 0; }
+
+/* Phone screens: a tall shot framed so it never fills the whole screen. */
+.cs-fig.is-phone .cs-media { background: var(--paper-2); padding: clamp(1rem, 4vw, 3rem); }
+.cs-fig.is-phone .cs-media img { max-height: 80svh; width: auto; margin: 0 auto; border-radius: 18px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45); }
+
+.cs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin-top: var(--s-4); }
+.cs-pair .cs-fig { margin-top: 0; align-content: start; }
+
+.cs-raw { margin-top: var(--s-4); }
+
+/* Stats: big stated facts, never invented numbers. */
+.cs-stats { margin-top: var(--s-5); }
+.cs-stats .cs-h { display: block; padding: 0 0 var(--s-2); }
+.cs-stats dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); border-top: 1px solid var(--ink); }
+.cs-stats dl > div { display: grid; gap: 0.35rem; align-content: start; padding: var(--s-3) var(--s-2) var(--s-3) 0; }
+.cs-stats dd {
+  order: -1;
+  font: var(--display-weight) calc(clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem) * var(--display-scale)) / 1 var(--font-display);
+  letter-spacing: calc(-0.03em + var(--display-tracking));
+  font-variant-numeric: tabular-nums;
+}
+.cs-stats dt { color: var(--ink-2); font-size: 0.875rem; line-height: 1.4; max-width: 22ch; }
+
+/* Numbered list items carry a short title. */
+.cs-item { font-weight: 500; font-size: 1.0625rem; line-height: 1.35; margin-bottom: 0.3rem; }
+.decisions li > div > p { color: var(--ink-2); }
+
+@media (max-width: 899px) {
+  .cs-pair { grid-template-columns: 1fr; }
+  .cs-fig.is-phone .cs-media img { max-height: 70svh; }
+}
+
+/* Gallery: many screens in a grid, two columns on phones. */
+.cs-gallery { margin-top: var(--s-4); }
+.cs-gallery .cs-h { display: block; padding: 0 0 var(--s-2); }
+.cs-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--s-2); align-items: start; }
+.cs-grid .cs-fig { margin: 0; }
+@media (max-width: 899px) { .cs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Hero links, for "View live" and the like. */
+.cs-links { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
+.cs-links a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.cs-links a:hover { text-decoration-thickness: 2px; }

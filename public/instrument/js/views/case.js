@@ -9,6 +9,15 @@ import { studies, awards, TODO } from '../content.js';
 import { dur, cssEase } from '../tokens.js';
 import { animate } from '../motion.js';
 
+/* Per-study detail files: content/<slug>.js, one per case, owned by that
+   case. Loaded once at start (top-level await), so the template stays
+   synchronous. A missing file is fine: that case keeps the skeleton
+   template below with its visible [TODO]s. */
+const details = Object.fromEntries(await Promise.all(studies.map((s) =>
+  import(`../../content/${s.slug}.js`).then((m) => [s.slug, m.default], () => [s.slug, null]))));
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
 const todo = (text = '') => `<span class="todo">${TODO}${text ? ` ${text}` : ''}</span>`;
 const val = (v) => (v === TODO ? todo() : v);
 
@@ -19,8 +28,137 @@ function placeholder(label, kind = '') {
   </figure>`;
 }
 
+/* Copy may carry inline HTML; any literal [TODO] becomes the badge. */
+const rich = (text = '') => String(text).replaceAll(TODO, todo());
+const attr = (text = '') => String(text).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+
+function figure({ src, alt = '', caption, width, height, frame }, cls = '') {
+  const size = width && height ? ` width="${width}" height="${height}"` : '';
+  return `<figure class="cs-fig ${cls}${frame ? ` is-${frame}` : ''}" data-reveal>
+    <div class="cs-media"><img src="${attr(src)}" alt="${attr(alt)}"${size} loading="lazy" decoding="async"></div>
+    ${caption ? `<figcaption>${rich(caption)}</figcaption>` : ''}
+  </figure>`;
+}
+
+function video({ src, poster, alt = '', caption, size = 'wide', width, height }) {
+  const dims = width && height ? ` width="${width}" height="${height}"` : '';
+  return `<figure class="cs-fig cs-${size}" data-reveal>
+    <div class="cs-media"><video src="${attr(src)}" poster="${attr(poster)}" aria-label="${attr(alt)}"${dims}
+      muted loop playsinline preload="none" data-autoplay></video></div>
+    ${caption ? `<figcaption>${rich(caption)}</figcaption>` : ''}
+  </figure>`;
+}
+
+let headingId = 0;
+const heading = (text) => {
+  const id = `cs-h-${++headingId}`;
+  return { id, html: `<h2 id="${id}" class="cs-h mono">${rich(text)}</h2>` };
+};
+
+const block = {
+  text({ heading: h, lead, body = [] }) {
+    const hd = h ? heading(h) : null;
+    return `<section class="cs-section"${hd ? ` aria-labelledby="${hd.id}"` : ''} data-reveal>
+      ${hd ? hd.html : ''}
+      ${lead ? `<p class="cs-lead">${rich(lead)}</p>` : ''}
+      ${body.map((p) => `<p>${rich(p)}</p>`).join('')}
+    </section>`;
+  },
+  image: (b) => figure(b, `cs-${b.size ?? 'wide'}`),
+  pair: ({ items }) => `<div class="cs-pair">${items.map((it) => figure(it)).join('')}</div>`,
+  video,
+  gallery({ heading: h, items, cols = 3 }) {
+    const hd = h ? heading(h) : null;
+    return `<section class="cs-gallery cs-wide" style="--cols:${Number(cols) || 3}"${hd ? ` aria-labelledby="${hd.id}"` : ''} data-reveal>
+      ${hd ? hd.html : ''}
+      <div class="cs-grid">${items.map((it) => figure({ ...it }, 'cs-cell').replace(' data-reveal', '')).join('')}</div>
+    </section>`;
+  },
+  list({ heading: h, lead, items }) {
+    const hd = heading(h);
+    return `<section class="cs-section" aria-labelledby="${hd.id}" data-reveal>
+      ${hd.html}
+      ${lead ? `<p class="cs-lead">${rich(lead)}</p>` : ''}
+      <ol class="decisions">${items.map((it, i) => `<li><span class="mono">${String.fromCharCode(65 + i)}</span>
+        <div><h3 class="cs-item">${rich(it.title)}</h3><p>${rich(it.body)}</p></div></li>`).join('')}</ol>
+    </section>`;
+  },
+  stats({ heading: h, items }) {
+    const hd = h ? heading(h) : null;
+    return `<section class="cs-stats"${hd ? ` aria-labelledby="${hd.id}"` : ''} data-reveal>
+      ${hd ? hd.html : ''}
+      <dl>${items.map((it) => `<div><dt>${rich(it.label)}</dt><dd>${rich(it.value)}</dd></div>`).join('')}</dl>
+    </section>`;
+  },
+  quote: ({ text, by }) => `<blockquote class="pull" data-reveal><p>${rich(text)}</p>${by ? `<footer class="mono">${rich(by)}</footer>` : ''}</blockquote>`,
+  html: ({ html, wide }) => `<div class="cs-raw${wide ? ' cs-wide' : ''}" data-reveal>${html}</div>`,
+};
+
+function loadStyles(href) {
+  if (!href || document.querySelector(`link[data-case-css="${attr(href)}"]`)) return;
+  const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+  link.dataset.caseCss = href;
+  document.head.append(link);
+}
+
+/* A study with a detail file: its own sections, the shared hero, facts
+   and footer. */
+function renderDetail(s, d, index) {
+  const next = studies[(index + 1) % studies.length];
+  const f = { ...s, ...d };
+  headingId = 0;
+  loadStyles(d.styles);
+  const facts = [['Role', f.role], ['Year', f.year], ['Team', f.team], ['Platform', f.platform], ['Scope', f.scope]];
+  return `
+  <article class="cs cs-detail" data-case="${s.slug}" aria-labelledby="cs-title">
+    <header class="cs-hero">
+      <p class="cs-kicker mono" data-reveal>Case study ${s.n} of 0${studies.length}</p>
+      <span class="cs-numeral" data-flip aria-hidden="true">${s.n}</span>
+      <h1 id="cs-title" class="cs-title" tabindex="-1" data-reveal>${rich(f.title)}</h1>
+      <p class="cs-summary" data-reveal>${rich(f.summary ?? TODO)}</p>
+    </header>
+    ${d.links?.length ? `<ul class="cs-links" data-reveal>${d.links.map((l) =>
+      `<li><a href="${attr(l.href)}"${/^https?:/.test(l.href) ? ' rel="noopener" target="_blank"' : ''}>${rich(l.label)} <span aria-hidden="true">${/^https?:/.test(l.href) ? '↗' : '→'}</span></a></li>`).join('')}</ul>` : ''}
+
+    <dl class="facts" data-reveal>
+      ${facts.map(([k, v]) => `<div><dt class="mono">${k}</dt><dd>${rich(v ?? TODO)}</dd></div>`).join('')}
+    </dl>
+
+    ${d.cover ? figure(d.cover, 'cs-full cs-cover') : ''}
+
+    ${(d.sections ?? []).map((b) => (block[b.type] ? block[b.type](b) : '')).join('\n')}
+
+    <footer class="cs-foot">
+      <button type="button" class="pull-again" data-action="pull-again">
+        <span class="pa-label">Pull again</span>
+        <span class="pa-next mono">Lands ${next.n}, ${next.title}</span>
+      </button>
+      <a class="mono cs-all" href="#work" data-action="all-work">Or see all work</a>
+    </footer>
+  </article>`;
+}
+
+/* Clips play only while on screen, and never under reduced motion: then
+   the poster stays and native controls let the reader start it. */
+let io = null;
+function wireMedia(root) {
+  io?.disconnect();
+  const clips = [...root.querySelectorAll('video[data-autoplay]')];
+  if (!clips.length) return;
+  if (reduced.matches || !('IntersectionObserver' in window)) {
+    clips.forEach((v) => { v.controls = true; v.preload = 'metadata'; });
+    return;
+  }
+  io = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+    if (isIntersecting) target.play().catch(() => { target.controls = true; });
+    else target.pause();
+  }), { threshold: 0.35 });
+  clips.forEach((v) => io.observe(v));
+}
+
 export function renderCase(index) {
   const s = studies[index];
+  if (details[s.slug]) return renderDetail(s, details[s.slug], index);
   const next = studies[(index + 1) % studies.length];
   const awardsBlock = s.awards ? `
     <section class="cs-section cs-awards" aria-labelledby="cs-awards" data-reveal>
@@ -108,6 +246,7 @@ export function renderCase(index) {
 
 /* Entrance. fromRect is where the reel numeral was on screen. */
 export async function enterCase(root, { fromRect, mode, signal }) {
+  wireMedia(root);
   const numeral = root.querySelector('[data-flip]');
   const items = [...root.querySelectorAll('.cs-hero [data-reveal], .cs > [data-reveal]')].slice(0, 6);
   if (mode === 'calm') return true;
