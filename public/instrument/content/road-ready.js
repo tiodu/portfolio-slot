@@ -35,6 +35,8 @@ const roadReady = {
     {
       type: 'text',
       heading: 'Context',
+      anchor: 'context',
+      toc: 'Context',
       lead: 'Learning to drive in Ireland still ran on word of mouth and phone calls.',
       body: [
         'There was no transparent pricing, no verified reviews and no easy way for a learner to find and book an instructor. The gap was obvious, and nobody had built a modern, trust-first product for it.',
@@ -51,6 +53,8 @@ const roadReady = {
     {
       type: 'list',
       heading: 'Research',
+      anchor: 'research',
+      toc: 'Research',
       lead: 'A marketplace only works when both sides do, so we ran discovery interviews with both and mapped how they behave before drawing a single wireframe.',
       items: [
         { title: 'The learner', body: 'A digital native. Wants a mobile-first experience, clear prices and reviews they can believe. Trust decides the booking.' },
@@ -60,6 +64,8 @@ const roadReady = {
     {
       type: 'text',
       heading: 'Brand identity',
+      anchor: 'brand',
+      toc: 'Brand',
       lead: 'The first logo had to go.',
       body: [
         'My first concept was a Roundabout R. It had energy and it fitted the subject, but it sat too close to Revolut\u2019s redesigned mark. For a product whose whole pitch is trust, looking like someone else was a risk we could not take, so I went back to research.',
@@ -105,6 +111,8 @@ const roadReady = {
     {
       type: 'text',
       heading: 'Information architecture',
+      anchor: 'ia',
+      toc: 'Search to book',
       lead: 'One flow mattered most: search to book.',
       body: [
         'I drew the site map and low-fidelity wireframes alongside the brand work, and fixed the line between public and member-only content early so scope could not creep.',
@@ -132,6 +140,8 @@ const roadReady = {
     {
       type: 'text',
       heading: 'Design system and handoff',
+      anchor: 'handoff',
+      toc: 'Handoff',
       body: [
         'I built a lean Figma component library shaped around the engineer\u2019s Vue.js build. Handoff fidelity came first: every component had a clear state, documented behaviour and a named token.',
         'Happy paths were annotated in high fidelity, covering the main actions and the key edge cases. Weekly sessions with the stakeholders kept the build honest, and the launch matched the spec.',
@@ -140,6 +150,8 @@ const roadReady = {
     {
       type: 'list',
       heading: 'Outcome',
+      anchor: 'outcome',
+      toc: 'Outcome',
       items: [
         { title: 'Zero to one in three months', body: 'Brand, product and build shipped on time.' },
         { title: 'Live and running', body: 'At <a href="https://getmeroadready.ie/" rel="noopener">getmeroadready.ie</a>, connecting learner drivers with certified instructors across Ireland.' },
