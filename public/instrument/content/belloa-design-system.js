@@ -230,6 +230,8 @@ const belloa = {
     {
       type: 'text',
       heading: 'Context',
+      anchor: 'context',
+      toc: 'Context',
       lead: 'WA Technology sells white-label iGaming: sportsbook, casino, lottery and fantasy templates that operators rebrand as their own.',
       body: [
         'A run of mergers had left the product as a patchwork. Each acquired platform arrived with its own stack and its own legacy components, and often with no design files at all.',
@@ -238,6 +240,8 @@ const belloa = {
     {
       type: 'list',
       heading: 'The problem',
+      anchor: 'problem',
+      toc: 'Problem',
       items: [
         { title: 'No source files', body: 'Our three designers were editing live screens scraped with plugins, because the originals did not exist.' },
         { title: 'Verticals in isolation', body: 'Each vertical had its own developers on its own legacy library, with no shared standards between them.' },
@@ -256,6 +260,8 @@ const belloa = {
     {
       type: 'text',
       heading: 'Building on Radix',
+      anchor: 'radix',
+      toc: 'Radix',
       lead: 'We chose not to build primitives from scratch.',
       body: [
         'Radix UI gives unstyled, accessible React primitives that follow ARIA practice. We could put the iGaming styling on top without rebuilding accessibility or fighting the browser.',
@@ -282,6 +288,8 @@ const belloa = {
     {
       type: 'text',
       heading: 'Three token architectures',
+      anchor: 'tokens',
+      toc: 'Tokens',
       lead: 'The token set went through three versions as the platform grew up and engineering moved to React.',
       body: [],
     },
@@ -298,6 +306,8 @@ const belloa = {
     {
       type: 'text',
       heading: 'Decoupling',
+      anchor: 'decoupling',
+      toc: 'Decoupling',
       body: [
         "Engineering's Decoupling project pulled every interface module out of the legacy architecture and rebuilt it in React. For design, it was the moment we had been waiting for.",
         'We rebuilt every Figma component from scratch to mirror the React architecture one to one. For the first time, complex modules such as headers, footers and navigation blocks could have proper variants, without legacy CSS fighting each change.',
@@ -315,6 +325,8 @@ const belloa = {
     {
       type: 'list',
       heading: 'Impact',
+      anchor: 'impact',
+      toc: 'Impact',
       items: [
         { title: 'One language', body: 'A fragmented post-merger estate now shares one product design language.' },
         { title: '84 to 44 tokens', body: 'The leaner semantic layer sped up white-label onboarding across 15+ operators worldwide.' },
