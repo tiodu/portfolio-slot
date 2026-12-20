@@ -1,0 +1,110 @@
+/*
+ * "More work" and "Writing" on the column home. Rows reuse the work list's
+ * .work-row grid from home.css; this file only adds what a disclosure row
+ * and an article row need. Tokens only, no new colours.
+ */
+
+/* ------------------------------------------------------------ the row */
+.more-row { grid-template-columns: 2.75rem minmax(0, 1fr) auto 1rem; cursor: pointer; list-style: none; }
+.more-row::-webkit-details-marker { display: none; }
+.more-row.is-static { cursor: default; }
+
+/* A real image in the reel-face frame, so it sits in the same rhythm as
+   the machine's studies above it. */
+.thumb-img { overflow: hidden; }
+.thumb-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; display: block; }
+
+/* Plus turns into minus: two bars, one of them folds away. */
+.more-toggle { position: relative; width: 0.75rem; height: 0.75rem; justify-self: end; color: var(--ink-2); }
+.more-toggle::before, .more-toggle::after {
+  content: ""; position: absolute; inset: 50% 0 auto; height: 1.5px; margin-top: -0.75px;
+  background: currentColor; transition: transform 200ms var(--ease-standard);
+}
+.more-toggle::after { transform: rotate(90deg); }
+.more[open] .more-toggle::after { transform: rotate(0deg); }
+.more-row:hover .more-toggle { color: var(--ink); }
+.more[open] > .more-row { border-bottom-color: transparent; }
+.more[open] > .more-row .work-title { text-decoration: none; }
+
+/* Open and close with a height transition where the browser can animate
+   to `auto` (interpolate-size). Elsewhere it simply snaps open. */
+@supports (interpolate-size: allow-keywords) {
+  .more { interpolate-size: allow-keywords; }
+  .more::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size 360ms var(--ease-settle), content-visibility 360ms allow-discrete;
+  }
+  .more[open]::details-content { block-size: auto; }
+}
+
+/* ---------------------------------------------------------- the write-up */
+.more-body {
+  display: grid; gap: var(--s-2);
+  padding: var(--s-1) 0 var(--s-4);
+  border-bottom: 1px solid var(--rule);
+}
+.more-meta { color: var(--ink-2); }
+.more-meta span { white-space: nowrap; }
+.more-lead { font-size: 1.0625rem; line-height: 1.5; }
+.more-sub { margin: var(--s-2) 0 0; }
+.more-body figure { display: grid; gap: 0.5rem; margin: var(--s-1) 0; }
+.more-body img { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--graphite); }
+
+.phases { display: grid; gap: var(--s-3); margin-top: var(--s-2); counter-reset: none; }
+.phase { display: grid; gap: 0.5rem; padding-top: var(--s-2); border-top: 1px solid var(--rule); }
+.phase-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+.phase-n { color: var(--accent-ink); }
+.phase-name { font-weight: 500; }
+.phase-when { color: var(--ink-2); font-size: 0.875rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* ----------------------------------------------- before and after wipe */
+.wipe-frame {
+  position: relative; aspect-ratio: 1200 / 750; overflow: hidden;
+  border-radius: 6px; background: var(--graphite);
+  touch-action: pan-y;               /* vertical scroll still works over it */
+}
+.wipe-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.wipe-after { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.wipe-handle {
+  position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px;
+  background: var(--paper); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); pointer-events: none;
+}
+.wipe-handle::after {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+  border-radius: 50%; background: var(--paper); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.wipe-tag {
+  position: absolute; top: 0.5rem; padding: 0.2rem 0.45rem; border-radius: 3px;
+  font: 500 0.6875rem / 1.2 var(--font-label); letter-spacing: var(--label-tracking); text-transform: var(--label-case);
+  background: var(--paper); color: var(--ink); pointer-events: none;
+}
+.wipe-tag-after { left: 0.5rem; }
+.wipe-tag-before { right: 0.5rem; }
+/* The input covers the frame, invisible, so a drag anywhere moves the wipe
+   and the keyboard focus ring lands on the whole picture. */
+.wipe-range {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  opacity: 0; cursor: ew-resize;
+}
+.wipe-frame:has(.wipe-range:focus-visible) { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+/* ------------------------------------------------------------ writing */
+.write-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-2);
+  padding: 0.75rem 0; border-bottom: 1px solid var(--rule); text-decoration: none;
+}
+.write-text { display: grid; gap: 0.15rem; min-width: 0; }
+.write-row .work-what { max-width: 52ch; }
+.write-row:hover .work-title { text-decoration: underline; text-underline-offset: 3px; }
+.ext { color: var(--ink-2); font-weight: 400; }
+
+@media (max-width: 479px) {
+  .write-row { grid-template-columns: 1fr; gap: 0.25rem; }
+  .write-row .work-year { order: -1; }
+  .phase-when { margin-left: 0; flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more::details-content { transition: none; }
+  .more-toggle::before, .more-toggle::after { transition: none; }
+}
