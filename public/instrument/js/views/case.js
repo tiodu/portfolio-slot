@@ -32,17 +32,19 @@ function placeholder(label, kind = '') {
 const rich = (text = '') => String(text).replaceAll(TODO, todo());
 const attr = (text = '') => String(text).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
+const ratio = (w, h) => (w && h ? ` style="--phone-ratio:${(w / h).toFixed(3)}"` : '');
+
 function figure({ src, alt = '', caption, width, height, frame }, cls = '') {
   const size = width && height ? ` width="${width}" height="${height}"` : '';
-  return `<figure class="cs-fig ${cls}${frame ? ` is-${frame}` : ''}" data-reveal>
+  return `<figure class="cs-fig ${cls}${frame ? ` is-${frame}` : ''}"${ratio(width, height)} data-reveal>
     <div class="cs-media"><img src="${attr(src)}" alt="${attr(alt)}"${size} loading="lazy" decoding="async"></div>
     ${caption ? `<figcaption>${rich(caption)}</figcaption>` : ''}
   </figure>`;
 }
 
-function video({ src, poster, alt = '', caption, size = 'wide', width, height }) {
+function video({ src, poster, alt = '', caption, size = 'wide', width, height, frame }, cls = `cs-${size}`) {
   const dims = width && height ? ` width="${width}" height="${height}"` : '';
-  return `<figure class="cs-fig cs-${size}" data-reveal>
+  return `<figure class="cs-fig ${cls}${frame ? ` is-${frame}` : ''}"${ratio(width, height)} data-reveal>
     <div class="cs-media"><video src="${attr(src)}" poster="${attr(poster)}" aria-label="${attr(alt)}"${dims}
       muted loop playsinline preload="none" data-autoplay></video></div>
     ${caption ? `<figcaption>${rich(caption)}</figcaption>` : ''}
@@ -55,6 +57,9 @@ const heading = (text) => {
   return { id, html: `<h2 id="${id}" class="cs-h mono">${rich(text)}</h2>` };
 };
 
+/* Anything with a poster is a clip, the rest are stills. */
+const media = (it, cls = '') => (it.poster ? video(it, cls) : figure(it, cls));
+
 const block = {
   text({ heading: h, lead, body = [] }) {
     const hd = h ? heading(h) : null;
@@ -65,13 +70,13 @@ const block = {
     </section>`;
   },
   image: (b) => figure(b, `cs-${b.size ?? 'wide'}`),
-  pair: ({ items }) => `<div class="cs-pair">${items.map((it) => figure(it)).join('')}</div>`,
-  video,
+  pair: ({ items }) => `<div class="cs-pair">${items.map((it) => media(it)).join('')}</div>`,
+  video: (b) => video(b),
   gallery({ heading: h, items, cols = 3 }) {
     const hd = h ? heading(h) : null;
     return `<section class="cs-gallery cs-wide" style="--cols:${Number(cols) || 3}"${hd ? ` aria-labelledby="${hd.id}"` : ''} data-reveal>
       ${hd ? hd.html : ''}
-      <div class="cs-grid">${items.map((it) => figure({ ...it }, 'cs-cell').replace(' data-reveal', '')).join('')}</div>
+      <div class="cs-grid">${items.map((it) => media(it, 'cs-cell').replace(' data-reveal', '')).join('')}</div>
     </section>`;
   },
   list({ heading: h, lead, items }) {
@@ -94,6 +99,35 @@ const block = {
   html: ({ html, wide }) => `<div class="cs-raw${wide ? ' cs-wide' : ''}" data-reveal>${html}</div>`,
 };
 
+/* A block with an anchor gets an id, and a place in the "On this page"
+   list. Those links scroll inside the case page instead of routing. */
+const anchorId = (a) => `cs-${a}`;
+function renderBlock(b) {
+  const html = block[b.type] ? block[b.type](b) : '';
+  return b.anchor ? html.replace(/^\s*<\w+/, (tag) => `${tag} id="${anchorId(b.anchor)}"`) : html;
+}
+function toc(sections) {
+  const marks = sections.filter((b) => b.anchor);
+  if (marks.length < 3) return '';
+  return `<nav class="cs-toc" aria-label="On this page" data-reveal><ol>${marks.map((b) =>
+    `<li><a href="#${anchorId(b.anchor)}" data-jump>${rich(b.toc ?? b.heading)}</a></li>`).join('')}</ol></nav>`;
+}
+function wireJumps(root) {
+  if (root.dataset.jumps) return;
+  root.dataset.jumps = '1';
+  root.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-jump]');
+    if (!a) return;
+    const target = root.querySelector(a.getAttribute('href'));
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+    const h = target.querySelector('h2') ?? target;
+    if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+    h.focus({ preventScroll: true });
+  });
+}
+
 function loadStyles(href) {
   if (!href || document.querySelector(`link[data-case-css="${attr(href)}"]`)) return;
   const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
@@ -108,6 +142,12 @@ function renderDetail(s, d, index) {
   const f = { ...s, ...d };
   headingId = 0;
   loadStyles(d.styles);
+  /* The caller puts this HTML in the page right after we return, in every
+     mode (calm swaps skip enterCase), so wire clips and jumps just after. */
+  queueMicrotask(() => {
+    const root = document.querySelector(`[data-case="${s.slug}"]`)?.parentElement;
+    if (root) { wireMedia(root); wireJumps(root); }
+  });
   const facts = [['Role', f.role], ['Year', f.year], ['Team', f.team], ['Platform', f.platform], ['Scope', f.scope]];
   return `
   <article class="cs cs-detail" data-case="${s.slug}" aria-labelledby="cs-title">
@@ -124,9 +164,11 @@ function renderDetail(s, d, index) {
       ${facts.map(([k, v]) => `<div><dt class="mono">${k}</dt><dd>${rich(v ?? TODO)}</dd></div>`).join('')}
     </dl>
 
-    ${d.cover ? figure(d.cover, 'cs-full cs-cover') : ''}
+    ${d.cover ? media(d.cover, `cs-cover cs-${d.cover.size ?? 'full'}`) : ''}
 
-    ${(d.sections ?? []).map((b) => (block[b.type] ? block[b.type](b) : '')).join('\n')}
+    ${toc(d.sections ?? [])}
+
+    ${(d.sections ?? []).map(renderBlock).join('\n')}
 
     <footer class="cs-foot">
       <button type="button" class="pull-again" data-action="pull-again">
@@ -246,7 +288,6 @@ export function renderCase(index) {
 
 /* Entrance. fromRect is where the reel numeral was on screen. */
 export async function enterCase(root, { fromRect, mode, signal }) {
-  wireMedia(root);
   const numeral = root.querySelector('[data-flip]');
   const items = [...root.querySelectorAll('.cs-hero [data-reveal], .cs > [data-reveal]')].slice(0, 6);
   if (mode === 'calm') return true;

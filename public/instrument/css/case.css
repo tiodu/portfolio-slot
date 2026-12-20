@@ -30,9 +30,20 @@
 .cs-full figcaption { padding: 0 var(--gutter); }
 .cs-cover { margin-top: 0; }
 
-/* Phone screens: a tall shot framed so it never fills the whole screen. */
-.cs-fig.is-phone .cs-media { background: var(--paper-2); padding: clamp(1rem, 4vw, 3rem); }
-.cs-fig.is-phone .cs-media img { max-height: 80svh; width: auto; margin: 0 auto; border-radius: 18px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45); }
+/* Phone screens: the screen itself, rounded like a handset, never taller
+   than most of the viewport. No box around it. */
+.cs-fig.is-phone { justify-items: center; }
+.cs-fig.is-phone .cs-media {
+  width: min(100%, calc(72svh * var(--phone-ratio, 0.5)));
+  border-radius: 22px; background: #121113;
+  box-shadow: 0 0 0 1px var(--rule), 0 30px 60px -32px rgba(0, 0, 0, 0.5);
+}
+.cs-fig.is-phone figcaption { text-align: center; }
+.cs-column.is-phone, .cs-wide.is-phone { margin-left: 0; max-width: none; }
+@media (min-width: 900px) { .cs-column.is-phone { margin-left: calc(25% + var(--s-3) * 0.75); justify-items: start; } .cs-column.is-phone figcaption { text-align: left; } }
+
+/* Cover inside the page gutters: same radius as every other image. */
+.cs-cover.cs-page { margin-top: var(--s-4); }
 
 .cs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin-top: var(--s-4); }
 .cs-pair .cs-fig { margin-top: 0; align-content: start; }
@@ -58,7 +69,7 @@
 
 @media (max-width: 899px) {
   .cs-pair { grid-template-columns: 1fr; }
-  .cs-fig.is-phone .cs-media img { max-height: 70svh; }
+  .cs-pair:has(.is-phone) { grid-template-columns: 1fr 1fr; gap: var(--s-2); }
 }
 
 /* Gallery: many screens in a grid, two columns on phones. */
@@ -72,3 +83,13 @@
 .cs-links { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
 .cs-links a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .cs-links a:hover { text-decoration-thickness: 2px; }
+
+/* On this page: a quiet row of jump links under the cover. */
+.cs-toc { margin-top: var(--s-4); padding: var(--s-2) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.cs-toc ol { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); counter-reset: toc; }
+.cs-toc li { counter-increment: toc; }
+.cs-toc a { text-decoration: none; color: var(--ink-2); font-size: 0.9375rem; }
+.cs-toc a::before { content: counter(toc, decimal-leading-zero) " "; font-family: var(--font-label); font-size: 0.75rem; letter-spacing: 0; }
+.cs-toc a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.cs-detail [id^="cs-"] { scroll-margin-top: 5rem; }
+.cs-detail h2[tabindex="-1"]:focus { outline: none; }
