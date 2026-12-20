@@ -30,7 +30,7 @@ const freeToPlay = {
     },
     {
       type: 'text',
-      heading: 'The problem',
+      heading: 'The problem', anchor: 'problem', toc: 'Problem',
       lead: 'Operators pay heavily to acquire players, then watch engagement fall away between big sporting events.',
       body: [
         'Free-to-play games keep casual audiences coming back: low stakes, easy to share, no deposit needed. WA Technology had no game of its own to offer, so operators were stitching together third-party tools that didn’t match their brand and couldn’t be customised at scale.',
@@ -45,7 +45,7 @@ const freeToPlay = {
     },
     {
       type: 'text',
-      heading: 'Player Reveals',
+      heading: 'Player Reveals', anchor: 'player-reveals', toc: 'Player Reveals',
       lead: 'A card-flip prediction game. The reveal is the hook.',
       body: [
         'Before a match, players see a set of athlete cards face down and predict whether each player will hit a stat threshold: goals, assists or points. Then the card flips and shows the outcome. It borrows the pull of collectible cards, where opening the pack is the best part.',
@@ -82,7 +82,7 @@ const freeToPlay = {
     },
     {
       type: 'text',
-      heading: 'Predict 6',
+      heading: 'Predict 6', anchor: 'predict-6', toc: 'Predict 6',
       lead: 'Six fixtures, six predictions, one entry before kick-off.',
       body: [
         'A pre-match prediction game with a long history in football. It is familiar enough to keep acquisition cost low and structured enough to bring players back every week.',
@@ -130,7 +130,7 @@ const freeToPlay = {
     },
     {
       type: 'list',
-      heading: 'Outcome',
+      heading: 'Outcome', anchor: 'outcome', toc: 'Outcome',
       items: [
         { title: 'Two formats shipped', body: 'Player Reveals and Predict 6.' },
         { title: 'Shared parts in Belloa', body: 'Entry, result and leaderboard patterns, available to every future format.' },
