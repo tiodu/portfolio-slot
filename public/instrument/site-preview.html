@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Eduardo de Souza, Product Design Manager</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Product Design Manager at WA Technology, designing iGaming UX across sportsbook, casino, and fantasy platforms.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111111'/%3E%3Crect x='5' y='15' width='22' height='2' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/cal-sans-vf.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site-preview.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/site-preview.js"></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to selected work</a>
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="top__name" href="#top" data-home>Eduardo de Souza</a>
+      <nav class="top__nav" aria-label="Main">
+        <a href="https://www.eduardodesouza.me/articles">Articles</a>
+        <a href="https://www.eduardodesouza.me/info">Info</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__intro">
+        <div class="avatar" id="avatar"><img src="media/site/info/avatar.webp" alt="" width="32" height="32"></div>
+        <h1 class="hero__name" id="hero-title">Eduardo de Souza</h1>
+        <p class="hero__lede">Product Design Manager at <a href="https://watechnology.com/" rel="noopener noreferrer" target="_blank">WA Technology</a>, designing iGaming UX that converts across sportsbook, casino, and fantasy platforms. Based in Ireland.</p>
+        <a class="hero__contact" href="mailto:eduardo.freire.souza@gmail.com">Contact me</a>
+      </div>
+
+      <div class="slot" id="slot">
+        <div class="stage" id="stage">
+          <canvas id="scene" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <nav class="hero__index" aria-label="Case studies in the machine">
+        <p class="label">In the machine</p>
+        <ol id="index"></ol>
+      </nav>
+      <div class="machine-bar">
+        <button type="button" class="link-btn" id="pull">Pull the lever for a case study <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="visually-hidden" id="result" aria-live="polite"></p>
+    </section>
+
+    <div class="rule-label" id="work"><span class="label">Selected Work</span></div>
+    <section class="rows" id="rows" aria-label="Selected work"></section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <span>© 2026 Eduardo de Souza</span>
+      <a href="mailto:eduardo.freire.souza@gmail.com">eduardo.freire.souza@gmail.com</a>
+    </div>
+  </footer>
+
+  <div class="grid-pick" role="group" aria-label="Preview only: page grid">
+    <span>Grid</span>
+    <button type="button" data-grid-pick="machine" aria-pressed="true">Machine</button>
+    <button type="button" data-grid-pick="split" aria-pressed="false">Split</button>
+    <button type="button" data-grid-pick="centred" aria-pressed="false">Centred</button>
+    <button type="button" data-grid-pick="columns" aria-pressed="false">12 columns</button>
+  </div>
+
+  <section class="case" id="case" hidden aria-labelledby="case-title">
+    <div class="case__in" id="case-body"></div>
+  </section>
+  <noscript><p class="wrap">This preview needs JavaScript.</p></noscript>
+</body>
+</html>
