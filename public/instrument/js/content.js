@@ -4,6 +4,8 @@
  * Source: Eduardo's live-site copy, 25 Nov 2026 (project doc case-study-content).
  * The machine has four studies: the reels are built from eight cells, the
  * four studies twice. Changing the count means changing the reel geometry.
+ * cover: the work-list image (16:9, 1120 wide, webp). Optional: without
+ * one the list shows the study's numeral instead.
  */
 
 export const TODO = '[TODO]';
@@ -12,6 +14,7 @@ export const studies = [
   {
     n: '01',
     slug: 'pickem',
+    cover: 'media/covers/pickem.webp',   // from the live site; Eduardo can swap it
     title: "WA Fantasy Pick'em",
     reelLabel: "PICK'EM",
     summary: 'Designed the end-to-end UX for a real-money fantasy sports platform serving B2B operators globally.',
@@ -27,6 +30,7 @@ export const studies = [
   {
     n: '02',
     slug: 'belloa-design-system',
+    cover: 'media/covers/belloa-design-system.webp',   // from the live site; Eduardo can swap it
     title: 'WA Belloa Design System',
     reelLabel: 'DESIGN SYSTEM',
     summary: "Built and scaled a multi-brand design system powering sportsbook, casino, and fantasy products across WA Technology's operator portfolio.",
@@ -41,6 +45,7 @@ export const studies = [
   {
     n: '03',
     slug: 'free-to-play',
+    cover: 'media/covers/free-to-play.webp',   // from the live site; Eduardo can swap it
     title: 'Free to Play Fantasy Games Library',
     reelLabel: 'FREE TO PLAY',
     summary: 'Designed a library of free-to-play fantasy formats for B2B operators, including Player Reveals and Predict 6, enabling rapid deployment of retention-focused game experiences across sportsbook platforms globally.',
@@ -55,6 +60,7 @@ export const studies = [
   {
     n: '04',
     slug: 'road-ready',
+    cover: 'media/covers/road-ready.webp',   // from the live site; Eduardo can swap it
     title: 'RoadReady',
     reelLabel: 'ROADREADY',
     summary: 'End-to-end brand identity and product design for a driving test preparation app, from naming and visual identity through to UX and launch.',
