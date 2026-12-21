@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { brushed, decal, radial, verticalFade, sweepBand } from './textures.js';
 import { disposeAll } from './dispose.js';
+import { STICKERS } from './stickers.js';
 
 /* The cabinet as it was first built: the numbers the core was taken from.
    Frozen here, so the reel window never moves when a theme's body does. */
@@ -97,6 +98,7 @@ export const DEFAULT_CABINET = {
   // Optional `finish` for the hub and mount. guard: 'none' or 'shoulder'
   // (an armour plate over the lever, hinged, that lifts as you pull).
   lever: { knob: 'ball', guard: 'none', color: 'accent' },
+  stickers: { set: 'none', art: null },           // 'laptop': laptop-lid stickers on the fascia (art: loaded images)
 };
 
 export function resolveSpec(spec = {}) {
@@ -742,7 +744,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   // Finishes: one for the body, one for the fascia, so it reads as one designed object.
   const bodyMat = finishOf({ colors, renderer }, spec.finish.body, 'finish.body');
   const fasciaMat = finishOf({ colors, renderer }, spec.finish.fascia, 'finish.fascia');
-  const ctx = { group, spec, colors, count, renderer, materials: { body: bodyMat, fascia: fasciaMat } };
+  const ctx = { group, spec, colors, count, renderer, CORE: c, materials: { body: bodyMat, fascia: fasciaMat } };
 
   // Body: sits on the base, front face on the core's face plane.
   const bodyY = spec.base.height + b.height / 2;
@@ -771,6 +773,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   part(BASES, spec.base.style, 'base')(ctx);
   printDecals(ctx);
   const guard = part(GUARDS, spec.lever.guard, 'lever.guard')(ctx);
+  part(STICKERS, spec.stickers.set, 'stickers')(ctx);
   const indicators = part(INDICATORS, spec.indicators.style, 'indicators')(ctx);
 
   // Check the themeable parts against the envelope before the core joins them.
