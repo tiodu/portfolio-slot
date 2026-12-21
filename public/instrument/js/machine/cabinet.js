@@ -69,11 +69,13 @@ function frameFor(env) {
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
 }
 /* 'shared': the envelope, so every theme's reel window is the same size on
-   screen. 'first': close round the first cabinet and its lever, for a page
-   where that body should fill its slot (the column home's day cabinet). */
+   screen. 'optical': the first cabinet at the size that looks equal to the
+   night one. Matching outlines makes the plain block look bigger, because the
+   night outline is partly thin fins; matching bodies makes it look smaller.
+   This sits between the two, with both standing on the same ground line. */
 const FRAMES = {
   shared: () => frameFor(ENVELOPE),
-  first: () => ({ cx: 0.16, cy: 1.75, w: 3.7, h: 3.75 }),
+  optical: () => ({ cx: 0.16, cy: 1.96, w: 4.15, h: 4.2 }),
 };
 
 /* Every slot, with its default: the first cabinet. Colours anywhere in a
@@ -108,7 +110,7 @@ export const DEFAULT_CABINET = {
   // out: how much further from the body the lever stands. A body wider than
   // the first one needs it, or the knob runs into its side.
   lever: { knob: 'ball', guard: 'none', color: 'accent', out: 0 },
-  frame: { fit: 'shared' },                       // or 'first': what the camera frames (FRAMES)
+  frame: { fit: 'shared' },                       // or 'optical': what the camera frames (FRAMES)
   stickers: { set: 'none', art: null },           // 'laptop': laptop-lid stickers on the fascia (art: loaded images)
 };
 
