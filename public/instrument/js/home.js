@@ -90,8 +90,11 @@ function begin() { run?.abort(); run = new AbortController(); return run.signal;
 
 /* Views: home | theatre (machine full screen, on top) | reveal (machine on
    top of the case page, about to fade) | case. */
+const homeTitle = document.title;
 function setView(name) {
   body.dataset.view = name;
+  const s = name === 'case' || name === 'reveal' ? studies[current] : null;
+  document.title = s ? `${s.title}, Eduardo de Souza` : homeTitle;
   els.home.hidden = name === 'case' || name === 'reveal';
   els.caseView.hidden = !(name === 'case' || name === 'reveal');
   els.stage.getAnimations().forEach((a) => a.cancel());

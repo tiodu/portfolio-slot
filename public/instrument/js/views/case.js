@@ -146,7 +146,7 @@ function renderDetail(s, d, index) {
      mode (calm swaps skip enterCase), so wire clips and jumps just after. */
   queueMicrotask(() => {
     const root = document.querySelector(`[data-case="${s.slug}"]`)?.parentElement;
-    if (root) { wireMedia(root); wireJumps(root); }
+    if (root) wireCase(root);
   });
   const facts = [['Role', f.role], ['Year', f.year], ['Team', f.team], ['Platform', f.platform], ['Scope', f.scope]];
   return `
@@ -197,6 +197,8 @@ function wireMedia(root) {
   }), { threshold: 0.35 });
   clips.forEach((v) => io.observe(v));
 }
+
+export function wireCase(root) { wireMedia(root); wireJumps(root); }
 
 export function renderCase(index) {
   const s = studies[index];

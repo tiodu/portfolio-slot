@@ -1,0 +1,6 @@
+# Everyone may read this site, AI assistants included.
+# Search indexing is off outside the main domain: see next.config.ts.
+User-agent: *
+Allow: /
+
+Sitemap: https://portfolio-slot.vercel.app/sitemap.xml

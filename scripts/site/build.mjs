@@ -1,0 +1,189 @@
+/*
+ * Writes everything machines read, from site.mjs and the site's own content:
+ * - the head block and the prerendered lists inside the hand-written pages
+ *   (between <!-- gen:x --> markers, everything else is left alone);
+ * - work/<slug>.html, a plain page per case study with its own head;
+ * - llms.txt, robots.txt and sitemap.xml at the site root.
+ *
+ * Runs before every `npm run build`, so it cannot drift from the content.
+ * By hand: npm run site. Share images need Chrome: npm run site:images.
+ */
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { BASE, ORIGIN, pages, person } from "./site.mjs";
+import { cases, lists, more, prerendered, renderCase, sideProjects, writing } from "./content.mjs";
+
+const pub = resolve(import.meta.dirname, "../../public");
+const dir = resolve(pub, "instrument");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ------------------------------------------------------------------ head
+function head({ id, file, title, description, card, type = "website" }, graph) {
+  const up = file.includes("/") ? "../" : "";
+  const url = `${BASE}/${file}`;
+  const image = `${BASE}/media/share/${id}.png`;
+  // "<" is escaped so no string can close the script tag.
+  const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 1).replaceAll("<", "\\u003c");
+  return `
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <meta name="author" content="${esc(person.name)}">
+  <link rel="canonical" href="${url}">
+  <link rel="icon" type="image/png" sizes="96x96" href="${up}media/icons/favicon-96.png">
+  <link rel="apple-touch-icon" href="${up}media/icons/touch-icon.png">
+  <meta property="og:type" content="${type}">
+  <meta property="og:site_name" content="${esc(person.name)}">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:url" content="${url}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:image" content="${image}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${esc(`${card.title}. ${person.name}, ${person.role}.`)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@tiodu">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${image}">
+  <script type="application/ld+json">
+${ld}
+  </script>
+  `;
+}
+
+// --------------------------------------------------------------- JSON-LD
+const personId = `${BASE}/home.html#person`;
+const personNode = {
+  "@type": "Person", "@id": personId, name: person.name, jobTitle: person.role, description: person.bio,
+  url: `${BASE}/home.html`, image: `${BASE}/media/avatar.webp`,
+  worksFor: { "@type": "Organization", name: person.employer },
+  homeLocation: { "@type": "Country", name: "Ireland" },
+  knowsAbout: person.topics, sameAs: person.profiles.map(([, href]) => href),
+};
+const work = cases.map((c) => ({
+  id: c.slug, file: `work/${c.slug}.html`, type: "article",
+  title: `${c.title}, ${person.name}`, description: c.description,
+  card: { title: c.title, note: c.platform, faces: [c.n] }, study: c,
+}));
+const caseNode = (p) => ({
+  "@type": "CreativeWork", "@id": `${BASE}/${p.file}#work`, name: p.study.title, description: p.description,
+  url: `${BASE}/${p.file}`, image: `${BASE}/media/share/${p.id}.png`, genre: "Case study", inLanguage: "en-GB",
+  about: p.study.platform, ...(/^\d{4}$/.test(p.study.year) && { dateCreated: p.study.year }),
+  author: { "@id": personId },
+});
+const homeGraph = (p) => [
+  { "@type": "ProfilePage", url: `${BASE}/${p.file}`, name: p.title, inLanguage: "en-GB", mainEntity: { "@id": personId } },
+  personNode,
+  { "@type": "ItemList", name: "Case studies", itemListElement: work.map((w, i) => ({ "@type": "ListItem", position: i + 1, name: w.study.title, url: `${BASE}/${w.file}` })) },
+];
+const pageGraph = (p) => [
+  { "@type": "CollectionPage", url: `${BASE}/${p.file}`, name: p.title, description: p.description, inLanguage: "en-GB", author: { "@id": personId } },
+  personNode,
+];
+
+// ------------------------------------------------- the hand-written pages
+function stamp(html, name, content) {
+  const re = new RegExp(`(<!-- gen:${name} -->)[\\s\\S]*?(<!-- /gen:${name} -->)`);
+  if (!re.test(html)) throw new Error(`Marker gen:${name} is missing`);
+  return html.replace(re, (_, open, close) => open + content + close);
+}
+
+const resourceLinks = `<noscript><ul>${lists.flatMap((l) => l.links.map((a) =>
+  `\n    <li>${esc(l.title)}: <a href="${esc(a.href)}">${esc(a.title)}</a>${a.note ? `, ${esc(a.note)}` : ""}</li>`)).join("")}\n  </ul></noscript>`;
+
+for (const p of pages) {
+  const path = resolve(dir, p.file);
+  let html = stamp(readFileSync(path, "utf8"), "head", head(p, (p.id === "home" ? homeGraph : pageGraph)(p)));
+  for (const [, name] of html.matchAll(/<!-- gen:([\w-]+) -->/g)) {
+    if (name !== "head") html = stamp(html, name, name === "resource-links" ? resourceLinks : prerendered[name]);
+  }
+  writeFileSync(path, html);
+}
+
+// --------------------------------------------------- one page per case study
+const template = readFileSync(resolve(import.meta.dirname, "case-page.html"), "utf8");
+mkdirSync(resolve(dir, "work"), { recursive: true });
+for (const f of readdirSync(resolve(dir, "work"))) if (f.endsWith(".html")) rmSync(resolve(dir, "work", f));
+
+for (const p of work) {
+  const { index, next, styles, slug } = p.study;
+  const body = renderCase(index)
+    // This page sits one folder deeper than home.html.
+    .replace(/\b(src|poster)="media\//g, '$1="../media/')
+    // Hash routes become plain links.
+    .replace(/href="#\/work\/([\w-]+)"/g, 'href="$1.html"')
+    .replace('href="#work"', 'href="../home.html#work"')
+    // Clips need a play button until case-page.js takes over.
+    .replaceAll("<video ", "<video controls ")
+    // There is no machine on this page, so the last button is a link.
+    .replace(/<button type="button" class="pull-again"[\s\S]*?<\/button>/,
+      `<a class="pull-again" href="${next.slug}.html">
+        <span class="pa-label">Next case study</span>
+        <span class="pa-next mono">${next.n}, ${next.title}</span>
+      </a>`);
+  const fill = {
+    head: head(p, [caseNode(p), personNode]),
+    styles: styles ? `<link rel="stylesheet" href="../${styles}">` : "",
+    slug, body,
+  };
+  writeFileSync(resolve(dir, p.file), template.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));
+}
+
+// --------------------------------------------------------- the root files
+const all = [...pages, ...work];
+if (all.some((p) => /\[TODO\]/.test(p.title + p.description))) throw new Error("A [TODO] reached a title or description");
+
+writeFileSync(resolve(pub, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${all.map((p) => `  <url><loc>${BASE}/${p.file}</loc></url>`).join("\n")}
+</urlset>
+`);
+
+writeFileSync(resolve(pub, "robots.txt"), `# Everyone may read this site, AI assistants included.
+# Search indexing is off outside the main domain: see next.config.ts.
+User-agent: *
+Allow: /
+
+Sitemap: ${ORIGIN}/sitemap.xml
+`);
+
+const line = (title, href, note) => `- [${title}](${href})${note ? `: ${note}` : ""}`;
+writeFileSync(resolve(pub, "llms.txt"), `# ${person.name}
+
+> ${person.role} at ${person.employer}. ${person.location}.
+
+${person.bio}
+
+Previously ${person.previously}.
+
+## Case studies
+
+${work.map((w) => line(w.study.title, `${BASE}/${w.file}`, w.description)).join("\n")}
+
+## More work
+
+${more.map((m) => line(m.title, `${BASE}/home.html#more`, `${m.what}, ${m.year}`)).join("\n")}
+
+## Side projects
+
+${sideProjects.map((s) => line(s.title, s.href, s.blurb)).join("\n")}
+
+## Writing
+
+${writing.map((a) => line(a.title, a.href, a.blurb)).join("\n")}
+
+## Pages
+
+${pages.map((p) => line(p.title, `${BASE}/${p.file}`, p.description)).join("\n")}
+
+## Contact
+
+${line("Contact links", `${BASE}/home.html`, "on the home page")}
+${person.profiles.map(([name, href]) => `- ${name}: ${href}`).join("\n")}
+`);
+
+console.log(`site: ${pages.length} pages, ${work.length} case pages, for ${ORIGIN}`);
+
+if (process.argv.includes("--images")) await (await import("./images.mjs")).renderImages(all);

@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/site/build.mjs && next build",
+    "site": "node scripts/site/build.mjs",
+    "site:images": "node scripts/site/build.mjs --images",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

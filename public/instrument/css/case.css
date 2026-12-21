@@ -95,3 +95,6 @@
 .cs-toc a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .cs-detail [id^="cs-"] { scroll-margin-top: 5rem; }
 .cs-detail h2[tabindex="-1"]:focus { outline: none; }
+
+/* On work/<slug>.html the back button is a link. */
+a.back { text-decoration: none; }
