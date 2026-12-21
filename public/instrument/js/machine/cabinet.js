@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { brushed, decal, radial, verticalFade, sweepBand } from './textures.js';
 import { disposeAll } from './dispose.js';
+import { STICKERS } from './stickers.js';
 
 /* The cabinet as it was first built: the numbers the core was taken from.
    Frozen here, so the reel window never moves when a theme's body does. */
@@ -71,6 +72,7 @@ export const DEFAULT_CABINET = {
   base: { style: 'feet', height: FIRST.FEET },   // later: 'marquee'
   indicators: { style: 'led' },                  // later: bulbs, strips, printed cells
   lever: { knob: 'ball', guard: 'none' },        // later: a hinged guard
+  stickers: { set: 'none' },                     // 'laptop': a couple of laptop-lid stickers on the fascia
 };
 
 export function resolveSpec(spec = {}) {
@@ -226,7 +228,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   const spec = resolveSpec(cabinetSpec);
   const c = CORE, b = spec.body;
   const group = new THREE.Group();
-  const ctx = { group, spec, colors, count, renderer };
+  const ctx = { group, spec, colors, count, renderer, CORE: c };
 
   // Finishes: one for the body, one for the fascia, so it reads as one designed object.
   const material = (role) => {
@@ -261,6 +263,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   part(LIGHTS, spec.lights.style, 'lights')(ctx);
   part(BASES, spec.base.style, 'base')(ctx);
   printDecals(ctx);
+  part(STICKERS, spec.stickers.set, 'stickers')(ctx);
   const indicators = part(INDICATORS, spec.indicators.style, 'indicators')(ctx);
 
   // Check the themeable parts against the envelope before the core joins them.
