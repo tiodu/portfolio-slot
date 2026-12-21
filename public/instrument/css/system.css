@@ -2,8 +2,6 @@
  * The design system page. Layout only: every colour, space and curve is a
  * token, and the components bring their own styles.
  */
-/* The dark mode tooltip is a pixel too wide for a phone. Clip it here. */
-.sub-page { overflow-x: clip; }
 .sys-intro { display: grid; gap: var(--s-2); text-wrap: pretty; }
 .sys-intro .sys-switch { justify-self: start; }
 .sub-page code { font: 500 var(--text-mono) / 1.4 var(--font-mono); letter-spacing: 0; }
