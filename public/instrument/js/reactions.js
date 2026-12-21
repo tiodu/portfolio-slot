@@ -1,17 +1,26 @@
 /*
  * The struck-through "gambling" in the home intro.
  *
- * Concept: progressive enhancement. The markup is plain struck text. This
- * module upgrades it to an interactive control only when there is something
- * to show, so an empty list ships no dead button and no tab stop.
+ * Concept: progressive enhancement and lazy third-party loading. The markup
+ * is plain struck text. This module upgrades it to a control only when
+ * there is something to show, and the clip is requested on the first hover,
+ * focus or tap, never on page load, so the page itself makes no third-party
+ * request. Clips are hotlinked from Giphy by Eduardo's choice for this one
+ * interaction. Reduced motion: no clip at all, because an animated clip is
+ * exactly what that setting asks us to skip.
  *
- * Clips are self-hosted (media/reactions/). Hotlinking a gif site would
- * break the "no tracking" promise. Reduced motion: no reaction at all,
- * because an animated clip is exactly what the setting asks us to skip.
+ * To change the set, edit GIPHY_IDS (the id is the last part of a giphy.com/gifs/... URL).
  */
-export const REACTIONS = [
-  // [TODO] Eduardo to supply clips, e.g. 'media/reactions/dollar-eyes.webp'.
+const GIPHY_IDS = [
+  'rfqZyGGilNv20',       // Mr Krabs showers in money
+  'LdOyjZ7io5Msw',       // Mr Krabs, make it rain
+  'xEp3raFQkgpgY',       // Mr Krabs, bills
+  'yYrYPXatpCMiA',       // Mr Krabs swipes a dollar bill
+  'be8N0Mv6S1Il4fZ9ym',  // Casino Royale, Daniel Craig
+  'x6w1EwPNDcss5NH49c',  // Casino Royale, crane jump
+  '3oKIPbnhOJJVSGAbKM',  // money signs
 ];
+export const REACTIONS = GIPHY_IDS.map((id) => `https://media.giphy.com/media/${id}/200w.gif`);
 
 export function initReactions() {
   const btn = document.getElementById('strike');
@@ -24,6 +33,8 @@ export function initReactions() {
     return;
   }
   const img = box.querySelector('img');
+  img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => { box.hidden = true; });
   const host = box.parentElement;
   btn.classList.add('is-live');
   btn.setAttribute('aria-expanded', 'false');
