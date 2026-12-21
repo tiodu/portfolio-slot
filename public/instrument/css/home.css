@@ -132,34 +132,31 @@
 .machine-actions .caption::before { content: "·"; margin-right: var(--s-1); }
 
 /* -------------------------------------------------------------- impact
-   Four figures in a two-up grid, then who it shipped for, then the
-   languages as a three-cell strip. Numerals use the reel tracking so the
-   page and the machine share one numeral shape. */
-.impact { display: grid; gap: var(--s-3); margin-bottom: var(--s-4); }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-2); }
-.stat dt {
-  font: 500 clamp(1.75rem, 1.2rem + 2.6vw, 2.5rem) / 1.05 var(--font-helvetica);
-  letter-spacing: var(--reel-tracking); color: var(--ink);
+   One quiet strip: four small figures between two rules, then who it
+   shipped for in caption size. Four across from 480px, two-up below.
+   Numerals use the reel tracking so page and machine share one shape. */
+.impact {
+  display: grid; gap: var(--s-2); margin-bottom: var(--s-4);
+  padding: var(--s-2) 0; border-block: 1px solid var(--rule);
 }
-.stat dd { margin-top: 0.4rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.stat dt {
+  font: 500 1.125rem / 1.2 var(--font-helvetica);
+  letter-spacing: var(--reel-tracking); color: var(--ink); white-space: nowrap;
+}
+.stat dd { margin-top: 0.2rem; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.35; text-wrap: pretty; }
 .est {
-  display: inline-block; vertical-align: 0.5em; padding: 0.15em 0.4em; margin-left: 0.2em;
-  font: 500 0.6875rem / 1 var(--font-label); letter-spacing: var(--label-tracking); text-transform: uppercase;
+  display: inline-block; vertical-align: 0.15em; padding: 0.15em 0.35em; margin-left: 0.15em;
+  font: 500 0.625rem / 1 var(--font-label); letter-spacing: var(--label-tracking); text-transform: uppercase;
   color: var(--ink-2); border: 1px solid var(--rule); border-radius: 4px;
 }
-.shipped { color: var(--ink-2); padding-top: var(--s-2); border-top: 1px solid var(--rule); }
-.shipped strong { color: var(--ink); font-weight: 500; }
-.langs { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); border-radius: var(--radius-sm, 6px); }
-.langs > div { padding: 0.65rem 0.8rem; }
-.langs > div + div { border-left: 1px solid var(--rule); }
-.langs dt { font-weight: 500; font-size: 0.9375rem; }
-.langs dd { color: var(--ink-2); font-size: 0.8125rem; }
+.shipped { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; text-wrap: pretty; }
+@media (max-width: 479px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); }
+}
 
-/* --------------------------------------------------------------- about */
-.about { display: grid; gap: var(--s-2); }
-.bio { font-weight: 500; }
-.contact a, .links a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.contact a:hover, .links a:hover { text-decoration-thickness: 2px; }
+.links a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.links a:hover { text-decoration-thickness: 2px; }
 
 /* ----------------------------------------------------------- sections */
 .work, .connect { margin-top: var(--s-5); }
