@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Design system, Eduardo de Souza</title>
+  <meta name="description" content="The tokens and components this portfolio is built from, read live from its own CSS.">
+  <meta name="theme-color" content="#f1eee8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d1e20'/%3E%3Crect x='5' y='15' width='22' height='2' fill='%23e5470e'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/system.css">
+  <script type="module" src="js/system-page.js"></script>
+</head>
+<body class="column-home sub-page" data-page="system">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="col">
+    <header class="intro">
+      <div class="intro-id">
+        <a class="home-link" href="home.html" aria-label="Eduardo de Souza, back to home">
+          <img class="avatar" src="media/avatar.webp" alt="" width="128" height="128">
+          <span class="intro-text">
+            <span class="name">Eduardo de Souza</span>
+            <span class="role">Design system</span>
+          </span>
+        </a>
+        <nav class="icon-bar" aria-label="Pages">
+            <a class="icon-btn" href="skills.html" data-page="skills" aria-label="Skills" data-tip="Skills">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5.5 2.75h6l3 3v11.5h-9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.5 2.75v3h3M8 10h4.5M8 13h4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="icon-btn" href="resources.html" data-page="resources" aria-label="Resources" data-tip="Resources">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5.5 2.75h9v14.5L10 13.5l-4.5 3.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </a>
+            <button type="button" class="icon-btn" data-theme-toggle aria-label="Dark mode" aria-pressed="false" data-tip="Dark mode">
+              <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.5v1.75M10 15.75v1.75M2.5 10h1.75M15.75 10h1.75M4.7 4.7l1.25 1.25M14.05 14.05l1.25 1.25M4.7 15.3l1.25-1.25M14.05 5.95l1.25-1.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </nav>
+      </div>
+    </header>
+
+    <main id="main" class="page-main" tabindex="-1">
+      <h1 class="sr-only">Design system</h1>
+      <div class="sys-intro">
+        <p>This site is built from the tokens and components on this page. A token is a named value, like <code>--ink</code> for text. Components ask for the name, so changing a token once changes everything that uses it.</p>
+        <p>The values below are read from the site's own CSS when the page loads, so they always match what is live. Dark mode is the test. It sets new values for <span data-swap-count>a few</span> tokens, and the components follow.</p>
+        <button type="button" class="lever-btn sys-switch" id="switch">
+          <span class="lever-knob" aria-hidden="true"></span>
+          <span class="spin-label" data-switch-label>Switch the theme</span>
+        </button>
+      </div>
+      <nav class="sys-nav" aria-label="On this page">
+        <ul>
+          <li><a href="#colour">Colour</a></li>
+          <li><a href="#type">Type</a></li>
+          <li><a href="#spacing">Spacing</a></li>
+          <li><a href="#motion">Motion</a></li>
+          <li><a href="#components">Components</a></li>
+        </ul>
+      </nav>
+
+      <section id="colour" class="work" aria-labelledby="colour-title">
+        <h2 id="colour-title" class="label">Colour</h2>
+        <p class="sys-note">Light on the left, dark on the right. The page is paper and ink, with one orange as the signal.</p>
+        <ul class="work-list" data-colours="page"></ul>
+        <h3 class="sys-sub">The night cabinet</h3>
+        <p class="sys-note">In dark mode the slot machine on the home page changes too. These tokens only exist in dark. In light the cabinet uses the page colours, so that is what the left swatch shows.</p>
+        <ul class="work-list" data-colours="machine"></ul>
+      </section>
+
+      <section id="type" class="work" aria-labelledby="type-title">
+        <h2 id="type-title" class="label">Type</h2>
+        <p class="sys-note">Helvetica for reading, IBM Plex Mono for labels. Helvetica is a system font here, so devices without it show Arial. Sizes are measured in your browser, so the larger ones change with the window.</p>
+        <ul class="work-list" data-type></ul>
+      </section>
+
+      <section id="spacing" class="work" aria-labelledby="spacing-title">
+        <h2 id="spacing-title" class="label">Spacing</h2>
+        <p class="sys-note">Six steps for the gaps between things, then the widths that hold the page.</p>
+        <ul class="work-list" data-space="steps"></ul>
+        <h3 class="sys-sub">Layout</h3>
+        <ul class="work-list" data-space="layout"></ul>
+      </section>
+
+      <section id="motion" class="work" aria-labelledby="motion-title">
+        <div class="work-head">
+          <h2 id="motion-title" class="label">Motion</h2>
+          <button type="button" class="lever-btn" id="play"><span class="lever-knob" aria-hidden="true"></span><span class="spin-label">Play the curves</span></button>
+        </div>
+        <p class="sys-note">The 3D machine and the page share these curves and timings, so they move to the same rhythm.</p>
+        <p class="sys-note" id="motion-still" hidden>Your device asks for reduced motion, so the curves are drawn but do not play.</p>
+        <ul class="work-list" data-ease></ul>
+        <h3 class="sys-sub">Durations</h3>
+        <ul class="work-list" data-dur></ul>
+      </section>
+
+      <section id="components" class="work" aria-labelledby="components-title">
+        <h2 id="components-title" class="label">Components</h2>
+        <p class="sys-note">The real parts, taken from the home page, in both themes at once. The side that matches the current theme is live. The other is there to look at.</p>
+        <div data-components></div>
+      </section>
+      <noscript><p class="sys-note">This page reads the live tokens with JavaScript, so it needs it switched on.</p></noscript>
+    </main>
+
+    <footer class="foot">
+      <p>© 2026 Eduardo de Souza</p>
+      <p><a href="home.html">Home</a></p>
+    </footer>
+  </div>
+</body>
+</html>
