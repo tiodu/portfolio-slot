@@ -58,11 +58,11 @@ export const night = {
     },
     indicators: { style: 'led', color: 'accent-2' },
     lever: {
-      knob: 'ball', color: 'accent-2', finish: { preset: 'satin', color: '#1d1a22' },
-      guard: 'shoulder', guardFinish: { preset: 'satin', color: '#3a2163' }, guardLift: 0.35, guardDepth: [-0.95, -0.36],
-      guardShape: [[-0.05, 0.12], [0.25, 0.28], [0.48, 0.05], [0.52, -0.95], [0.4, -1.25], [0.32, -0.35], [-0.05, -0.28]],
+      knob: 'ball', out: 0.18, color: 'accent-2', finish: { preset: 'satin', color: '#1d1a22' },
+      guard: 'shoulder', guardFinish: { preset: 'satin', color: '#3a2163' }, guardLift: 0.35, guardDepth: [-1.08, -0.74],
+      guardShape: [[-0.05, 0.12], [0.25, 0.28], [0.5, 0.05], [0.54, -0.95], [0.47, -1.25], [0.43, -0.29], [-0.05, -0.22]],
       guardPanels: [
-        { points: [[0.36, -0.02], [0.45, 0.02], [0.47, -0.78], [0.38, -0.6]], finish: { preset: 'satin', color: 'accent' } },
+        { points: [[0.42, -0.02], [0.485, 0.02], [0.515, -0.78], [0.455, -0.6]], finish: { preset: 'satin', color: 'accent' } },
         { points: [[0.0, 0.1], [0.24, 0.24], [0.24, 0.18], [0.0, 0.05]], finish: { preset: 'satin', color: 'accent-2' } },
       ],
     },

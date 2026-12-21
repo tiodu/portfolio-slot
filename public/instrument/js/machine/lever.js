@@ -25,12 +25,13 @@ const KNOBS = {
   ball: () => new THREE.SphereGeometry(0.17, 48, 32),
 };
 
-/* The pivot, length and travel are core. The knob comes from the theme's
+/* The pivot, length and travel are core; `out` moves the pivot away from a
+   wider body. The knob comes from the theme's
    spec; the hub and collar wear the cabinet's finishes. */
 export function createLever({ materials, accent, spec = { knob: 'ball', guard: 'none' } }) {
   const L = CORE.lever.length;
   const pivot = new THREE.Group();
-  pivot.position.set(CORE.lever.x, CORE.lever.y, 0);
+  pivot.position.set(CORE.lever.x + (spec.out ?? 0), CORE.lever.y, 0);
 
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.14, 40).rotateZ(Math.PI / 2), materials.body);
   pivot.add(hub);

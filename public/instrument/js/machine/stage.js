@@ -18,7 +18,7 @@
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildCabinet, CORE } from './cabinet.js';
+import { buildCabinet, cabinetFrame, CORE } from './cabinet.js';
 import { createReels } from './reels.js';
 import { createLever } from './lever.js';
 import { readColors, cellTextures, blurStrip } from './textures.js';
@@ -75,10 +75,15 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   }
   let cabinet, cells, reels, lever;
   // One cabinet from the theme's spec, with the core's reels and lever on it.
-  function assemble() {
+  function specOf(theme) {
     const spec = { ...theme.cabinet };
     const extra = typeof overrides === 'function' ? overrides(theme) : overrides;
     for (const [k, v] of Object.entries(extra)) spec[k] = { ...spec[k], ...v };
+    return spec;
+  }
+  const frameOf = (theme) => cabinetFrame(specOf(theme));
+  function assemble() {
+    const spec = specOf(theme);
     cabinet = buildCabinet(renderer, spec, colors, studies.length);
     machine.add(cabinet.group);
     cells = cellTextures(studies, renderer, colors, CORE.reelW / CORE.cellArc);
@@ -89,7 +94,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       onStop: (i) => { kickVel += 0.12; onReelStop?.(i); },
     });
     cabinet.group.add(reels.root);
-    lever = createLever({ materials: cabinet.materials, accent: cabinet.knobColor, spec: theme.cabinet?.lever });
+    lever = createLever({ materials: cabinet.materials, accent: cabinet.knobColor, spec: spec.lever });
     cabinet.group.add(lever.pivot);
     // Upload every texture now, so the first spin never stalls on the GPU.
     renderer.compile(scene, camera);
@@ -107,6 +112,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   };
   const pointer = { x: 0, y: 0 };
   let kick = 0, kickVel = 0;   // a small thunk when the lever bottoms out
+  let frame = cabinet.frame;   // what the camera frames; eased from one cabinet's to the next in a flip
   const hop = { y: 0, turn: 0 };   // the cabinet swap: a jump and a turn (setCabinet)
   let size = { w: 1, h: 1 };
   let slotRect = null;
@@ -131,7 +137,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const s = slotRect && !centred
       ? slotRect
       : { left: size.w * 0.08, top: size.h * 0.1, width: size.w * 0.84, height: size.h * 0.8 };
-    const f = cabinet.frame;           // the same frame in every theme
+    const f = frame;
     const dH = f.h / (2 * tanHalf * (s.height * 0.94 / size.h));
     const dW = f.w / (2 * tanHalf * camera.aspect * (s.width * 0.96 / size.w));
     return {
@@ -376,10 +382,18 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     flipNext = false;
     // The flip: hop up and turn a quarter, swap the cabinet while it is
     // edge-on to the camera, then turn the last quarter and land with a thunk.
+    // The camera's frame eases across both halves, so a change of framing
+    // reads as part of the jump and nothing snaps at the swap.
+    const HOP_UP = 320, HOP_DOWN = 520, from = frame;
+    const reframe = (ms) => {
+      const t = smoothstep(0, HOP_UP + HOP_DOWN, ms), to = frameOf(next);
+      frame = Object.fromEntries(Object.keys(to).map((k) => [k, lerp(from[k], to[k], t)]));
+    };
     if (flip) {
-      await tween(320, easeFn.exit ?? ((t) => t * t), (e, p) => {
+      await tween(HOP_UP, easeFn.exit ?? ((t) => t * t), (e, p) => {
         hop.y = Math.sin(p * Math.PI / 2) * 0.45;
         hop.turn = e * Math.PI / 2;
+        reframe(p * HOP_UP);
         dirty = true;
       });
     }
@@ -397,6 +411,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     colors = readColors();
     renderer.setClearColor(colors.bg, 1);
     assemble();
+    if (!flip) frame = cabinet.frame;
     reels.restore(keep.angles);
     cabinet.setLed(keep.led);
     applyCamera();
@@ -405,12 +420,13 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
     if (flip) {
       const out = (t) => 1 - (1 - t) ** 3;
-      await tween(520, out, (e, p) => {
+      await tween(HOP_DOWN, out, (e, p) => {
         hop.turn = -Math.PI / 2 * (1 - e);
         hop.y = 0.45 * (1 - p) * (1 - p);
+        reframe(HOP_UP + p * HOP_DOWN);
         dirty = true;
       });
-      hop.turn = 0; hop.y = 0;
+      hop.turn = 0; hop.y = 0; frame = cabinet.frame;
       kickVel += 0.35;   // land
       dirty = true;
     }
