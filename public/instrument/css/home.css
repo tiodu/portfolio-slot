@@ -132,27 +132,31 @@
 .machine-actions .caption::before { content: "·"; margin-right: var(--s-1); }
 
 /* -------------------------------------------------------------- impact
-   One quiet strip: four small figures between two rules, then who it
-   shipped for in caption size. Four across from 480px, two-up below.
+   One quiet strip: three figures on one line between two rules, then the
+   operator names and where they are in caption size.
    Numerals use the reel tracking so page and machine share one shape. */
 .impact {
   display: grid; gap: var(--s-2); margin-bottom: var(--s-4);
   padding: var(--s-2) 0; border-block: 1px solid var(--rule);
 }
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
-.stat dt {
-  font: 500 1.125rem / 1.2 var(--font-helvetica);
-  letter-spacing: var(--reel-tracking); color: var(--ink); white-space: nowrap;
-}
-.stat dd { margin-top: 0.2rem; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.35; text-wrap: pretty; }
+.stats { display: flex; justify-content: space-between; gap: var(--s-2); }
+.stat { display: flex; align-items: baseline; gap: 0.35em; font-size: 0.8125rem; line-height: 1.35; white-space: nowrap; }
+.stat-n { font: 500 1rem / 1.2 var(--font-helvetica); letter-spacing: var(--reel-tracking); color: var(--ink); }
+.stat-l { color: var(--ink-2); }
+.trophy { display: inline-block; vertical-align: -0.125em; }
 .est {
-  display: inline-block; vertical-align: 0.15em; padding: 0.15em 0.35em; margin-left: 0.15em;
+  display: inline-block; vertical-align: 0.1em; padding: 0.15em 0.35em; margin-left: 0.15em;
   font: 500 0.625rem / 1 var(--font-label); letter-spacing: var(--label-tracking); text-transform: uppercase;
-  color: var(--ink-2); border: 1px solid var(--rule); border-radius: 4px;
+  text-decoration: none; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 4px;
 }
-.shipped { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; text-wrap: pretty; }
-@media (max-width: 479px) {
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); }
+.shipped { display: grid; gap: 0.25rem; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; text-wrap: pretty; }
+.places { display: flex; gap: 0.35em; }
+.places svg { flex: none; margin-top: 0.15em; }
+/* No room for one sentence each on a phone: still one row, label under number. */
+@media (max-width: 599px) {
+  .stats { display: grid; grid-template-columns: auto 1fr 1fr; gap: var(--s-3); }
+  .stat { display: block; white-space: normal; }
+  .stat-n, .stat-l { display: block; }
 }
 
 .links a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
