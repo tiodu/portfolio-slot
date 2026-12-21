@@ -160,10 +160,12 @@ const machineReady = (async () => {
         onLeverPull: ({ manual }) => spin({ manual }),
         canRebuild: () => fsm.is('idle'),   // a theme switch waits until no journey is running
         canAttract: () => fsm.is('idle') && body.dataset.view === 'home',   // no shuffle once a result has landed
-        cabinet: {
-          decals: { nameplate: false, smallPrint: false },   // no printed words on the home cabinet
-          stickers: { set: 'laptop', art: stickerArt },      // Figma and Claude stickers, bottom right
-        },
+        // Day cabinet only: no printed words, and the Figma and Claude
+        // stickers bottom right. The night cabinet brings its own print.
+        cabinet: (theme) => (theme === night ? {} : {
+          decals: { nameplate: false, smallPrint: false },
+          stickers: { set: 'laptop', art: stickerArt },
+        }),
         initialTheme: cabinetFor(document.documentElement.dataset.theme),
       });
       // Dark mode turns the machine into the night cabinet: a jump and a turn.
