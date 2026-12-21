@@ -70,6 +70,7 @@
   transition: color 160ms var(--ease-standard);
 }
 .intro-links a:hover { color: var(--ink); text-decoration-thickness: 2px; }
+.intro-links .handle { color: var(--ink); }
 .intro-text { display: grid; gap: 0.1rem; }
 .avatar {
   flex: none; width: 3rem; height: 3rem; border-radius: 50%;
