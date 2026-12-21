@@ -18,6 +18,7 @@ export function readColors() {
   return {
     paper: pick('paper'), ink: pick('ink'), accent: pick('accent'),
     graphite: pick('graphite'), alu: pick('alu'), bg: get('--paper'),
+    'accent-2': pick('accent-2'), 'accent-3': pick('accent-3'),
   };
 }
 
