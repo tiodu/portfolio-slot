@@ -37,11 +37,25 @@
   <main>
     <div id="home" class="col">
       <header class="intro">
-        <img class="avatar" data-hero src="media/avatar.webp" alt="" width="128" height="128">
-        <div class="intro-text">
-          <h1 class="name" data-hero>Eduardo de Souza</h1>
-          <p class="role" data-hero>Product Designer</p>
+        <div class="intro-id">
+          <img class="avatar" data-hero src="media/avatar.webp" alt="" width="128" height="128">
+          <div class="intro-text">
+            <h1 class="name" data-hero>Eduardo de Souza</h1>
+            <p class="role" data-hero>Product Designer</p>
+          </div>
         </div>
+        <p class="summary" data-hero>Lead product designer for sportsbook, casino and fantasy <button type="button" class="strike" id="strike" aria-describedby="reaction-note"><s>gambling</s></button> iGaming products. I use player psychology, strong visuals and commercial sense to grow revenue for operators.</p>
+        <p id="reaction-note" class="sr-only">Gambling is struck through. Activate it for a reaction image.</p>
+        <figure class="reaction" id="reaction" hidden><img alt="" width="200" height="200"></figure>
+        <ul class="intro-links" data-hero aria-label="Elsewhere">
+          <li><a href="mailto:eduardo.freire.souza@gmail.com">Email</a></li>
+          <li><a href="https://x.com/tiodu" rel="noopener">X</a></li>
+          <li><a href="https://github.com/tiodu" rel="noopener">GitHub</a></li>
+          <li class="loc">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 18s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span>Ireland / Remote Europe</span>
+          </li>
+        </ul>
       </header>
 
       <section class="machine" aria-label="The machine">
@@ -55,9 +69,37 @@
         </div>
       </section>
 
+      <!-- Impact. Figures as given in Eduardo's reference. No operator logos: names only. -->
+      <section class="impact" aria-label="Impact">
+        <dl class="stats">
+          <div class="stat">
+            <dt>2 awards</dt>
+            <dd>AffPapa Sports Provider of the Year 2024 and SiGMA Africa Best Esport Platform 2025, for Pick'em</dd>
+          </div>
+          <div class="stat">
+            <dt>15+</dt>
+            <dd>operators on the Belloa design system I lead</dd>
+          </div>
+          <div class="stat">
+            <dt>12 years</dt>
+            <dd>in design</dd>
+          </div>
+          <div class="stat">
+            <!-- [TODO] Confirm how the estimate is worked out before launch. -->
+            <dt>€4.2M <span class="est">est</span></dt>
+            <dd>estimated yearly operator revenue influenced by the work below</dd>
+          </div>
+        </dl>
+        <p class="shipped">Shipped for <strong>Superbetin</strong>, <strong>Betsat</strong>, <strong>Turkbet</strong> (Poligon group), <strong>Pixbet</strong> and <strong>Esportes da Sorte</strong>.</p>
+        <dl class="langs" aria-label="Languages">
+          <div><dt>Portuguese</dt><dd>Native</dd></div>
+          <div><dt>English</dt><dd>Fluent</dd></div>
+          <div><dt>Spanish</dt><dd>Fluent</dd></div>
+        </dl>
+      </section>
+
       <section class="about" aria-label="About">
         <p class="bio">Currently at Poligon. Previously Product Design Manager at WA&nbsp;Technology and FIM.</p>
-        <p><span class="todo">[TODO] Two or three sentences on what you design and how you work.</span></p>
         <p>I designed this site and built it with Claude Code: three.js and plain JavaScript, no template, no tracking.</p>
         <p class="contact" id="contact">Say hello at <a href="mailto:eduardo.freire.souza@gmail.com">eduardo.freire.souza@gmail.com</a>.</p>
       </section>
