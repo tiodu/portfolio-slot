@@ -56,7 +56,20 @@
 .col > *:not(.machine) , .machine-actions { pointer-events: auto; }
 .machine-slot { pointer-events: none; }
 
-.intro { display: flex; align-items: center; gap: 0.75rem; }
+/* Intro, after willbooth.dev: who (avatar, name, role), then one short
+   paragraph on its own line, then a quiet row of links. */
+.intro { display: grid; gap: var(--s-2); }
+.intro-id { display: flex; align-items: center; gap: 0.75rem; }
+.summary { color: var(--ink); max-width: 34rem; text-wrap: pretty; }
+/* 44px hit areas, pulled back so the row sits as close as a line of text. */
+.intro-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: -0.6rem 0; }
+.intro-links a {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px;
+  color: var(--ink-2); font-size: 0.9375rem;
+  text-underline-offset: 3px; text-decoration-thickness: 1px;
+  transition: color 160ms var(--ease-standard);
+}
+.intro-links a:hover { color: var(--ink); text-decoration-thickness: 2px; }
 .intro-text { display: grid; gap: 0.1rem; }
 .avatar {
   flex: none; width: 3rem; height: 3rem; border-radius: 50%;
