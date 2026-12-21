@@ -25,3 +25,12 @@ a.skill-row:hover .skill-name { text-decoration: underline; text-underline-offse
   .skill-row .ext { grid-column: 2; grid-row: 1; }
 }
 .skills-note { color: var(--ink-2); margin: 0 0 var(--s-3); max-width: 52ch; }
+
+/* Skills page: Built and Installed side by side when there is room. */
+@media (min-width: 800px) {
+  .skills-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); align-items: start; }
+  .skills-cols .skill-group + .skill-group { margin-top: 0; }
+  .skills-cols .skill-row { grid-template-columns: minmax(0, 1fr) 1rem; gap: 0.15rem 0.5rem; }
+  .skills-cols .skill-what { grid-column: 1; grid-row: 2; }
+  .skills-cols .skill-row .ext { grid-column: 2; grid-row: 1; }
+}

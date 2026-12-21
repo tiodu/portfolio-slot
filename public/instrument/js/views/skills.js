@@ -25,10 +25,11 @@ function row(s) {
 
 export function renderSkills(root) {
   const groups = GROUPS.filter(([key]) => skills[key]?.length);
-  root.closest('section').hidden = groups.length === 0;
+  const section = root.closest('section');
+  if (section) section.hidden = groups.length === 0;
   root.innerHTML = groups.map(([key, label]) => `
     <div class="skill-group">
-      <h3 class="skill-group-title" id="skills-${key}">${label} <span class="work-count">${skills[key].length}</span></h3>
+      <h2 class="skill-group-title" id="skills-${key}">${label} <span class="work-count">${skills[key].length}</span></h2>
       <ul class="work-list" aria-labelledby="skills-${key}">${skills[key].map(row).join('')}</ul>
     </div>`).join('');
 }
