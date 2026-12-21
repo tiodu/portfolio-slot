@@ -65,7 +65,8 @@ export const DEFAULT_CABINET = {
     fascia: { preset: 'brushed', color: 'alu' },
   },
   trim: { style: 'none' },                       // later: neon edges, edge strips
-  decals: { font: '"IBM Plex Mono", monospace', weight: 500, grille: 'dots' },
+  // nameplate: the name and "work selector" line over the reels; smallPrint: the lines under the grille.
+  decals: { font: '"IBM Plex Mono", monospace', weight: 500, grille: 'dots', nameplate: true, smallPrint: true },
   lights: { style: 'none' },                     // later: bulb ring, glow sprites
   base: { style: 'feet', height: FIRST.FEET },   // later: 'marquee'
   indicators: { style: 'led' },                  // later: bulbs, strips, printed cells
@@ -173,11 +174,13 @@ function printDecals({ group, spec, colors, count, renderer }) {
     x.font = face(64);
     if ('letterSpacing' in x) x.letterSpacing = '10px';
     x.textBaseline = 'middle';
-    x.fillText('EDUARDO DE SOUZA', 0, h * 0.42);
-    x.textAlign = 'right';
-    x.globalAlpha = 0.62;
-    x.fillText(`WORK SELECTOR / ${count} STUDIES`, w, h * 0.42);
-    x.globalAlpha = 1;
+    if (spec.decals.nameplate) {
+      x.fillText('EDUARDO DE SOUZA', 0, h * 0.42);
+      x.textAlign = 'right';
+      x.globalAlpha = 0.62;
+      x.fillText(`WORK SELECTOR / ${count} STUDIES`, w, h * 0.42);
+      x.globalAlpha = 1;
+    }
     x.fillRect(0, h - 6, w, 4);
   }, renderer);
   const name = new THREE.Mesh(new THREE.PlaneGeometry(winW, winW * 220 / 2048), printMat(nameplate));
@@ -203,6 +206,7 @@ function printDecals({ group, spec, colors, count, renderer }) {
   const print = decal(1024, 512, (x, w, h) => {
     x.fillStyle = colors.ink;
     part(GRILLES, spec.decals.grille, 'decals.grille')(x, w, h);
+    if (!spec.decals.smallPrint) return;
     x.globalAlpha = 0.7;
     x.font = face(34);
     if ('letterSpacing' in x) x.letterSpacing = '5px';

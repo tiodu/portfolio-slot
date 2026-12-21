@@ -142,6 +142,7 @@ const machineReady = (async () => {
         mount: els.stage, slot: els.slot, studies,
         onLeverPull: ({ manual }) => spin({ manual }),
         canRebuild: () => fsm.is('idle'),   // a theme switch waits until no journey is running
+        cabinet: { decals: { nameplate: false, smallPrint: false } },   // no printed words on the home cabinet
       });
       body.dataset.engine = 'webgl';
       syncStage();

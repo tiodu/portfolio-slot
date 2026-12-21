@@ -32,7 +32,9 @@ const HOME_YAW = -0.3;    // three-quarter view, lever side towards you
 
 /* canRebuild: the app can hold a theme rebuild back (say, while a landed
    case study is about to open). The stage also waits for its own idle. */
-export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true }) {
+/* cabinet: per-page overrides on top of the theme's cabinet spec, slot by
+   slot (the column home uses it to drop the printed text). */
+export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, cabinet: overrides = {} }) {
   let theme = themes[currentTheme()];
   await ensureThemeAssets(theme);
   let colors = readColors();
@@ -68,7 +70,9 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   let cabinet, cells, reels, lever;
   // One cabinet from the theme's spec, with the core's reels and lever on it.
   function assemble() {
-    cabinet = buildCabinet(renderer, theme.cabinet, colors, studies.length);
+    const spec = { ...theme.cabinet };
+    for (const [k, v] of Object.entries(overrides)) spec[k] = { ...spec[k], ...v };
+    cabinet = buildCabinet(renderer, spec, colors, studies.length);
     machine.add(cabinet.group);
     cells = cellTextures(studies, renderer, colors, CORE.reelW / CORE.cellArc);
     reels = createReels({
