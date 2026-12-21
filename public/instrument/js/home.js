@@ -23,7 +23,6 @@ import { renderCase, enterCase, leaveCase } from './views/case.js';
 import { renderColumnIndex } from './views/column-index.js';
 import { renderMoreWork, renderWriting } from './views/more-work.js';
 import { renderSideProjects } from './views/side-projects.js';
-import { renderSkills } from './views/skills.js';
 import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
 
@@ -41,7 +40,6 @@ renderColumnIndex($('#work-list'));
 renderMoreWork($('#more-list'));
 renderWriting($('#writing-list'));
 renderSideProjects($('#side-list'));
-renderSkills($('#skills-list'));
 initReactions();
 
 // The build hash, written at build time (app/build.json). Unlinked: the repo is private.
