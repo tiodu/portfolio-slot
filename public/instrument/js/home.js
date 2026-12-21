@@ -21,6 +21,7 @@ import { createRouter, caseHref, homeHref } from './router.js';
 import { studies, bySlug } from './content.js';
 import { renderCase, enterCase, leaveCase } from './views/case.js';
 import { renderColumnIndex } from './views/column-index.js';
+import { renderMoreWork, renderWriting } from './views/more-work.js';
 import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
 
@@ -35,6 +36,8 @@ const els = {
   announcer: $('#announcer'), heroBits: [...document.querySelectorAll('[data-hero]')],
 };
 renderColumnIndex($('#work-list'));
+renderMoreWork($('#more-list'));
+renderWriting($('#writing-list'));
 initReactions();
 
 // The build hash, written at build time (app/build.json). Unlinked: the repo is private.

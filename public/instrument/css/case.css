@@ -1,0 +1,97 @@
+/*
+ * Case pages with a detail file (content/<slug>.js): the blocks they are
+ * built from. The hero, facts, quote and footer are the shared ones in
+ * site.css; this file only adds what real media needs.
+ *
+ * Concept: one layout grid, three widths. Every block sits on the same
+ * 12 columns as .cs-section (3 for the label, 9 for the copy), and picks
+ * a width: column (the copy measure), wide (the 9 copy columns), full
+ * (edge to edge). Images then line up with the text above them.
+ */
+.cs-detail { --media-radius: 10px; --media-bg: var(--paper-2); }
+
+.cs-fig { margin: var(--s-4) 0 0; display: grid; gap: var(--s-1); }
+.cs-media {
+  overflow: hidden;
+  border-radius: var(--media-radius);
+  background: var(--media-bg);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.cs-media img, .cs-media video { display: block; width: 100%; height: auto; }
+.cs-fig figcaption { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; max-width: var(--measure); }
+
+/* Widths. Desktop only: under 900px everything is one column. */
+@media (min-width: 900px) {
+  .cs-column, .cs-wide, .cs-raw, .cs-pair, .cs-stats { margin-left: calc(25% + var(--s-3) * 0.75); }
+  .cs-column { max-width: var(--measure); }
+}
+.cs-full { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); }
+.cs-full .cs-media { border-radius: 0; box-shadow: none; }
+.cs-full figcaption { padding: 0 var(--gutter); }
+.cs-cover { margin-top: 0; }
+
+/* Phone screens: the screen itself, rounded like a handset, never taller
+   than most of the viewport. No box around it. */
+.cs-fig.is-phone { justify-items: center; }
+.cs-fig.is-phone .cs-media {
+  width: min(100%, calc(72svh * var(--phone-ratio, 0.5)));
+  border-radius: 22px; background: #121113;
+  box-shadow: 0 0 0 1px var(--rule), 0 30px 60px -32px rgba(0, 0, 0, 0.5);
+}
+.cs-fig.is-phone figcaption { text-align: center; }
+.cs-column.is-phone, .cs-wide.is-phone { margin-left: 0; max-width: none; }
+@media (min-width: 900px) { .cs-column.is-phone { margin-left: calc(25% + var(--s-3) * 0.75); justify-items: start; } .cs-column.is-phone figcaption { text-align: left; } }
+
+/* Cover inside the page gutters: same radius as every other image. */
+.cs-cover.cs-page { margin-top: var(--s-4); }
+
+.cs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin-top: var(--s-4); }
+.cs-pair .cs-fig { margin-top: 0; align-content: start; }
+
+.cs-raw { margin-top: var(--s-4); }
+
+/* Stats: big stated facts, never invented numbers. */
+.cs-stats { margin-top: var(--s-5); }
+.cs-stats .cs-h { display: block; padding: 0 0 var(--s-2); }
+.cs-stats dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); border-top: 1px solid var(--ink); }
+.cs-stats dl > div { display: grid; gap: 0.35rem; align-content: start; padding: var(--s-3) var(--s-2) var(--s-3) 0; }
+.cs-stats dd {
+  order: -1;
+  font: var(--display-weight) calc(clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem) * var(--display-scale)) / 1 var(--font-display);
+  letter-spacing: calc(-0.03em + var(--display-tracking));
+  font-variant-numeric: tabular-nums;
+}
+.cs-stats dt { color: var(--ink-2); font-size: 0.875rem; line-height: 1.4; max-width: 22ch; }
+
+/* Numbered list items carry a short title. */
+.cs-item { font-weight: 500; font-size: 1.0625rem; line-height: 1.35; margin-bottom: 0.3rem; }
+.decisions li > div > p { color: var(--ink-2); }
+
+@media (max-width: 899px) {
+  .cs-pair { grid-template-columns: 1fr; }
+  .cs-pair:has(.is-phone) { grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+  /* A landscape cover reads tiny on a phone: crop it to portrait. */
+  .cs-cover .cs-media :is(img, video) { aspect-ratio: 4 / 5; height: auto; object-fit: cover; }
+}
+
+/* Gallery: many screens in a grid, two columns on phones. */
+.cs-gallery { margin-top: var(--s-4); }
+.cs-gallery .cs-h { display: block; padding: 0 0 var(--s-2); }
+.cs-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--s-2); align-items: start; }
+.cs-grid .cs-fig { margin: 0; }
+@media (max-width: 899px) { .cs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Hero links, for "View live" and the like. */
+.cs-links { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
+.cs-links a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.cs-links a:hover { text-decoration-thickness: 2px; }
+
+/* On this page: a quiet row of jump links under the cover. */
+.cs-toc { margin-top: var(--s-4); padding: var(--s-2) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.cs-toc ol { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); counter-reset: toc; }
+.cs-toc li { counter-increment: toc; }
+.cs-toc a { text-decoration: none; color: var(--ink-2); font-size: 0.9375rem; }
+.cs-toc a::before { content: counter(toc, decimal-leading-zero) " "; font-family: var(--font-label); font-size: 0.75rem; letter-spacing: 0; }
+.cs-toc a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.cs-detail [id^="cs-"] { scroll-margin-top: 5rem; }
+.cs-detail h2[tabindex="-1"]:focus { outline: none; }
