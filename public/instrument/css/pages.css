@@ -27,10 +27,16 @@
   --button-fill: var(--ink);
   --button-ink: var(--paper);
   --button-hover: #fff;
-  /* The cabinet keeps its daylight finish in the dark (js/machine/textures.js). */
-  --machine-paper: #f1eee8;
-  --machine-ink: #141414;
-  --machine-accent: #e5470e;
+  /* In the dark the home machine becomes the night cabinet
+     (js/machine/night.js): these are its colours, read by
+     js/machine/textures.js. Dark reels, pale lime numerals. */
+  --machine-paper: #0c0a12;
+  --machine-ink: #ecf2d8;
+  --machine-accent: #ff6a1a;
+  --machine-accent-2: #8bdc2f;
+  --machine-accent-3: #ffd84a;
+  --machine-graphite: #432570;
+  --machine-alu: #2b2238;
 }
 :root[data-theme="dark"] .avatar { box-shadow: inset 0 0 0 1px var(--rule); }
 

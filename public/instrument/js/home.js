@@ -26,6 +26,10 @@ import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
 import { initThemeToggle, onThemeChange } from './icon-bar.js';
+import { themes } from './themes.js';
+import { night } from './machine/night.js';
+
+const cabinetFor = (mode) => (mode === 'dark' ? night : themes.instrument);
 
 applyMotionTokens();
 
@@ -43,7 +47,6 @@ renderWriting($('#writing-list'));
 renderSideProjects($('#side-list'));
 initReactions();
 initThemeToggle();
-onThemeChange(() => machine?.refreshColors?.());
 
 // The build hash, written at build time (app/build.json). Unlinked: the repo is private.
 fetch('/build.json').then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -150,7 +153,10 @@ const machineReady = (async () => {
         onLeverPull: ({ manual }) => spin({ manual }),
         canRebuild: () => fsm.is('idle'),   // a theme switch waits until no journey is running
         cabinet: { decals: { nameplate: false, smallPrint: false } },   // no printed words on the home cabinet
+        initialTheme: cabinetFor(document.documentElement.dataset.theme),
       });
+      // Dark mode turns the machine into the night cabinet: a jump and a turn.
+      onThemeChange((t) => machine.setCabinet(cabinetFor(t), { flip: true }));
       body.dataset.engine = 'webgl';
       syncStage();
       return machine;
