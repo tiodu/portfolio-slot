@@ -72,7 +72,7 @@ export const DEFAULT_CABINET = {
   base: { style: 'feet', height: FIRST.FEET },   // later: 'marquee'
   indicators: { style: 'led' },                  // later: bulbs, strips, printed cells
   lever: { knob: 'ball', guard: 'none' },        // later: a hinged guard
-  stickers: { set: 'none' },                     // 'laptop': a couple of laptop-lid stickers on the fascia
+  stickers: { set: 'none', art: null },           // 'laptop': laptop-lid stickers on the fascia (art: loaded images)
 };
 
 export function resolveSpec(spec = {}) {

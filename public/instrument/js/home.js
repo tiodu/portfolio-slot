@@ -140,13 +140,15 @@ const machineReady = (async () => {
     try {
       await fontsReady();
       const { createStage } = await import('./machine/stage.js');
+      const { loadStickerArt } = await import('./machine/stickers.js');
+      const stickerArt = await loadStickerArt();
       machine = await createStage({
         mount: els.stage, slot: els.slot, studies,
         onLeverPull: ({ manual }) => spin({ manual }),
         canRebuild: () => fsm.is('idle'),   // a theme switch waits until no journey is running
         cabinet: {
           decals: { nameplate: false, smallPrint: false },   // no printed words on the home cabinet
-          stickers: { set: 'laptop' },                       // a spark over the top edge, a Figma card bottom right
+          stickers: { set: 'laptop', art: stickerArt },      // Figma and Claude stickers, bottom right
         },
       });
       body.dataset.engine = 'webgl';
