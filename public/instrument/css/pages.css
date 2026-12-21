@@ -11,6 +11,53 @@
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
+/* ------------------------------------------------------------ dark mode
+   A token swap: same names, darker paper, lighter ink. Warm greys, so it
+   reads as the same paper with the lights off. The accent is lifted so
+   [TODO] marks and focus stay legible. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #151514;
+  --paper-2: #232321;
+  --ink: #eceae4;
+  --ink-2: #a19e97;
+  --rule: rgba(236, 234, 228, 0.14);
+  --accent: #ff6a33;
+  --accent-ink: #ff8a5c;
+  --button-fill: var(--ink);
+  --button-ink: var(--paper);
+  --button-hover: #fff;
+  /* The cabinet keeps its daylight finish in the dark (js/machine/textures.js). */
+  --machine-paper: #f1eee8;
+  --machine-ink: #141414;
+  --machine-accent: #e5470e;
+}
+:root[data-theme="dark"] .avatar { box-shadow: inset 0 0 0 1px var(--rule); }
+
+/* The toggle shows what you will switch to: a moon in light, a sun in dark. */
+[data-theme-toggle] .i-sun { display: none; }
+:root[data-theme="dark"] [data-theme-toggle] .i-sun { display: block; }
+:root[data-theme="dark"] [data-theme-toggle] .i-moon { display: none; }
+.icon-btn { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
+
+/* ----------------------------------------------------- page entrance
+   On a sub-page the content rises in, block by block, after the header
+   holds still. Plain CSS, so it plays with or without view transitions. */
+@keyframes page-rise { from { opacity: 0; transform: translateY(8px); } }
+.sub-page .page-main > *,
+.sub-page .skill-group,
+.sub-page .res-lists, .sub-page .res-links {
+  animation: page-rise 420ms var(--ease-settle) both;
+}
+.sub-page .page-main > :nth-child(2), .sub-page .skill-group:nth-child(1), .sub-page .res-lists { animation-delay: 60ms; }
+.sub-page .skill-group:nth-child(2), .sub-page .res-links { animation-delay: 140ms; }
+.sub-page .role { animation: page-rise 320ms var(--ease-settle) both; }
+@media (prefers-reduced-motion: reduce) {
+  .sub-page .page-main > *, .sub-page .skill-group, .sub-page .res-lists, .sub-page .res-links, .sub-page .role { animation: none; }
+}
+/* The subtitle crossfades on its own between pages, not as part of the page. */
+.intro-id .role { view-transition-name: page-role; }
+
 .intro-id .avatar { view-transition-name: page-avatar; }
 .intro-id .name { view-transition-name: page-name; }
 .icon-bar { view-transition-name: icon-bar; }
@@ -43,7 +90,10 @@
 .sub-page .home-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
 .sub-page .page-main { margin-top: var(--s-4); outline: none; }
 .sub-page .foot { margin-top: var(--s-5); }
-.col-wide { max-width: calc(56rem + 2 * var(--col-pad)); }
+.col-wide { max-width: calc(var(--column) + 2 * var(--col-pad)); }
+/* Resources only, and only once the sidebar sits beside the grid: below
+   that it keeps the home column, like Skills. */
+@media (min-width: 900px) { .col-wide { max-width: calc(56rem + 2 * var(--col-pad)); } }
 
 @media (prefers-reduced-motion: reduce) {
   .icon-btn, .icon-btn::after { transition: none; }
