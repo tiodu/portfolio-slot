@@ -34,14 +34,16 @@ const HOME_YAW = -0.3;    // three-quarter view, lever side towards you
    case study is about to open). The stage also waits for its own idle. */
 /* cabinet: per-page overrides on top of the theme's cabinet spec, slot by
    slot (the column home uses it to drop the printed text). */
-export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, cabinet: overrides = {} }) {
-  let theme = themes[currentTheme()];
+/* initialTheme: a page can choose the cabinet itself (the column home picks
+   one by light or dark mode) instead of the site theme switcher. */
+export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, cabinet: overrides = {}, initialTheme = null }) {
+  let theme = initialTheme ?? themes[currentTheme()];
   await ensureThemeAssets(theme);
   let colors = readColors();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.setClearColor(colors.paper, 1);
+  renderer.setClearColor(colors.bg, 1);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
   mount.appendChild(canvas);
@@ -82,7 +84,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       onStop: (i) => { kickVel += 0.12; onReelStop?.(i); },
     });
     cabinet.group.add(reels.root);
-    lever = createLever({ materials: cabinet.materials, accent: colors.accent, spec: theme.cabinet?.lever });
+    lever = createLever({ materials: cabinet.materials, accent: cabinet.knobColor, spec: theme.cabinet?.lever });
     cabinet.group.add(lever.pivot);
     // Upload every texture now, so the first spin never stalls on the GPU.
     renderer.compile(scene, camera);
@@ -100,6 +102,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   };
   const pointer = { x: 0, y: 0 };
   let kick = 0, kickVel = 0;   // a small thunk when the lever bottoms out
+  const hop = { y: 0, turn: 0 };   // the cabinet swap: a jump and a turn (setCabinet)
   let size = { w: 1, h: 1 };
   let slotRect = null;
   let dirty = true;
@@ -123,7 +126,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const s = slotRect && !centred
       ? slotRect
       : { left: size.w * 0.08, top: size.h * 0.1, width: size.w * 0.84, height: size.h * 0.8 };
-    const f = CORE.frame;
+    const f = cabinet.frame;           // the same frame in every theme
     const dH = f.h / (2 * tanHalf * (s.height * 0.94 / size.h));
     const dW = f.w / (2 * tanHalf * camera.aspect * (s.width * 0.96 / size.w));
     return {
@@ -158,8 +161,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const offY = lerp(offY0, c.offY, view.centred) * (1 - smoothstep(0, 0.85, b));
     const ins = insidePose();
 
-    machine.rotation.y = HOME_YAW * (1 - smoothstep(0, 0.8, b)) + view.yaw * 0.6 * (1 - b);
-    machine.position.y = -kick;
+    machine.rotation.y = HOME_YAW * (1 - smoothstep(0, 0.8, b)) + view.yaw * 0.6 * (1 - b) + hop.turn;
+    machine.position.y = -kick + hop.y;
     const dist = Math.exp(lerp(Math.log(startDist), Math.log(ins.dist), b));
     const target = startTarget.lerp(ins.target, smoothstep(0, 1, b));
     const lift = 0.07 * (1 - b) + view.pitch * 0.05 * (1 - b);
@@ -236,6 +239,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   // ----------------------------------------------------------------- loop
   let active = false;
   let stopTick = null;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let clock = 0, nextSweep = dur.sweepEvery * 0.4, nextNudge = dur.nudgeEvery, nextHint = dur.hintEvery * 0.6;
   let sweepT = -1;
 
@@ -262,6 +266,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
     if (reels.update(dt)) moving = true;
     if (lever.update(dt)) moving = true;
+    // The cabinet's own life (a bulb chase, say). Only redraws when it changes.
+    if (cabinet.tick(dt, !reducedMotion.matches, lever.theta)) moving = true;
 
     // Idle life: light across the glass, a shuffle, a nudge at the lever.
     if (idle) {
@@ -356,11 +362,24 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     if (!pending && !swapping) waiters.splice(0).forEach((resolve) => resolve());
   }
 
+  let flipNext = false;
   async function swap(next) {
     if (next.name === theme.name) return;
     await ensureThemeAssets(next);
-    // A short canvas fade hides the rebuild. Reduced motion: an instant swap.
-    const fade = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const flip = flipNext && !calm;
+    flipNext = false;
+    // The flip: hop up and turn a quarter, swap the cabinet while it is
+    // edge-on to the camera, then turn the last quarter and land with a thunk.
+    if (flip) {
+      await tween(320, easeFn.exit ?? ((t) => t * t), (e, p) => {
+        hop.y = Math.sin(p * Math.PI / 2) * 0.45;
+        hop.turn = e * Math.PI / 2;
+        dirty = true;
+      });
+    }
+    // Otherwise a short canvas fade hides the rebuild. Reduced motion: an instant swap.
+    const fade = !flip && !calm;
     if (fade) await animate(canvas, [{ opacity: 1 }, { opacity: 0 }], { duration: dur.canvasFade / 2, easing: 'ease-out', fill: 'forwards' });
 
     const keep = { angles: reels.pose(), led: cabinet.led };
@@ -371,7 +390,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
     theme = next;
     colors = readColors();
-    renderer.setClearColor(colors.paper, 1);
+    renderer.setClearColor(colors.bg, 1);
     assemble();
     reels.restore(keep.angles);
     cabinet.setLed(keep.led);
@@ -379,6 +398,17 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     renderer.render(scene, camera);
     dirty = true;
 
+    if (flip) {
+      const out = (t) => 1 - (1 - t) ** 3;
+      await tween(520, out, (e, p) => {
+        hop.turn = -Math.PI / 2 * (1 - e);
+        hop.y = 0.45 * (1 - p) * (1 - p);
+        dirty = true;
+      });
+      hop.turn = 0; hop.y = 0;
+      kickVel += 0.35;   // land
+      dirty = true;
+    }
     if (fade) await animate(canvas, [{ opacity: 0 }, { opacity: 1 }], { duration: dur.canvasFade / 2, easing: 'ease-in' });
     canvas.getAnimations().forEach((a) => a.cancel());
   }
@@ -390,6 +420,17 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     get theme() { return theme.name; },
     get fits() { return cabinet.fits; },
     setLed: (i) => { cabinet.setLed(i); dirty = true; },
+
+    // Light or dark: re-read the page tokens so the canvas background
+    // matches the paper behind it. The cabinet keeps its own finish.
+    refreshColors() { colors = readColors(); renderer.setClearColor(colors.bg, 1); dirty = true; },
+
+    // Swap to another cabinet; with flip, it jumps and turns into the new one.
+    // Waits, like a theme switch, until nothing else is moving.
+    setCabinet(next, { flip = false } = {}) {
+      renderer.setClearColor(readColors().bg, 1); dirty = true;
+      pending = next; flipNext = flip; trySwap();
+    },
 
     // Resolves once no theme switch is waiting or rebuilding.
     settled() { return new Promise((resolve) => { waiters.push(resolve); trySwap(); }); },

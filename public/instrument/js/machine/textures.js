@@ -11,9 +11,14 @@ import * as THREE from 'three';
 export function readColors() {
   const cs = getComputedStyle(document.documentElement);
   const get = (n) => cs.getPropertyValue(n).trim();
+  // The machine is an object in the room, not part of the page: it reads
+  // --machine-* first, so dark mode can dim the page without repainting the
+  // cabinet. `bg` is the page paper behind it (the canvas clear colour).
+  const pick = (n) => get(`--machine-${n}`) || get(`--${n}`);
   return {
-    paper: get('--paper'), ink: get('--ink'), accent: get('--accent'),
-    graphite: get('--graphite'), alu: get('--alu'),
+    paper: pick('paper'), ink: pick('ink'), accent: pick('accent'),
+    graphite: pick('graphite'), alu: pick('alu'), bg: get('--paper'),
+    'accent-2': pick('accent-2'), 'accent-3': pick('accent-3'),
   };
 }
 

@@ -22,8 +22,14 @@ import { studies, bySlug } from './content.js';
 import { renderCase, enterCase, leaveCase } from './views/case.js';
 import { renderColumnIndex } from './views/column-index.js';
 import { renderMoreWork, renderWriting } from './views/more-work.js';
+import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
+import { initThemeToggle, onThemeChange } from './icon-bar.js';
+import { themes } from './themes.js';
+import { night } from './machine/night.js';
+
+const cabinetFor = (mode) => (mode === 'dark' ? night : themes.instrument);
 
 applyMotionTokens();
 
@@ -38,7 +44,9 @@ const els = {
 renderColumnIndex($('#work-list'));
 renderMoreWork($('#more-list'));
 renderWriting($('#writing-list'));
+renderSideProjects($('#side-list'));
 initReactions();
+initThemeToggle();
 
 // The build hash, written at build time (app/build.json). Unlinked: the repo is private.
 fetch('/build.json').then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -150,7 +158,10 @@ const machineReady = (async () => {
           decals: { nameplate: false, smallPrint: false },   // no printed words on the home cabinet
           stickers: { set: 'laptop', art: stickerArt },      // Figma and Claude stickers, bottom right
         },
+        initialTheme: cabinetFor(document.documentElement.dataset.theme),
       });
+      // Dark mode turns the machine into the night cabinet: a jump and a turn.
+      onThemeChange((t) => machine.setCabinet(cabinetFor(t), { flip: true }));
       body.dataset.engine = 'webgl';
       syncStage();
       return machine;
