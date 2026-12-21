@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Eduardo de Souza, product designer</title>
+  <meta name="description" content="Eduardo de Souza, product designer. Four case studies, one lever.">
+  <meta name="theme-color" content="#f1eee8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d1e20'/%3E%3Crect x='5' y='15' width='22' height='2' fill='%23e5470e'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/home.css">
+  <!-- Three.js pinned, no build step. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/home.js"></script>
+</head>
+<body class="column-home" data-view="home" data-state="transitioning">
+  <a class="skip-link" href="#work">Skip to all work</a>
+
+  <!-- The machine. Decorative: everything it says is also in the DOM. -->
+  <div id="stage" aria-hidden="true"></div>
+
+  <header class="bar">
+    <button id="back" class="back" type="button"><span aria-hidden="true">←</span> Back to the machine</button>
+  </header>
+
+  <main>
+    <div id="home" class="col">
+      <header class="intro">
+        <h1 class="name" data-hero>Eduardo de Souza</h1>
+        <p class="role" data-hero>Product Designer</p>
+      </header>
+
+      <section class="machine" aria-label="The machine">
+        <div id="machine-slot" class="machine-slot"></div>
+        <div class="machine-actions">
+          <button id="spin" class="lever-btn" type="button" aria-describedby="spin-note">
+            <span class="lever-knob" aria-hidden="true"></span>
+            <span class="spin-label">Pull the lever</span>
+          </button>
+          <p id="spin-note" class="caption">A UI metaphor, not a casino. Every pull lands a case study.</p>
+        </div>
+      </section>
+
+      <section class="about" aria-label="About">
+        <p class="bio">Currently at Poligon. Previously Product Design Manager at WA&nbsp;Technology and FIM.</p>
+        <p><span class="todo">[TODO] Two or three sentences on what you design and how you work.</span></p>
+        <p>I designed this site and built it with Claude Code: three.js and plain JavaScript, no template, no tracking.</p>
+        <p class="contact" id="contact">Say hello at <a href="mailto:eduardo.freire.souza@gmail.com">eduardo.freire.souza@gmail.com</a>.</p>
+      </section>
+
+      <section id="work" class="work" aria-labelledby="work-title">
+        <h2 id="work-title" class="label" tabindex="-1">Work</h2>
+        <ol id="work-list" class="work-list"></ol>
+      </section>
+
+      <section class="connect" aria-labelledby="connect-title">
+        <h2 id="connect-title" class="label">Connect</h2>
+        <ul class="links">
+          <li><a href="https://www.linkedin.com/in/eduardo-de-souza-74643231/" rel="noopener">LinkedIn</a></li>
+          <li><a href="mailto:eduardo.freire.souza@gmail.com">Email</a></li>
+          <li><span class="todo">[TODO] Read.cv or CV link</span></li>
+        </ul>
+      </section>
+
+      <footer class="foot">
+        <p>© 2026 Eduardo de Souza</p>
+        <p>Build <span id="build" class="hash">local</span></p>
+      </footer>
+    </div>
+
+    <div id="case" class="view-case" hidden></div>
+  </main>
+
+  <p id="announcer" class="sr-only" aria-live="polite"></p>
+
+  <noscript>
+    <style>.machine-actions .lever-btn { display: none; } .work-list:empty::after { content: "The work list needs JavaScript."; }</style>
+  </noscript>
+</body>
+</html>
