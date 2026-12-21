@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cabinet v2 lab, Eduardo de Souza</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121212'/%3E%3Crect x='5' y='15' width='22' height='2' fill='%23d7ff3a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/cabinet-v2.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/cabinet-v2.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <p class="bar__title">Cabinet v2 <span>lab page, not the site</span></p>
+    <div class="bar__controls">
+      <div class="seg" role="group" aria-label="Cabinet direction">
+        <button type="button" class="pill" data-style="realistic" aria-pressed="true">Realistic</button>
+        <button type="button" class="pill" data-style="chrome" aria-pressed="false">Chrome</button>
+        <button type="button" class="pill" data-style="instrument" aria-pressed="false">Instrument</button>
+        <button type="button" class="pill" data-style="googie" aria-pressed="false">Googie</button>
+        <button type="button" class="pill" data-style="brutal" aria-pressed="false">Brutalist</button>
+        <button type="button" class="pill" data-style="tabletop" aria-pressed="false">Tabletop</button>
+        <button type="button" class="pill" data-style="poster" aria-pressed="false">Poster</button>
+      </div>
+      <div class="seg" role="group" aria-label="Motion">
+        <button type="button" class="pill" data-fx="lever" aria-pressed="true">Lever</button>
+        <button type="button" class="pill" data-fx="rumble" aria-pressed="true">Rumble</button>
+        <button type="button" class="pill" data-fx="lights" aria-pressed="true">Lights</button>
+        <button type="button" class="pill" data-fx="zoom" aria-pressed="true">Zoom</button>
+        <button type="button" class="pill" data-fx="idle" aria-pressed="true">Idle</button>
+      </div>
+      <button type="button" class="pill" id="dither" aria-pressed="true">Dither backdrop</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <h1 class="visually-hidden">Cabinet v2: a polished slot cabinet</h1>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="hud">
+      <button type="button" class="pull" id="pull"><i aria-hidden="true"></i>Pull the lever</button>
+      <p class="hint">Space or Enter pulls. Drag the lever down, or drag the cabinet to turn it.</p>
+      <p class="result" id="result" aria-live="polite"></p>
+    </div>
+  </main>
+  <section class="page" id="page" hidden aria-labelledby="page-title">
+    <div class="page__bar">
+      <a href="#" data-back class="page__back">Back to the machine</a>
+      <span class="page__hint">Esc or browser Back zooms out</span>
+    </div>
+    <article class="page__body"></article>
+  </section>
+  <noscript><p class="hint">This lab page needs JavaScript and WebGL.</p></noscript>
+</body>
+</html>
