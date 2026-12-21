@@ -8,9 +8,10 @@
  * reads the hash and renders; clicking a list just changes the hash.
  */
 import { lists } from './resources.js';
-import { markCurrentPage } from './icon-bar.js';
+import { markCurrentPage, initThemeToggle } from './icon-bar.js';
 
 markCurrentPage();
+initThemeToggle();
 
 const KEY = 'resources.layout';
 const $ = (s) => document.querySelector(s);

@@ -391,6 +391,10 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     get fits() { return cabinet.fits; },
     setLed: (i) => { cabinet.setLed(i); dirty = true; },
 
+    // Light or dark: re-read the page tokens so the canvas background
+    // matches the paper behind it. The cabinet keeps its own finish.
+    refreshColors() { colors = readColors(); renderer.setClearColor(colors.paper, 1); dirty = true; },
+
     // Resolves once no theme switch is waiting or rebuilding.
     settled() { return new Promise((resolve) => { waiters.push(resolve); trySwap(); }); },
 

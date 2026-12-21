@@ -25,6 +25,7 @@ import { renderMoreWork, renderWriting } from './views/more-work.js';
 import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
+import { initThemeToggle, onThemeChange } from './icon-bar.js';
 
 applyMotionTokens();
 
@@ -41,6 +42,8 @@ renderMoreWork($('#more-list'));
 renderWriting($('#writing-list'));
 renderSideProjects($('#side-list'));
 initReactions();
+initThemeToggle();
+onThemeChange(() => machine?.refreshColors?.());
 
 // The build hash, written at build time (app/build.json). Unlinked: the repo is private.
 fetch('/build.json').then((r) => (r.ok ? r.json() : null)).then((b) => {

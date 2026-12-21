@@ -1,8 +1,55 @@
-/* Marks the icon for the page you are on, so screen readers hear
-   "current page" and CSS can show it as pressed. */
+/*
+ * The icon bar: marks the page you are on, and runs the light/dark switch.
+ *
+ * Concept: a theme is a token swap. Dark mode is one attribute on <html>
+ * (data-theme="dark") that re-points a handful of colour tokens in
+ * css/pages.css. Nothing else in the CSS knows dark mode exists: every
+ * rule already reads --paper, --ink and --rule, so it all follows.
+ */
+const KEY = 'site.theme';
+const root = document.documentElement;
+const listeners = new Set();
+
 export function markCurrentPage() {
   const page = document.body.dataset.page;
   document.querySelectorAll('.icon-bar [data-page]').forEach((a) => {
     if (a.dataset.page === page) a.setAttribute('aria-current', 'page');
+  });
+}
+
+/** Call fn(theme) after every switch (the 3D machine re-reads its colours). */
+export function onThemeChange(fn) { listeners.add(fn); }
+
+function syncMeta() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = getComputedStyle(root).getPropertyValue('--paper').trim();
+}
+
+function apply(theme) {
+  root.dataset.theme = theme;
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(theme === 'dark'));
+    b.dataset.tip = theme === 'dark' ? 'Light mode' : 'Dark mode';
+  });
+  syncMeta();
+  listeners.forEach((fn) => fn(theme));
+}
+
+export function initThemeToggle() {
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(KEY, next); } catch { /* private mode */ }
+    // Crossfade the whole page where the browser can; instant elsewhere
+    // and under reduced motion.
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !calm) document.startViewTransition(() => apply(next));
+    else apply(next);
+  }));
+  // Follow the system while the reader has not chosen.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch { /* private mode */ }
+    if (!saved) apply(e.matches ? 'dark' : 'light');
   });
 }
