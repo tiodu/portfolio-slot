@@ -49,7 +49,7 @@
 
 .res-empty { grid-column: 1 / -1; padding: var(--s-3) 0; color: var(--ink-2); }
 
-@media (max-width: 699px) {
+@media (max-width: 899px) {
   .res { grid-template-columns: 1fr; gap: var(--s-3); }
   .res-lists { position: static; }
   .res-lists .label { margin-bottom: var(--s-1); }

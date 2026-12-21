@@ -24,10 +24,13 @@
   --rule: rgba(236, 234, 228, 0.14);
   --accent: #ff6a33;
   --accent-ink: #ff8a5c;
-  --alu: #3a3a37;
   --button-fill: var(--ink);
   --button-ink: var(--paper);
   --button-hover: #fff;
+  /* The cabinet keeps its daylight finish in the dark (js/machine/textures.js). */
+  --machine-paper: #f1eee8;
+  --machine-ink: #141414;
+  --machine-accent: #e5470e;
 }
 :root[data-theme="dark"] .avatar { box-shadow: inset 0 0 0 1px var(--rule); }
 
@@ -87,7 +90,10 @@
 .sub-page .home-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
 .sub-page .page-main { margin-top: var(--s-4); outline: none; }
 .sub-page .foot { margin-top: var(--s-5); }
-.col-wide { max-width: calc(56rem + 2 * var(--col-pad)); }  /* Resources only: sidebar + grid */
+.col-wide { max-width: calc(var(--column) + 2 * var(--col-pad)); }
+/* Resources only, and only once the sidebar sits beside the grid: below
+   that it keeps the home column, like Skills. */
+@media (min-width: 900px) { .col-wide { max-width: calc(56rem + 2 * var(--col-pad)); } }
 
 @media (prefers-reduced-motion: reduce) {
   .icon-btn, .icon-btn::after { transition: none; }
