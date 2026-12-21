@@ -34,7 +34,10 @@ const HOME_YAW = -0.3;    // three-quarter view, lever side towards you
    case study is about to open). The stage also waits for its own idle. */
 /* cabinet: per-page overrides on top of the theme's cabinet spec, slot by
    slot (the column home uses it to drop the printed text). */
-export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, cabinet: overrides = {} }) {
+/* canAttract: the app can hold the idle life (the shuffle nudge, the lever
+   hint) back. Without it a landed result could shuffle one face on before
+   its case study opens, so the reels and the page disagree. */
+export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, canAttract = canRebuild, cabinet: overrides = {} }) {
   let theme = themes[currentTheme()];
   await ensureThemeAssets(theme);
   let colors = readColors();
@@ -264,7 +267,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     if (lever.update(dt)) moving = true;
 
     // Idle life: light across the glass, a shuffle, a nudge at the lever.
-    if (idle) {
+    if (idle && canAttract()) {
       if (clock > nextSweep && sweepT < 0) { sweepT = 0; nextSweep = clock + dur.sweepEvery; }
       if (clock > nextNudge) { reels.nudge(); nextNudge = clock + dur.nudgeEvery; }
       if (!leverUsed && clock > nextHint && performance.now() - lastInput > 1500) { lever.hint(); nextHint = clock + dur.hintEvery; }

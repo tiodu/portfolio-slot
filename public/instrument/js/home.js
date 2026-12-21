@@ -4,7 +4,8 @@
  * - no themes: the page is the instrument look with Helvetica tokens;
  * - the machine scrolls with the column, so every journey into the
  *   machine first brings the page back to the top;
- * - a work-list click zooms through the machine like the lever does;
+ * - a work-list click opens the case page in place, and back returns to
+ *   the same spot in the list;
  * - the footer shows the build hash.
  * If this page becomes the home, app.js and index.html retire.
  *
@@ -71,6 +72,10 @@ fsm.subscribe((state) => { body.dataset.state = state; syncSpinButton(); syncSta
 
 let current = -1;                    // case on screen, or the last one landed
 const nextIndex = () => (current + 1) % studies.length;  // deterministic: every pull lands the next study
+
+/* Where a work-list click left the page. Set while a case opened from
+   the list is on screen, so back lands on the same row, not the top. */
+let listReturn = null;
 
 let run = null;
 function begin() { run?.abort(); run = new AbortController(); return run.signal; }
@@ -144,6 +149,7 @@ const machineReady = (async () => {
         mount: els.stage, slot: els.slot, studies,
         onLeverPull: ({ manual }) => spin({ manual }),
         canRebuild: () => fsm.is('idle'),   // a theme switch waits until no journey is running
+        canAttract: () => fsm.is('idle') && body.dataset.view === 'home',   // no shuffle once a result has landed
         cabinet: { decals: { nameplate: false, smallPrint: false } },   // no printed words on the home cabinet
       });
       body.dataset.engine = 'webgl';
@@ -167,6 +173,7 @@ const machineReady = (async () => {
 async function spin({ manual = false } = {}) {
   if (!fsm.is('idle') || body.dataset.view !== 'home') return;
   const signal = begin();
+  listReturn = null;
   fsm.send('PULL');
   toTop();                           // eases back to the machine while the reels spin
   const m = await machineReady;
@@ -188,26 +195,12 @@ function toTop({ smooth = !reduced } = {}) {
   });
 }
 
-/* A work-list click: back up to the machine, the reels show that study,
-   a beat, then the same push into the reel as a pull. */
-async function openFromList(i) {
-  if (!fsm.is('idle') || body.dataset.view !== 'home') return;
-  const signal = begin();
-  fsm.send('PULL');
-  await toTop();
-  const m = await machineReady;
-  if (signal.aborted) return;
-  if (m.fallback) {
-    await m.pullAndSpin(i, { signal });
-  } else {
-    m.jump({ blend: 0, centred: 0, study: i });
-  }
-  if (signal.aborted) return;
-  fsm.send('SPIN'); fsm.send('SETTLE'); fsm.send('LAND');
-  current = i;
-  announce(`Opening ${studies[i].n}, ${studies[i].title}.`);
-  if (!(await wait(dur.holdOnWin * 0.6, signal))) return;
-  await openFromMachine(i, signal);
+/* A work-list click: no trip through the machine, the page simply swaps
+   for the case study, like any link. */
+function openFromList(i) {
+  listReturn = scrollY;
+  router.push(caseHref(studies[i].slug));
+  openCaseShort(i);
 }
 
 async function spinAndOpen(m, target, { manual = false, signal }) {
@@ -293,14 +286,17 @@ async function goHome({ fromHistory = false, anchor = null, focusSpin = true } =
   const m = await machineReady;
   if (signal.aborted) return;
   const view = body.dataset.view;
+  const returnTo = listReturn;
+  listReturn = null;
 
-  if (m.fallback || anchor || view === 'home') {
+  if (m.fallback || anchor || view === 'home' || returnTo !== null) {
     await calmSwap(() => {
       setView('home');
       heroShow();
       els.caseView.innerHTML = '';
+      if (!m.fallback) m.jump({ blend: 0, centred: 0 });   // a short open left the camera inside the reel
       if (anchor) document.getElementById(anchor)?.scrollIntoView();
-      else scrollTo(0, 0);
+      else scrollTo(0, returnTo ?? 0);
     });
   } else {
     if (view === 'case') { if (!(await collapseToMachine(signal, { centred: false }))) return; }
@@ -311,7 +307,8 @@ async function goHome({ fromHistory = false, anchor = null, focusSpin = true } =
   }
   if (signal.aborted) return;
   fsm.send('ARRIVE_HOME');
-  if (focusSpin && !anchor) els.spin.focus({ preventScroll: true });
+  if (returnTo !== null) $(`#work-list a[data-study="${current}"]`)?.focus({ preventScroll: true });
+  else if (focusSpin && !anchor) els.spin.focus({ preventScroll: true });
   announce('Back at the machine.');
 }
 
@@ -320,6 +317,7 @@ async function pullAgain() {
   if (!fsm.is('caseStudy')) return;
   const signal = begin();
   fsm.send('NAVIGATE');
+  listReturn = null;                 // this trip ends at the machine, not the list
   const m = machine;
   const target = nextIndex();
   if (m.fallback) {
