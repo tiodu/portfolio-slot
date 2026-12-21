@@ -88,8 +88,10 @@ export const DEFAULT_CABINET = {
   // chamfered corners) and `grille` (a round speaker grille).
   trim: { style: 'none' },
   // `labels`: extra printed words, [{ text, x, y, size, color, lift }].
-  // nameplate: the name and "work selector" line over the reels; smallPrint: the lines under the grille.
-  decals: { font: '"IBM Plex Mono", monospace', weight: 500, grille: 'dots', ink: 'ink', nameplate: true, smallPrint: true },
+  // nameplate: the name and "work selector" line over the reels; rule: the
+  // printed line under it (stays without the words); smallPrint: the lines
+  // under the grille. The grille prints whatever smallPrint says.
+  decals: { font: '"IBM Plex Mono", monospace', weight: 500, grille: 'dots', ink: 'ink', nameplate: true, rule: true, smallPrint: true },
   // 'none', or 'bulbs': instanced along a path, with an optional chase.
   // `floor` adds a coloured glow on the floor under the machine.
   lights: { style: 'none' },
@@ -679,7 +681,7 @@ function printDecals({ group, spec, colors, count, renderer }) {
       x.fillText(`WORK SELECTOR / ${count} STUDIES`, w, h * 0.42);
       x.globalAlpha = 1;
     }
-    x.fillRect(0, h - 6, w, 4);
+    if (spec.decals.rule) x.fillRect(0, h - 6, w, 4);
   }, renderer);
   const name = new THREE.Mesh(new THREE.PlaneGeometry(winW, winW * 220 / 2048), printMat(nameplate));
   name.position.set(0, L.name.y, L.z);
@@ -731,8 +733,9 @@ function printDecals({ group, spec, colors, count, renderer }) {
     m.position.set(l.x, l.y, L.z + (l.lift ?? 0));
     group.add(m);
   }
-  if (spec.decals.nameplate) group.add(name); else disposeAll([name]);
-  if (spec.decals.smallPrint) group.add(printMesh); else disposeAll([printMesh]);
+  // A panel with nothing on it is not added (the night cabinet has neither).
+  if (spec.decals.nameplate || spec.decals.rule) group.add(name); else disposeAll([name]);
+  if (spec.decals.smallPrint || spec.decals.grille !== 'none') group.add(printMesh); else disposeAll([printMesh]);
 }
 
 // ----------------------------------------------------------------- build

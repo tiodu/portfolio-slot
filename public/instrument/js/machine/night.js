@@ -44,7 +44,7 @@ export const night = {
       ],
     },
     decals: {
-      font: helvetica, weight: 700, grille: 'none', ink: '#d9d3e6', nameplate: false, smallPrint: false,
+      font: helvetica, weight: 700, grille: 'none', ink: '#d9d3e6', nameplate: false, rule: false, smallPrint: false,
       labels: [
         { text: 'CAUTION', x: -1.0, y: 3.06, size: 0.17, lift: 0.045 },
         { text: 'EMERGENCY', x: -1.0, y: 0.5, size: 0.15 },

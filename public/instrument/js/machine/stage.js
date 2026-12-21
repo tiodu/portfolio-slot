@@ -33,7 +33,8 @@ const HOME_YAW = -0.3;    // three-quarter view, lever side towards you
 /* canRebuild: the app can hold a theme rebuild back (say, while a landed
    case study is about to open). The stage also waits for its own idle. */
 /* cabinet: per-page overrides on top of the theme's cabinet spec, slot by
-   slot (the column home uses it to drop the printed text). */
+   slot (the column home uses it to drop the printed text). Pass a function
+   of the theme when the overrides belong to one cabinet only. */
 /* initialTheme: a page can choose the cabinet itself (the column home picks
    one by light or dark mode) instead of the site theme switcher. */
 /* canAttract: the app can hold the idle life (the shuffle nudge, the lever
@@ -76,7 +77,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   // One cabinet from the theme's spec, with the core's reels and lever on it.
   function assemble() {
     const spec = { ...theme.cabinet };
-    for (const [k, v] of Object.entries(overrides)) spec[k] = { ...spec[k], ...v };
+    const extra = typeof overrides === 'function' ? overrides(theme) : overrides;
+    for (const [k, v] of Object.entries(extra)) spec[k] = { ...spec[k], ...v };
     cabinet = buildCabinet(renderer, spec, colors, studies.length);
     machine.add(cabinet.group);
     cells = cellTextures(studies, renderer, colors, CORE.reelW / CORE.cellArc);
