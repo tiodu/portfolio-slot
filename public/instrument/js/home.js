@@ -165,6 +165,7 @@ const machineReady = (async () => {
         cabinet: (theme) => (theme === night ? {} : {
           decals: { nameplate: false, smallPrint: false },
           stickers: { set: 'laptop', art: stickerArt },
+          frame: { fit: 'optical' },   // reads as the same size as the night cabinet
         }),
         initialTheme: cabinetFor(document.documentElement.dataset.theme),
       });

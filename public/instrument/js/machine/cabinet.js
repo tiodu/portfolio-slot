@@ -68,7 +68,15 @@ function frameFor(env) {
   const y0 = env.min[1] - 0.125 - Math.max(0, env.max[2] - DEFAULT_FRONT) * 0.7, y1 = env.max[1] + 0.155;
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
 }
-const FRAME = frameFor(ENVELOPE);
+/* 'shared': the envelope, so every theme's reel window is the same size on
+   screen. 'optical': the first cabinet at the size that looks equal to the
+   night one. Matching outlines makes the plain block look bigger, because the
+   night outline is partly thin fins; matching bodies makes it look smaller.
+   This sits between the two, with both standing on the same ground line. */
+const FRAMES = {
+  shared: () => frameFor(ENVELOPE),
+  optical: () => ({ cx: 0.16, cy: 1.96, w: 4.15, h: 4.2 }),
+};
 
 /* Every slot, with its default: the first cabinet. Colours anywhere in a
    spec are token names ('accent', 'accent-3') or plain hex. */
@@ -99,13 +107,19 @@ export const DEFAULT_CABINET = {
   indicators: { style: 'led' },                  // or 'bulbs'
   // Optional `finish` for the hub and mount. guard: 'none' or 'shoulder'
   // (an armour plate over the lever, hinged, that lifts as you pull).
-  lever: { knob: 'ball', guard: 'none', color: 'accent' },
+  // out: how much further from the body the lever stands. A body wider than
+  // the first one needs it, or the knob runs into its side.
+  lever: { knob: 'ball', guard: 'none', color: 'accent', out: 0 },
+  frame: { fit: 'shared' },                       // or 'optical': what the camera frames (FRAMES)
   stickers: { set: 'none', art: null },           // 'laptop': laptop-lid stickers on the fascia (art: loaded images)
 };
 
 export function resolveSpec(spec = {}) {
   return Object.fromEntries(Object.entries(DEFAULT_CABINET).map(([slot, d]) => [slot, { ...d, ...spec[slot] }]));
 }
+
+// The box the camera frames for a spec: { cx, cy, w, h }.
+export const cabinetFrame = (spec) => part(FRAMES, resolveSpec(spec).frame.fit, 'frame')();
 
 export function part(registry, name, slot) {
   const make = registry[name];
@@ -841,8 +855,8 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   // Lever mount on the right side, at the core's lever pivot.
   // The lever's hub, collar and mount wear the lever finish if the theme gives one.
   const leverMat = spec.lever.finish ? finishOf(ctx, spec.lever.finish, 'lever.finish') : null;
-  const mount = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.7, 0.7, 4, 0.05), leverMat ?? bodyMat);
-  mount.position.set(c.lever.mountX, c.lever.y, 0);
+  const mount = new THREE.Mesh(new RoundedBoxGeometry(0.16 + spec.lever.out, 0.7, 0.7, 4, 0.05), leverMat ?? bodyMat);
+  mount.position.set(c.lever.mountX + spec.lever.out / 2, c.lever.y, 0);   // grows outwards, still rooted in the body
   group.add(mount);
 
   // Everything above is this build's own. The reels and lever join later
@@ -855,7 +869,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
     materials: { body: leverMat ?? bodyMat, fascia: leverMat ?? fasciaMat },
     glass, sweep, payline, marks, shades: [shadeTop, shadeBottom],
     fits,
-    frame: FRAME,
+    frame: cabinetFrame(cabinetSpec),
     knobColor: tint(colors, spec.lever.color),
     tick(dt, live, leverTheta = 0) {
       guard.update?.(leverTheta);
