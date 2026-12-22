@@ -101,8 +101,6 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
 :root:not([data-theme="dark"]) .is-white .shot-media { mix-blend-mode: multiply; }
 :root[data-theme="dark"] .is-white .shot-stage { background: #fff; }
 
-.shot-gap { height: 100%; border-radius: inherit; border: 1px dashed color-mix(in srgb, var(--accent-ink) 55%, transparent); }
-
 /* -------------------------------------------------------- theme switch */
 .themes { height: 100%; margin: 0; padding: 0; border: 0; }
 .themes img { position: absolute; inset: 0; transition: opacity 240ms var(--ease-standard); }

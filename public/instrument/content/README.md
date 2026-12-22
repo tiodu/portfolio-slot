@@ -67,7 +67,9 @@ const study = {
 - Captions: 42 characters at most, the build fails over that.
 - `themes` takes exactly two options, one per page.
 - `alt` says what is on screen in full: the .md uses it as the description.
-- `npm run site` writes `work/<slug>.html` and `work/<slug>.md`. Anything
-  with `[TODO]` shows on the page and is left out of the .md. Never edit
-  those two by hand.
+- `npm run site` writes `work/<slug>.html` and `work/<slug>.md`. Never
+  edit those two by hand.
+- A fact, shot or insight with `[TODO]` in it, and every `placeholder`, stays
+  in the content file as a reminder but is left out of the page and the .md.
+  Replace the text or add the media and it appears.
 - No code needed for a new study: one content file and its media.

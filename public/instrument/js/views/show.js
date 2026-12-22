@@ -10,6 +10,8 @@
 const TODO = '[TODO]';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const rich = (s) => esc(s).replaceAll(TODO, `<span class="todo">${TODO}</span>`);
+/* A gap waits in the content file: visitors only see what is finished. */
+const ready = (...text) => !text.some((t) => t.includes(TODO));
 const size = ({ width, height }) => `width="${width}" height="${height}"`;
 
 const svg = (d, px = 20) => `<svg viewBox="0 0 20 20" width="${px}" height="${px}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -24,7 +26,6 @@ const icon = {
 const shot = {
   image: (it) => `<img src="${esc(it.src)}" alt="${esc(it.alt)}" ${size(it)} loading="lazy" decoding="async">`,
   video: (it) => `<video src="${esc(it.src)}" poster="${esc(it.poster)}" aria-label="${esc(it.alt)}" ${size(it)} muted loop playsinline preload="none"></video>`,
-  placeholder: (it) => `<div class="shot-gap" role="img" aria-label="Missing: ${esc(it.alt)}"></div>`,
   // Native radios: arrow keys and screen reader names come for free, CSS does the swap.
   themes: (it) => `<fieldset class="themes"><legend class="sr-only">Theme</legend>
           ${it.options.map((o, i) => `<input class="sr-only" type="radio" name="show-theme" id="show-theme-${i}"${i ? '' : ' checked'}>`).join('')}
@@ -45,6 +46,9 @@ const PROMPT = 'Below is a case study from Eduardo de Souza’s design portfolio
 export function renderShow(d, studies, index) {
   const s = studies[index];
   const next = studies[(index + 1) % studies.length];
+  const facts = d.facts.filter((it) => ready(it.value));
+  const shots = d.shots.filter((it) => it.kind !== 'placeholder' && ready(it.caption));
+  const insights = (d.insights ?? []).filter((it) => ready(it.title, it.text));
   return `
   <article class="cs show" data-case="${esc(s.slug)}" aria-labelledby="cs-title">
     <header class="cs-hero show-hero">
@@ -55,7 +59,7 @@ export function renderShow(d, studies, index) {
     </header>
 
     <dl class="show-facts" data-reveal>
-      ${d.facts.map((it) => `<div>${svg(icon[it.icon])}<dt>${rich(it.label)}</dt><dd>${rich(it.value)}</dd></div>`).join('\n      ')}
+      ${facts.map((it) => `<div>${svg(icon[it.icon])}<dt>${rich(it.label)}</dt><dd>${rich(it.value)}</dd></div>`).join('\n      ')}
     </dl>
 
     <section class="reel" aria-label="Screens" data-reveal>
@@ -65,14 +69,14 @@ export function renderShow(d, studies, index) {
         <button type="button" class="reel-btn" data-step="-1" aria-label="Previous screen">${svg('<path d="M12 4.5 6.5 10l5.5 5.5"/>')}</button>
         <button type="button" class="reel-btn" data-step="1" aria-label="Next screen">${svg('<path d="M8 4.5 13.5 10 8 15.5"/>')}</button>
       </div>
-      <div class="reel-track" tabindex="0" role="group" aria-label="${d.shots.length} screens, scroll sideways">${d.shots.map(slide).join('')}
+      <div class="reel-track" tabindex="0" role="group" aria-label="${shots.length} screens, scroll sideways">${shots.map(slide).join('')}
       </div>
     </section>
 
-    ${d.insights ? `<section class="insights" aria-labelledby="insights-h" data-reveal>
+    ${insights.length ? `<section class="insights" aria-labelledby="insights-h" data-reveal>
       <h2 id="insights-h">What shaped it</h2>
       <ul role="list">
-        ${d.insights.map((it) => `<li><strong>${rich(it.title)}.</strong> ${rich(it.text)}</li>`).join('\n        ')}
+        ${insights.map((it) => `<li><strong>${rich(it.title)}.</strong> ${rich(it.text)}</li>`).join('\n        ')}
       </ul>
     </section>` : ''}
 
