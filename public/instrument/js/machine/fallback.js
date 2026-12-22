@@ -9,6 +9,7 @@
 import { dur } from '../tokens.js';
 import { wait } from '../motion.js';
 import { drawMark } from './mark.js';
+import { WORLD } from '../game/run.js';
 
 export function createFallback({ slot, studies, reduced }) {
   const el = document.createElement('div');
@@ -39,8 +40,52 @@ export function createFallback({ slot, studies, reduced }) {
   }
   [3, 0, 1].forEach((i, r) => set(reels[r], i));
 
+  // Lever jump: the same picture, laid over the window and cropped to its shape.
+  const screen = document.createElement('canvas');
+  screen.className = 'fb-game';
+  screen.hidden = true;
+  el.querySelector('.fb-window').appendChild(screen);
+  const CROP = { y: 25, h: 66 };       // the rows of the game worth showing, in game pixels
+  let game = null;                     // { source, onPull, lit } while a run is on
+  let pullTimer = 0;
+  const light = (i) => leds.forEach((l, k) => l.classList.toggle('on', k === i));
+  function drawGame() {
+    const { source } = game, k = source.width / WORLD.w, x = screen.getContext('2d');
+    x.clearRect(0, 0, screen.width, screen.height);
+    x.drawImage(source, 0, CROP.y * k, source.width, CROP.h * k, 0, 0, screen.width, screen.height);
+  }
+  slot.addEventListener('pointerdown', (e) => { if (game && e.isPrimary && e.button === 0 && e.target.closest('.fb')) game.onPull(); });
+
   return {
     fallback: true,
+    setLed: light,
+    diskRect() {
+      const r = el.querySelector('.fb-slot').getBoundingClientRect();
+      return r.width ? { left: r.left + scrollX, top: r.top + scrollY, width: r.width, height: r.height } : null;
+    },
+    offerDisk() {},
+    async enterGame(source, { onPull, signal }) {
+      game = { source, onPull, lit: leds.findIndex((l) => l.classList.contains('on')) };
+      screen.width = source.width; screen.height = (source.height * CROP.h) / WORLD.h;
+      light(-1);
+      drawGame();
+      screen.hidden = false;
+      el.classList.add('playing');
+      return !signal.aborted;
+    },
+    gameFrame() { if (game) drawGame(); },
+    gamePull() {
+      el.classList.add('pulled');
+      clearTimeout(pullTimer);
+      pullTimer = setTimeout(() => el.classList.remove('pulled'), 180);
+    },
+    async leaveGame() {
+      if (!game) return;
+      light(game.lit);
+      game = null;
+      screen.hidden = true;
+      el.classList.remove('playing');
+    },
     setActive() {},
     get blend() { return 0; },
     async pullAndSpin(target, { signal, onSpin, onSettle } = {}) {

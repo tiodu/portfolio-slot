@@ -175,6 +175,42 @@
 .lever-btn[aria-disabled="true"] { cursor: progress; }
 .lever-knob { width: 9px; height: 9px; border-radius: 50%; background: var(--knob); }
 .lever-btn[aria-disabled="true"] .lever-knob { animation: knob 700ms var(--ease-standard) infinite alternate; }
+
+/* Lever jump (js/game). A clear button over the floppy in the disk slot,
+   and, while the game is on, a way out where the caption was. */
+.floppy {
+  position: absolute; z-index: 1; padding: 0; border: 0; background: none;
+  border-radius: 6px; cursor: pointer; pointer-events: auto; touch-action: manipulation;
+}
+.floppy[hidden], :root[data-theme="dark"] .floppy, body:not([data-state="idle"]) .floppy { display: none; }
+.floppy:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.floppy::after {
+  content: attr(data-tip); position: absolute; top: calc(100% - 4px); left: 50%;
+  padding: 0.2rem 0.45rem; border-radius: 5px; white-space: nowrap;
+  font: 500 0.75rem / 1.2 var(--font-helvetica); letter-spacing: 0;
+  background: var(--ink); color: var(--paper);
+  opacity: 0; transform: translate(-50%, -3px); pointer-events: none;
+  transition: opacity 120ms var(--ease-standard), transform 120ms var(--ease-standard);
+}
+@media (hover: hover) { .floppy:hover::after { opacity: 1; transform: translate(-50%, 0); } }
+.floppy:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.quit-game {
+  display: none; align-items: center; gap: 0.45rem; min-height: 44px; margin-left: auto; padding: 0;
+  border: 0; background: none; color: var(--ink); cursor: pointer;
+  font: 500 0.8125rem / 1 var(--font-helvetica); letter-spacing: var(--body-tracking);
+}
+.quit-game:hover { text-decoration: underline; text-underline-offset: 3px; }
+.quit-game kbd { padding: 0.2rem 0.35rem; border: 1px solid var(--rule); border-radius: 4px; font: 500 0.6875rem / 1 var(--font-helvetica); color: var(--ink-2); }
+@media (hover: none) { .quit-game kbd { display: none; } }
+[data-state="playing"] .quit-game { display: inline-flex; }
+[data-state="playing"] .machine-actions .caption { display: none; }
+[data-state="playing"] .lever-btn { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+/* On the 2D machine the game covers its three reels. */
+.fb-game { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+.fb-game[hidden] { display: none; }
+.fb.playing { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.fb.playing :is(.fb-reel, .fb-payline) { visibility: hidden; }
+
 .caption { color: var(--ink-2); font-size: 0.8125rem; opacity: 0.75; }
 /* 4.5:1 on the light paper. */
 :root:not([data-theme="dark"]) .column-home .machine-actions .caption { opacity: 0.9; }

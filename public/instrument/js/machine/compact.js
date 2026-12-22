@@ -40,7 +40,8 @@ function slotShape(target, grow = 0) {
   return target;
 }
 
-export function compactBody({ group, spec, renderer, materials, CORE: c }) {
+export function compactBody(ctx) {
+  const { group, spec, renderer, materials, CORE: c } = ctx;
   const b = spec.body, w = spec.window;
   const y0 = spec.base.height, y1 = y0 + b.height;          // the front shell, bottom and top
   const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); group.add(m); return m; };
@@ -84,13 +85,22 @@ export function compactBody({ group, spec, renderer, materials, CORE: c }) {
   ring.computeVertexNormals();
   add(smooth(ring), rear);
 
-  // The disk slot: a shallow dish, a dark mouth, and the edge of a disk in it.
+  // The disk slot: a shallow dish, a dark mouth, and a disk pushed half in.
+  // The disk is the way into Lever jump: the stage slides it (cabinet.disk).
   const s = SLOT, dish = front - 0.07;
   add(new THREE.PlaneGeometry(s.x1 - s.x0 + 0.3, s.notchH + 0.3).translate((s.x0 + s.x1) / 2, s.y, dish), shell);
   const mouth = add(new THREE.ShapeGeometry(slotShape(new THREE.Shape(), -0.018)), dark);
   mouth.position.z = dish + 0.002;
-  add(new THREE.BoxGeometry(s.x1 - s.x0 - 0.1, 0.022, 0.03).translate((s.x0 + s.x1) / 2, s.y, dish + 0.012),
-    new THREE.MeshStandardMaterial({ color: '#4a4945', roughness: 0.5 }));
+  const disk = new THREE.Group(), dw = s.x1 - s.x0 - 0.1, long = 0.4, out = 0.17;   // out: how much shows
+  const diskPart = (w, h, d, z, color) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d).translate(0, 0, z), new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
+    disk.add(m);
+  };
+  diskPart(dw, 0.05, long, out - long / 2, '#1f4a73');
+  diskPart(dw * 0.66, 0.053, long, out - long / 2 + 0.002, '#f1eee4');      // the paper label, folded over the edge
+  disk.position.set((s.x0 + s.x1) / 2, s.y, dish);
+  group.add(disk);
+  ctx.disk = disk;
 
   // The mark, printed on a small plate set into the lower left corner.
   const d = BADGE, k = d.size / 2 + 0.03;

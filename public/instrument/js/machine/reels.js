@@ -12,6 +12,7 @@
  */
 import * as THREE from 'three';
 import { CORE } from './cabinet.js';
+import { WORLD } from '../game/run.js';
 import { disposeAll } from './dispose.js';
 import { dur } from '../tokens.js';
 import { smoothstep } from '../motion.js';
@@ -74,6 +75,44 @@ export function createReels({ textures, blur, colors, onStop }) {
     return { i, g, blurMat, phi: 0, prev: 0, speed: 0, mode: 'rest', t: 0, from: 0, to: 0, dist: 0, duration: 0, target: 0, stopAt: 0 };
   });
 
+  /* Lever jump is printed on the back of the reels: a patch per reel, half a
+     turn from the face you see. Opposite faces carry the same study, so half
+     a turn brings the game round and another half brings the same case back.
+     Made on the first game, freed with the reels. */
+  let patches = null;
+  function printGame(map) {
+    const r = CORE.R * 1.006, pixel = CORE.reelW / WORLD.reel, span = (WORLD.h * pixel) / r;
+    const mat = new THREE.MeshStandardMaterial({ map, color: '#c4c4c4', roughness: 0.6, metalness: 0, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.12 });
+    patches = reels.map((reel, i) => {
+      const g = new THREE.CylinderGeometry(r, r, CORE.reelW, 40, 1, true, -span / 2, span);
+      const uv = g.attributes.uv, x0 = i * (WORLD.reel + WORLD.gap);
+      for (let k = 0; k < uv.count; k++) { const u = uv.getX(k), v = uv.getY(k); uv.setXY(k, (x0 + v * WORLD.reel) / WORLD.w, 1 - u); }
+      const m = new THREE.Mesh(g.rotateZ(-Math.PI / 2), mat);
+      m.visible = false;
+      reel.g.add(m);
+      return m;
+    });
+  }
+
+  /* Half a turn, one reel after the other. True when all have stopped. */
+  function roll() {
+    resolveSpin?.(false);            // a roll cut short by the next one
+    reels.forEach((r) => { const rest = r.mode === 'nudge' || r.mode === 'roll' ? r.to : r.phi; r.mode = 'roll'; r.t = -r.i * 0.13; r.from = r.phi; r.to = rest + Math.PI; });
+    return new Promise((res) => { resolveSpin = res; });
+  }
+  function rollToGame(map) {
+    if (!patches) printGame(map);
+    const done = roll();
+    patches.forEach((m, i) => { m.rotation.x = -reels[i].to; m.visible = true; });
+    return done;
+  }
+  async function rollFromGame() { if (await roll()) hideGame(); }
+  function hideGame() {
+    patches?.forEach((m) => { m.visible = false; });
+    reels.forEach((r) => { if (r.mode === 'roll') { r.phi = r.to; r.mode = 'rest'; r.g.rotation.x = r.phi; r.blurMat.opacity = 0; } });
+    if (resolveSpin) { const r = resolveSpin; resolveSpin = null; r(false); }
+  }
+
   let elapsed = 0;
   let resolveSpin = null;
   let study = 0;
@@ -132,6 +171,12 @@ export function createReels({ textures, blur, colors, onStop }) {
         const back = 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2); // ease-out-back
         r.phi = r.from + (r.to - r.from) * back;
         if (p >= 1) { r.phi = r.to; r.mode = 'rest'; }
+      } else if (r.mode === 'roll') {
+        r.t += dt;
+        const p = Math.min(1, Math.max(0, r.t / 0.8));
+        const back = 1 + 1.9 * Math.pow(p - 1, 3) + 0.9 * Math.pow(p - 1, 2);
+        r.phi = r.from + (r.to - r.from) * back;
+        if (p >= 1) { r.phi = r.to; r.mode = 'rest'; onStop?.(r.i); }
       }
       r.speed = Math.abs(r.phi - r.prev) / Math.max(dt, 1e-4);
       r.blurMat.opacity = smoothstep(5, 13, r.speed);
@@ -153,7 +198,7 @@ export function createReels({ textures, blur, colors, onStop }) {
   }
 
   return {
-    root, update, spin, snap, show, nudge,
+    root, update, spin, snap, show, nudge, rollToGame, rollFromGame, hideGame,
     // Where each reel rests (a nudge in flight counts as done), and back again.
     pose: () => reels.map((r) => (r.mode === 'nudge' ? r.to : r.phi)),
     restore(phis) { reels.forEach((r, i) => { r.phi = r.prev = phis[i]; r.mode = 'rest'; r.g.rotation.x = r.phi; }); },
