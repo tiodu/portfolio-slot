@@ -102,7 +102,6 @@
 }
 .name { font: 500 1rem / 1.4 var(--font-helvetica); letter-spacing: var(--body-tracking); }
 .name-link { display: block; width: fit-content; text-decoration: none; }
-.name-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .name-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 .role { color: var(--ink-2); }
 
