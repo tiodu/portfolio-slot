@@ -9,6 +9,7 @@ export function disposeAll(roots, extraMaterials = []) {
   for (const root of roots) {
     root.traverse((o) => {
       if (o.geometry) geometries.add(o.geometry);
+      if (o.isInstancedMesh) o.dispose();      // its per-instance matrices
       for (const m of [].concat(o.material ?? [])) materials.add(m);
     });
   }
