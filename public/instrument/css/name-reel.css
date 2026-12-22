@@ -1,0 +1,61 @@
+/*
+ * The name reel (js/name-reel.js). Timing tokens: --reel-* in tokens.css.
+ *
+ * Every drum leaves at the same speed. A later drum turns one face further
+ * and takes one --reel-name-gap longer, so they stop left to right, go a
+ * touch past the stop and settle back, like the cabinet's reels.
+ */
+.name-reel {
+  --face: 1.3em;                                /* height of one face */
+  --radius: calc(var(--face) / 2 / tan(22.5deg));  /* eight faces close the circle */
+  position: absolute; z-index: 2; inset: 0 0 auto 0;
+  aspect-ratio: 1 / 0.92; max-height: 60svh;   /* the same box as .machine-slot */
+  display: grid; place-items: center; pointer-events: none;
+}
+.nr-row {
+  /* The name is about 8em wide: never wider than its column. */
+  font: 500 min(var(--text-h), calc((100vw - 2 * var(--col-pad)) / 8), calc(var(--column) / 8)) / var(--face) var(--font-helvetica);
+  letter-spacing: var(--body-tracking); color: var(--ink); white-space: pre;
+  transform-origin: 0 0;
+  animation: nr-land var(--dur-name-land) var(--ease-flip) calc(var(--dur-name-roll) + 2 * var(--dur-name-gap) + var(--dur-name-bounce)) both;
+}
+.nr-reel {
+  display: inline-block; height: var(--face); vertical-align: top;
+  overflow: hidden; perspective: 8em;
+  -webkit-mask-image: linear-gradient(transparent, #000 22% 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22% 78%, transparent);
+}
+.nr-drum {
+  --turn: calc((var(--reel-name-faces) + var(--i)) * 45deg);
+  --roll: calc(var(--dur-name-roll) + var(--i) * var(--dur-name-gap));
+  display: inline-grid; height: var(--face); transform-style: preserve-3d;
+  transform: translateZ(calc(-1 * var(--radius)));
+  animation:
+    nr-roll var(--roll) var(--ease-reel) backwards,
+    nr-bounce var(--dur-name-bounce) var(--ease-standard) var(--roll);   /* no fill: it would hide the roll */
+}
+.nr-face {
+  grid-area: 1 / 1; backface-visibility: hidden;
+  transform: rotateX(calc(var(--k) * 45deg)) translateZ(var(--radius));
+}
+@keyframes nr-roll {
+  from { transform: translateZ(calc(-1 * var(--radius))) rotateX(var(--turn)); }
+  to { transform: translateZ(calc(-1 * var(--radius))) rotateX(calc(-1 * var(--reel-overshoot))); }
+}
+@keyframes nr-bounce {
+  from { transform: translateZ(calc(-1 * var(--radius))) rotateX(calc(-1 * var(--reel-overshoot))); }
+}
+@keyframes nr-land {
+  to { transform: translate(var(--nr-x), var(--nr-y)) scale(var(--nr-scale)); }
+}
+
+/* While it plays: the h1 and the role wait (still in the accessibility
+   tree) and the machine holds back until the name has left its spot. */
+[data-name-reel] .machine { position: relative; }
+[data-name-reel] .intro :is(.name, .role) { opacity: 0; }
+.intro .role { transition: opacity calc(var(--dur-name-land) / 2) var(--ease-standard); }
+[data-name-reel="roll"] :is(#stage, .machine-slot) { opacity: 0; }
+[data-name-reel="land"] :is(#stage, .machine-slot) {
+  --half: calc(var(--dur-name-land) / 2);
+  transition: opacity var(--half) var(--ease-standard) var(--half);
+}
