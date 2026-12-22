@@ -8,10 +8,11 @@
 - Live: With F12 in Brazil, since late 2025
 - My role: Design lead, from zero to launch
 - Built as: White label, any operator’s brand
-- Title: Product Design Manager at WA Technology
+- Title: Product Design Manager
+- Company: WA Technology
 - Team: 3 designers, 1 product manager, 6 engineers
 - Live product: https://f12.bet.br/modules/pickem/
-- Page: https://portfolio-slot.vercel.app/instrument/work/pickem-show.html
+- Page: https://portfolio-slot.vercel.app/instrument/work/pickem.html
 
 ## Screens
 

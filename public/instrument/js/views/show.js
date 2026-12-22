@@ -1,7 +1,7 @@
 /*
  * The show-first case page: number, business line, key facts, then one
- * carousel of real screens. Rendered in the browser (home.html?show) and
- * at build time (scripts/site/show.mjs), like every other view.
+ * carousel of real screens. For any study whose content/<slug>.js says
+ * layout: 'show'. Its .md twin is written by scripts/site/markdown.mjs.
  *
  * Concept: the browser is the carousel. It is a row that scrolls
  * sideways, with CSS scroll snapping: swipe, trackpad and touch come for
@@ -39,6 +39,9 @@ const slide = (it) => `
           <figcaption>${rich(it.caption)}</figcaption>
         </figure>`;
 
+/* What "Copy for your AI" puts above the case study on the clipboard. */
+const PROMPT = 'Below is a case study from Eduardo de Souza’s design portfolio. In five short bullets, tell me what was built, who it was for, Eduardo’s role, what went live, and what I should ask about in an interview. Use only what is written here.';
+
 export function renderShow(d, studies, index) {
   const s = studies[index];
   const next = studies[(index + 1) % studies.length];
@@ -48,9 +51,7 @@ export function renderShow(d, studies, index) {
       <span class="cs-numeral" data-flip aria-hidden="true">${s.n}</span>
       <h1 id="cs-title" class="cs-title" tabindex="-1" data-reveal>${rich(d.title)}<span class="sr-only">, case study ${s.n} of 0${studies.length}</span></h1>
       <p class="cs-summary" data-reveal>${rich(d.summary)}</p>
-      <ul class="show-links" data-reveal>
-        <li><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${rich(d.link.label)} <span aria-hidden="true">↗</span></a></li>
-      </ul>
+      ${d.link ? `<p class="show-links" data-reveal><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${rich(d.link.label)} <span aria-hidden="true">↗</span></a></p>` : ''}
     </header>
 
     <dl class="show-facts" data-reveal>
@@ -72,8 +73,8 @@ export function renderShow(d, studies, index) {
       <h2 id="handoff-h">Hiring, and short on time?</h2>
       <p>Give this case study to your AI assistant. It comes with a prompt that asks for a five-point summary and interview questions.</p>
       <div class="handoff-actions">
-        <button type="button" class="handoff-copy" data-copy="${esc(d.prompt)}" hidden>${svg('<rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/>', 18)}Copy for your AI</button>
-        <a href="work/${esc(d.slug)}.md" download="eduardo-de-souza-${esc(d.original)}.md">Download the file (.md)</a>
+        <button type="button" class="handoff-copy" data-copy="${esc(PROMPT)}" hidden>${svg('<rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/>', 18)}Copy for your AI</button>
+        <a href="work/${esc(s.slug)}.md" download="eduardo-de-souza-${esc(s.slug)}.md">Download the file (.md)</a>
       </div>
       <p class="handoff-note" role="status"></p>
     </section>

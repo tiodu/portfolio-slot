@@ -17,11 +17,6 @@ import { renderShow, wireShow } from './show.js';
 const details = Object.fromEntries(await Promise.all(studies.map((s) =>
   import(`../../content/${s.slug}.js`).then((m) => [s.slug, m.default], () => [s.slug, null]))));
 
-/* EXPERIMENT: home.html?show opens the show-first variant where there is
-   one, so the machine's zoom can land on it. */
-const shows = globalThis.location && new URLSearchParams(location.search).has('show')
-  ? { pickem: (await import('../../content/pickem-show.js')).default } : {};
-
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 const todo = (text = '') => `<span class="todo">${TODO}${text ? ` ${text}` : ''}</span>`;
@@ -204,13 +199,19 @@ function wireMedia(root) {
   clips.forEach((v) => io.observe(v));
 }
 
-export function wireCase(root) { wireMedia(root); wireJumps(root); }
+export function wireCase(root) {
+  const show = root.querySelector('.show');
+  if (show) { wireShow(show); return; }
+  wireMedia(root);
+  wireJumps(root);
+}
 
 export function renderCase(index) {
   const s = studies[index];
-  if (shows[s.slug]) {
+  if (details[s.slug]?.layout === 'show') {
+    // The caller puts this in the page right after we return: wire it then.
     queueMicrotask(() => { const el = document.querySelector('.show'); if (el) wireShow(el); });
-    return renderShow(shows[s.slug], studies, index);
+    return renderShow(details[s.slug], studies, index);
   }
   if (details[s.slug]) return renderDetail(s, details[s.slug], index);
   const next = studies[(index + 1) % studies.length];

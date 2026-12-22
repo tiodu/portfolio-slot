@@ -1,0 +1,38 @@
+/*
+ * The .md twin of a show-first case page, for a recruiter's AI assistant.
+ * One content file in (content/<slug>.js), the page and work/<slug>.md out.
+ */
+const TODO = "[TODO]";
+const FACTS_MAX = 5;
+const CAPTION_MAX = 42;   // one line under the narrowest slide
+
+const holds = (...text) => text.some((t) => String(t).includes(TODO));
+
+/* The .md states facts only: anything with a gap in it is left out. */
+export function toMarkdown(s, { base, author }) {
+  if (s.facts.length > FACTS_MAX) throw new Error(`${s.slug}: ${FACTS_MAX} key facts at most`);
+  for (const { caption } of s.shots) {
+    if (caption.length > CAPTION_MAX) throw new Error(`${s.slug}: caption over ${CAPTION_MAX} characters: "${caption}"`);
+  }
+  const url = (src) => `${base}/${src}`;
+  const shot = (it) => (it.kind === "themes"
+    ? [`- **${it.caption}.** ${it.options.map((o) => o.alt).join(" ")}`, ...it.options.map((o) => `  - ${o.label}: ${url(o.src)}`)]
+    : [`- **${it.caption}.** ${it.alt}`, `  - ${it.kind === "video" ? "Clip" : "Image"}: ${url(it.src)}`]).join("\n");
+  const parts = [
+    `# ${s.title}: case study by ${author.name}`,
+    ...(holds(s.summary) ? [] : [`> ${s.summary}`]),
+    "## Key facts",
+    [
+      ...s.facts.filter((it) => !holds(it.value)).map((it) => `- ${it.label}: ${it.value}`),
+      ...[["Title", s.role], ["Company", s.company], ["Team", s.team], ["Live product", s.link?.href], ["Page", `${base}/work/${s.slug}.html`]]
+        .filter(([, v]) => v && !holds(v)).map(([k, v]) => `- ${k}: ${v}`),
+    ].join("\n"),
+    "## Screens",
+    s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
+    "## Author",
+    [`${author.name}, ${author.role} at ${author.employer}. ${author.location}.`, "", ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
+  ];
+  const md = `${parts.join("\n\n")}\n`;
+  if (holds(md)) throw new Error(`${s.slug}.md: a ${TODO} got through`);
+  return md;
+}

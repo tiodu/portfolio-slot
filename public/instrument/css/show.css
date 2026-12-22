@@ -1,5 +1,5 @@
 /*
- * Show-first case page (experiment). Tokens only.
+ * Show-first case page (layout: 'show'). Tokens only.
  *
  * Concept: one height, many widths. Every slide shares --reel-h, and its
  * width follows from its own aspect ratio, so phones, desktops and photos

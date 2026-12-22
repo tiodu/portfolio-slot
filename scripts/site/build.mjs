@@ -2,7 +2,8 @@
  * Writes everything machines read, from site.mjs and the site's own content:
  * - the head block and the prerendered lists inside the hand-written pages
  *   (between <!-- gen:x --> markers, everything else is left alone);
- * - work/<slug>.html, a plain page per case study with its own head;
+ * - work/<slug>.html, a plain page per case study with its own head, and
+ *   work/<slug>.md for the ones on the show layout;
  * - llms.txt, robots.txt and sitemap.xml at the site root.
  *
  * Runs before every `npm run build`, so it cannot drift from the content.
@@ -12,7 +13,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "nod
 import { resolve } from "node:path";
 import { BASE, ORIGIN, pages, person } from "./site.mjs";
 import { cases, lists, more, prerendered, renderCase, sideProjects, writing } from "./content.mjs";
-import { writeShows } from "./show.mjs";
+import { toMarkdown } from "./markdown.mjs";
 
 const pub = resolve(import.meta.dirname, "../../public");
 const dir = resolve(pub, "instrument");
@@ -106,7 +107,7 @@ for (const p of pages) {
 // --------------------------------------------------- one page per case study
 const template = readFileSync(resolve(import.meta.dirname, "case-page.html"), "utf8");
 mkdirSync(resolve(dir, "work"), { recursive: true });
-for (const f of readdirSync(resolve(dir, "work"))) if (f.endsWith(".html")) rmSync(resolve(dir, "work", f));
+for (const f of readdirSync(resolve(dir, "work"))) if (/\.(html|md)$/.test(f)) rmSync(resolve(dir, "work", f));
 
 /* The case view, as rendered for home.html, turned into a page of its own. */
 function plainPage(html, next) {
@@ -130,16 +131,15 @@ function plainPage(html, next) {
 for (const p of work) {
   const { index, next, styles, slug } = p.study;
   const body = plainPage(renderCase(index), next);
+  if (p.study.show) writeFileSync(resolve(dir, `work/${slug}.md`), toMarkdown({ ...p.study.show, slug }, { base: BASE, author: person }));
   const fill = {
+    markdown: p.study.show ? `<link rel="alternate" type="text/markdown" href="${slug}.md">\n  ` : "",
     head: head(p, [caseNode(p), personNode]),
     styles: styles ? `<link rel="stylesheet" href="../${styles}">` : "",
     slug, body,
   };
   writeFileSync(resolve(dir, p.file), template.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));
 }
-
-// Experiment: show-first variants, each with its .md. Not in the sitemap or llms.txt.
-const shown = writeShows({ dir, base: BASE, author: person, esc, plainPage });
 
 // --------------------------------------------------------- the root files
 const all = [...pages, ...work];
@@ -170,7 +170,7 @@ Previously ${person.previously}.
 
 ## Case studies
 
-${work.map((w) => line(w.study.title, `${BASE}/${w.file}`, w.description)).join("\n")}
+${work.map((w) => line(w.study.title, `${BASE}/${w.study.show ? w.file.replace(".html", ".md") : w.file}`, w.description)).join("\n")}
 
 ## More work
 
@@ -194,6 +194,6 @@ ${line("Contact links", `${BASE}/home.html`, "on the home page")}
 ${person.profiles.map(([name, href]) => `- ${name}: ${href}`).join("\n")}
 `);
 
-console.log(`site: ${pages.length} pages, ${work.length} case pages, ${shown} show-first, for ${ORIGIN}`);
+console.log(`site: ${pages.length} pages, ${work.length} case pages, for ${ORIGIN}`);
 
 if (process.argv.includes("--images")) await (await import("./images.mjs")).renderImages(all);
