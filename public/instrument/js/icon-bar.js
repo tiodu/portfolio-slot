@@ -17,6 +17,15 @@ export function markCurrentPage() {
   });
 }
 
+/** Going home by a click on the name: tell js/name-reel.js to roll it there.
+    The page changes at once, so the roll never holds up the link. */
+export function initHomeLink() {
+  document.querySelector('.home-link')?.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // a new tab or window: this page stays
+    try { sessionStorage.setItem('site.nameReel.fromName', '1'); } catch { /* private mode: a plain link */ }
+  });
+}
+
 /** Call fn(theme) after every switch (the 3D machine re-reads its colours). */
 export function onThemeChange(fn) { listeners.add(fn); }
 

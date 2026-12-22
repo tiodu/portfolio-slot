@@ -101,6 +101,8 @@
   box-shadow: inset 0 0 0 1px var(--rule);
 }
 .name { font: 500 1rem / 1.4 var(--font-helvetica); letter-spacing: var(--body-tracking); }
+.name-link { display: block; width: fit-content; text-decoration: none; }
+.name-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 .role { color: var(--ink-2); }
 
 /* ------------------------------------------------------------- machine */
@@ -178,7 +180,14 @@
 .caption { color: var(--ink-2); font-size: 0.8125rem; opacity: 0.75; }
 /* 4.5:1 on the light paper. */
 :root:not([data-theme="dark"]) .column-home .machine-actions .caption { opacity: 0.9; }
+.hint { display: inline-block; white-space: nowrap; }   /* one line, so it can roll */
 .machine-actions .caption::before { content: "·"; margin-right: var(--s-1); }
+/* Too narrow for every hint to fit beside the button: all go below it, so
+   a change of hint never moves the page. */
+@media (max-width: 343px) {
+  .machine-actions .caption { flex-basis: 100%; }
+  .machine-actions .caption::before { content: none; }
+}
 
 /* -------------------------------------------------------------- impact
    One quiet strip: three figures on one line between two rules, then the

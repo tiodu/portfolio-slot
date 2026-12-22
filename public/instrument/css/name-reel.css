@@ -6,9 +6,9 @@
  * takes that much longer, so they stop at random moments, go a touch past
  * the stop and settle back, like the cabinet's reels.
  */
-[data-name-reel] [data-reel] { position: relative; color: transparent; }
+[data-rolling] { position: relative; color: transparent; }
 .nr-line { position: absolute; inset: 0; color: var(--ink); pointer-events: none; user-select: none; }
-.role .nr-line { color: var(--ink-2); }
+.role .nr-line, .hint .nr-line { color: var(--ink-2); }
 .nr-cell {
   --line: round(up, 1lh, 1px);                 /* whole pixels, so the letter stops exactly on the text */
   position: absolute; top: 0; height: var(--line);
