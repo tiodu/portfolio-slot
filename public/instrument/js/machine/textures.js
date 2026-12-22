@@ -156,6 +156,24 @@ export function brushed(renderer) {
   return toTexture(c, renderer, { srgb: false, repeat: true });
 }
 
+/* Sprayed paint: fine grain over soft blotches, for a roughness map. */
+const grains = new WeakMap();    // one texture per renderer, shared by every painted part
+export function speckle(renderer) {
+  if (!grains.has(renderer)) {
+    const [c, x] = canvas(256, 256);
+    x.fillStyle = '#d8d8d8';
+    x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 5000; i++) {
+      const v = 170 + Math.random() * 85, r = i < 60 ? 14 + Math.random() * 20 : 0.6;
+      x.fillStyle = `rgba(${v},${v},${v},${i < 60 ? 0.12 : 0.5})`;
+      const px = Math.random() * 256, py = Math.random() * 256;
+      for (const ox of [-256, 0, 256]) for (const oy of i < 60 ? [-256, 0, 256] : [0]) { x.beginPath(); x.arc(px + ox, py + oy, r, 0, Math.PI * 2); x.fill(); }
+    }
+    grains.set(renderer, toTexture(c, renderer, { srgb: false, repeat: true }));
+  }
+  return grains.get(renderer);
+}
+
 /* Printed graphics on the front plate, drawn with transparency. */
 export function decal(w, h, draw, renderer) {
   const [c, x] = canvas(w, h);
