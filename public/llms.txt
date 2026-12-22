@@ -2,7 +2,7 @@
 
 > Product Designer at Poligon. Ireland / Remote Europe.
 
-Lead product designer at Poligon, previously at WA Technology and FIM. I design sportsbook, casino and fantasy iGaming products, using player psychology, strong visuals and commercial sense to grow revenue for operators.
+Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems. I served 20+ operator brands across regulated markets and use AI agents to accelerate the workflow from design to production.
 
 Previously Product Design Manager at WA Technology and at FIM.
 
@@ -29,7 +29,7 @@ Previously Product Design Manager at WA Technology and at FIM.
 
 ## Pages
 
-- [Eduardo de Souza, product designer](https://portfolio-slot.vercel.app/instrument/home.html): Lead product designer at Poligon. I design sportsbook, casino and fantasy iGaming products, and grow revenue for operators.
+- [Eduardo de Souza, product designer](https://portfolio-slot.vercel.app/instrument/home.html): Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems.
 - [Skills, Eduardo de Souza](https://portfolio-slot.vercel.app/instrument/skills.html): Claude Code skills Eduardo de Souza has written, and the ones he uses: plain files that teach an agent how a project works.
 - [Resources, Eduardo de Souza](https://portfolio-slot.vercel.app/instrument/resources.html): Links Eduardo de Souza keeps coming back to, in lists: agent skills, portfolios, tools and more.
 

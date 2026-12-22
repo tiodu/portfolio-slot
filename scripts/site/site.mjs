@@ -17,7 +17,7 @@ export const person = {
   role: "Product Designer",
   employer: "Poligon",
   location: "Ireland / Remote Europe",
-  bio: "Lead product designer at Poligon, previously at WA Technology and FIM. I design sportsbook, casino and fantasy iGaming products, using player psychology, strong visuals and commercial sense to grow revenue for operators.",
+  bio: "Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems. I served 20+ operator brands across regulated markets and use AI agents to accelerate the workflow from design to production.",
   previously: "Product Design Manager at WA Technology and at FIM",
   profiles: [
     ["X", "https://x.com/tiodu"],
@@ -33,8 +33,8 @@ export const pages = [
     id: "home",
     file: "home.html",
     title: `${person.name}, product designer`,
-    description: "Lead product designer at Poligon. I design sportsbook, casino and fantasy iGaming products, and grow revenue for operators.",
-    card: { title: "I design sportsbook, casino and fantasy iGaming products", note: "Every pull lands a case study.", faces: ["01", "02", "03"] },
+    description: "Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems.",
+    card: { title: "Turning fragmented interfaces into coded, API-driven design systems", note: "Every pull lands a case study.", faces: ["01", "02", "03"] },
   },
   {
     id: "skills",
