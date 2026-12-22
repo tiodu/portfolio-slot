@@ -30,6 +30,12 @@ Titles, descriptions, share images, JSON-LD, `llms.txt`, `robots.txt`, `sitemap.
 - **To share a case study, use `work/<slug>.html`.** Link previews never see what follows a `#`, so `home.html#/work/<slug>` always shows the home card.
 - **At launch**, change `ORIGIN` in `site.mjs` (or set `SITE_URL` in Vercel). Search engines are kept out by a `noindex` header on every host except eduardodesouza.me (`next.config.ts`).
 
+## Page views
+
+Vercel Web Analytics counts page views, without cookies or custom events. `js/analytics.js` does it for the static pages: the build puts it in the head of every page in `scripts/site/`, so a new page gets it for free. A case study opened by the machine counts as `work/<slug>.html`. `index.html` and `poc.html` are old prototypes and are not counted.
+
+It needs Web Analytics switched on for the project in Vercel, then a new deployment.
+
 ## Themes
 
 Three themes, switchable from the bar: **Instrument** (the default, described below), **Vegas** (night-sky purple, hot pink and cyan neon, bulb yellow, Shrikhand and Jost) and **Aero** (Frutiger Aero: sky to grass gradients, glass panels, gloss, Open Sans). A theme is one object in `js/themes.js`; `site.css` only reads its tokens and never names a theme. The 3D machine follows a live switch: it listens for `themechange` and, once idle, rebuilds the cabinet from the theme's `cabinet` spec.

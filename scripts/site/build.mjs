@@ -1,6 +1,6 @@
 /*
  * Writes everything machines read, from site.mjs and the site's own content:
- * - the head block and the prerendered lists inside the hand-written pages
+ * - the head block (with the analytics script) and the prerendered lists inside the hand-written pages
  *   (between <!-- gen:x --> markers, everything else is left alone);
  * - work/<slug>.html, a plain page per case study with its own head;
  * - llms.txt, robots.txt and sitemap.xml at the site root.
@@ -50,6 +50,7 @@ function head({ id, file, title, description, card, type = "website" }, graph) {
   <script type="application/ld+json">
 ${ld}
   </script>
+  <script type="module" src="${up}js/analytics.js"></script>
   `;
 }
 
