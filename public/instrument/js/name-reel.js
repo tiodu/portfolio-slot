@@ -1,21 +1,22 @@
 /*
- * The name reel: on the first home visit of a session, "Eduardo de Souza"
- * rolls in on three drums in the gap where the machine is still loading,
- * then flies up to its place in the header.
+ * The name reel: on the first home visit of a session, each letter of the
+ * name and the title spins in place like a tiny reel, stops at a random
+ * moment, and the line reads as it always does.
  *
- * Concept: a CSS drum. The word is repeated on eight faces around a
- * cylinder (rotateX, then translateZ by the radius), as on the cabinet's
- * reels, and one transform animation turns the whole drum. Look and timing
- * are in css/name-reel.css.
+ * Concept: an odometer. Behind each letter's window is a column of stacked
+ * letters, and one translateY slides the column until the real letter,
+ * the last one, fills the window. Look and timing: css/name-reel.css.
  *
- * A plain script right after the machine slot, not a module: it runs before
+ * A plain script right after the header, not a module: it runs before
  * first paint, and the browser can keep the animation going while Three.js
  * loads. If it never runs, the page is simply the page.
- * ?reel plays it again. Reduced motion always wins.
+ * Put data-reel on any single line of text to include it. ?reel plays it
+ * on every load. Reduced motion always wins.
  */
 (function () {
   const KEY = 'site.nameReel';
-  const FACES = 8;                       // as on the cabinet: 45 degrees each
+  // Similar widths together, so a wide letter never lands in an "i" slot.
+  const SETS = ['ABCDEGHKNOPRSUVXZ', 'fijlrt', 'abcdeghknopqsuvxyz'];
   const replay = new URLSearchParams(location.search).has('reel');
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
@@ -28,55 +29,51 @@
     } catch { return; }                  // cannot remember it, so never repeat it
   }
 
+  const pick = (from) => from[Math.floor(Math.random() * from.length)];
+  const lines = [...document.querySelectorAll('[data-reel]')];
   const root = document.documentElement;
-  const name = document.querySelector('.intro .name');
-  const slot = document.getElementById('machine-slot');
-  if (!name || !slot) return;
 
-  const stage = document.createElement('div');
-  stage.className = 'name-reel';
-  stage.setAttribute('aria-hidden', 'true');   // the real h1 is still there to be read
-  const row = document.createElement('div');
-  row.className = 'nr-row';
-  name.textContent.trim().split(/\s+/).forEach((word, i) => {
-    if (i) row.append(' ');
-    const reel = document.createElement('span');
-    reel.className = 'nr-reel';
-    reel.style.setProperty('--i', i);
-    const drum = document.createElement('span');
-    drum.className = 'nr-drum';
-    for (let k = 0; k < FACES; k++) {
-      const face = document.createElement('span');
-      face.className = 'nr-face';
-      face.style.setProperty('--k', k);
-      face.textContent = word;
-      drum.append(face);
-    }
-    reel.append(drum);
-    row.append(reel);
+  const reels = lines.map((el) => {
+    const text = el.firstChild;
+    const range = document.createRange();
+    const box = el.getBoundingClientRect();
+    const line = document.createElement('span');
+    line.className = 'nr-line';
+    line.setAttribute('aria-hidden', 'true');   // the real text stays, see-through, to be read
+    [...text.data].forEach((char, i) => {
+      if (char === ' ') return;
+      // Measured in place, so kerning is kept and nothing shifts at the end.
+      range.setStart(text, i); range.setEnd(text, i + 1);
+      const at = range.getBoundingClientRect();
+      const set = SETS.find((s) => s.includes(char)) ?? SETS[2];
+      const extra = Math.floor(Math.random() * 7);   // more letters to pass = a later stop
+      const cell = document.createElement('span');
+      cell.className = 'nr-cell';
+      cell.style.cssText = `left:${at.left - box.left}px;width:${at.width}px;--extra:${extra}`;
+      const column = document.createElement('span');
+      column.className = 'nr-column';
+      const passing = parseInt(getComputedStyle(root).getPropertyValue('--reel-letters'), 10) + extra;
+      // Top to bottom: a spare for the overshoot, the real letter, then the ones that pass first.
+      const letters = [pick(set), char, ...Array.from({ length: passing }, () => pick(set))];
+      column.append(...letters.map((l) => Object.assign(document.createElement('span'), { textContent: l })));
+      cell.append(column);
+      line.append(cell);
+    });
+    return line;
   });
-  stage.append(row);
-  root.dataset.nameReel = 'roll';
-  slot.before(stage);
 
-  // Where the row has to land: on top of the h1, at the h1's size.
-  const from = row.getBoundingClientRect();
-  const to = name.getBoundingClientRect();
-  const scale = parseFloat(getComputedStyle(name).fontSize) / parseFloat(getComputedStyle(row).fontSize);
-  row.style.setProperty('--nr-x', `${to.left - from.left}px`);
-  row.style.setProperty('--nr-y', `${to.top + to.height / 2 - (from.height * scale) / 2 - from.top}px`);
-  row.style.setProperty('--nr-scale', scale);
+  root.dataset.nameReel = '';
+  lines.forEach((el, i) => el.append(reels[i]));
 
   const skipOn = ['pointerdown', 'keydown', 'resize', 'hashchange'];
   const width = innerWidth;
   function done(e) {
     if (e?.type === 'resize' && innerWidth === width) return;   // a phone's address bar, not a new layout
     skipOn.forEach((type) => removeEventListener(type, done, true));
-    stage.remove();
+    reels.forEach((line) => line.remove());
     delete root.dataset.nameReel;
   }
   // Any input ends it at once, and still does what it was meant to do.
   skipOn.forEach((type) => addEventListener(type, done, true));
-  row.addEventListener('animationstart', (e) => { if (e.target === row) root.dataset.nameReel = 'land'; });
-  row.addEventListener('animationend', (e) => { if (e.target === row) done(); });
+  Promise.allSettled(reels.flatMap((line) => line.getAnimations({ subtree: true })).map((a) => a.finished)).then(() => done());
 })();

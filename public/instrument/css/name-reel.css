@@ -1,61 +1,35 @@
 /*
- * The name reel (js/name-reel.js). Timing tokens: --reel-* in tokens.css.
+ * The name reel (js/name-reel.js). Timing tokens: --reel-*, --dur-letter-*
+ * in tokens.css.
  *
- * Every drum leaves at the same speed. A later drum turns one face further
- * and takes one --reel-name-gap longer, so they stop left to right, go a
- * touch past the stop and settle back, like the cabinet's reels.
+ * Every letter leaves at the same speed. One with more letters to pass
+ * takes that much longer, so they stop at random moments, go a touch past
+ * the stop and settle back, like the cabinet's reels.
  */
-.name-reel {
-  --face: 1.3em;                                /* height of one face */
-  --radius: calc(var(--face) / 2 / tan(22.5deg));  /* eight faces close the circle */
-  position: absolute; z-index: 2; inset: 0 0 auto 0;
-  aspect-ratio: 1 / 0.92; max-height: 60svh;   /* the same box as .machine-slot */
-  display: grid; place-items: center; pointer-events: none;
+[data-name-reel] [data-reel] { position: relative; color: transparent; }
+.nr-line { position: absolute; inset: 0; color: var(--ink); pointer-events: none; user-select: none; }
+.role .nr-line { color: var(--ink-2); }
+.nr-cell {
+  --line: round(up, 1lh, 1px);                 /* whole pixels, so the letter stops exactly on the text */
+  position: absolute; top: 0; height: var(--line);
+  overflow-x: visible; overflow-y: clip;       /* a wide letter may lean out, never up or down */
+  -webkit-mask: linear-gradient(transparent, #000 14% 90%, transparent) center / 300% 100%;
+  mask: linear-gradient(transparent, #000 14% 90%, transparent) center / 300% 100%;
+  mask-clip: no-clip;
 }
-.nr-row {
-  /* The name is about 8em wide: never wider than its column. */
-  font: 500 min(var(--text-h), calc((100vw - 2 * var(--col-pad)) / 8), calc(var(--column) / 8)) / var(--face) var(--font-helvetica);
-  letter-spacing: var(--body-tracking); color: var(--ink); white-space: pre;
-  transform-origin: 0 0;
-  animation: nr-land var(--dur-name-land) var(--ease-flip) calc(var(--dur-name-roll) + 2 * var(--dur-name-gap) + var(--dur-name-bounce)) both;
-}
-.nr-reel {
-  display: inline-block; height: var(--face); vertical-align: top;
-  overflow: hidden; perspective: 8em;
-  -webkit-mask-image: linear-gradient(transparent, #000 22% 78%, transparent);
-  mask-image: linear-gradient(transparent, #000 22% 78%, transparent);
-}
-.nr-drum {
-  --turn: calc((var(--reel-name-faces) + var(--i)) * 45deg);
-  --roll: calc(var(--dur-name-roll) + var(--i) * var(--dur-name-gap));
-  display: inline-grid; height: var(--face); transform-style: preserve-3d;
-  transform: translateZ(calc(-1 * var(--radius)));
+.nr-column {
+  --rest: calc(-1 * var(--line));               /* the spare sits above the window */
+  --past: calc(var(--rest) + var(--reel-letter-overshoot) * var(--line));
+  --roll: calc(var(--dur-letter-roll) + var(--extra) * var(--dur-letter-step));
+  position: absolute; inset: 0 -1em auto; display: grid; justify-items: center;
+  transform: translateY(var(--rest));
   animation:
     nr-roll var(--roll) var(--ease-reel) backwards,
-    nr-bounce var(--dur-name-bounce) var(--ease-standard) var(--roll);   /* no fill: it would hide the roll */
+    nr-settle var(--dur-letter-settle) var(--ease-standard) var(--roll);   /* no fill: it would hide the roll */
 }
-.nr-face {
-  grid-area: 1 / 1; backface-visibility: hidden;
-  transform: rotateX(calc(var(--k) * 45deg)) translateZ(var(--radius));
-}
+.nr-column > span { height: var(--line); }
 @keyframes nr-roll {
-  from { transform: translateZ(calc(-1 * var(--radius))) rotateX(var(--turn)); }
-  to { transform: translateZ(calc(-1 * var(--radius))) rotateX(calc(-1 * var(--reel-overshoot))); }
+  from { transform: translateY(calc((var(--reel-letters) + var(--extra) + 1) * -1 * var(--line))); }
+  to { transform: translateY(var(--past)); }
 }
-@keyframes nr-bounce {
-  from { transform: translateZ(calc(-1 * var(--radius))) rotateX(calc(-1 * var(--reel-overshoot))); }
-}
-@keyframes nr-land {
-  to { transform: translate(var(--nr-x), var(--nr-y)) scale(var(--nr-scale)); }
-}
-
-/* While it plays: the h1 and the role wait (still in the accessibility
-   tree) and the machine holds back until the name has left its spot. */
-[data-name-reel] .machine { position: relative; }
-[data-name-reel] .intro :is(.name, .role) { opacity: 0; }
-.intro .role { transition: opacity calc(var(--dur-name-land) / 2) var(--ease-standard); }
-[data-name-reel="roll"] :is(#stage, .machine-slot) { opacity: 0; }
-[data-name-reel="land"] :is(#stage, .machine-slot) {
-  --half: calc(var(--dur-name-land) / 2);
-  transition: opacity var(--half) var(--ease-standard) var(--half);
-}
+@keyframes nr-settle { from { transform: translateY(var(--past)); } }

@@ -131,16 +131,14 @@
   /* Motion fallbacks */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-flip: cubic-bezier(0.6, 0, 0.18, 1);
   --dur-calm: 420ms;
 
   /* The name reel (css/name-reel.css). Only here, not in js/tokens.js: it
      plays before any module has loaded. Under a second from start to end. */
   --ease-reel: cubic-bezier(0.5, 1, 0.89, 1);  /* leaves at full speed, coasts to a stop */
-  --reel-overshoot: 3deg;                      /* the cabinet's 0.05 rad */
-  --reel-name-faces: 5;                        /* faces that pass on the first drum */
-  --dur-name-roll: 400ms;                      /* first drum */
-  --dur-name-gap: 80ms;                        /* each drum after it */
-  --dur-name-bounce: 100ms;
-  --dur-name-land: 280ms;                      /* from the machine up to the header */
+  --reel-letters: 5;                           /* letters that pass before the earliest stop */
+  --reel-letter-overshoot: 0.08;               /* of a line, past the stop */
+  --dur-letter-roll: 400ms;                    /* the earliest stop */
+  --dur-letter-step: 70ms;                     /* each extra letter to pass (up to 6) */
+  --dur-letter-settle: 110ms;
 }
