@@ -15,6 +15,13 @@
  * assets, throws the old cabinet, reels and lever away (dispose), reads
  * the colours again and builds new ones from the theme's cabinet spec,
  * carrying the reels' positions and the lit indicator across.
+ *
+ * Concept: pay before the animation, not during it.
+ * Building a cabinet means drawing textures, compiling shaders and
+ * uploading both, far more than one frame's worth of work. A page that
+ * flips between two cabinets (colorsOf) keeps both: prepare() builds the
+ * second one in small steps while nothing moves, and draws it once into a
+ * single hidden pixel, so the flip itself only swaps two finished objects.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -41,10 +48,14 @@ const HOME_YAW = -0.3;    // three-quarter view, lever side towards you
 /* canAttract: the app can hold the idle life (the shuffle nudge, the lever
    hint) back. Without it a landed result could shuffle one face on before
    its case study opens, so the reels and the page disagree. */
-export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, canAttract = canRebuild, cabinet: overrides = {}, initialTheme = null }) {
+/* colorsOf: (theme) => colours. Pass it when each cabinet's colours are fixed
+   and known up front: the stage then keeps every cabinet it builds, and
+   prepare() can build one before it is needed. Without it a swap reads the
+   page's colours at that moment and throws the old cabinet away. */
+export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, canAttract = canRebuild, cabinet: overrides = {}, initialTheme = null, colorsOf = null }) {
   let theme = initialTheme ?? themes[currentTheme()];
   await ensureThemeAssets(theme);
-  let colors = readColors();
+  let colors = colorsOf?.(theme) ?? readColors();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -97,25 +108,46 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     return spec;
   }
   const frameOf = (theme) => cabinetFrame(specOf(theme));
-  function assemble() {
+  // A rig: one finished cabinet with its reels and lever, not on the machine yet.
+  // `cells` can be drawn beforehand, a face at a time (prepare).
+  function buildRig(theme, colors, cells = cellTextures(studies, renderer, colors, CORE.reelW / CORE.cellArc)) {
     const spec = specOf(theme);
-    cabinet = buildCabinet(renderer, spec, colors, studies.length);
-    machine.add(cabinet.group);
-    cells = cellTextures(studies, renderer, colors, CORE.reelW / CORE.cellArc);
-    reels = createReels({
+    const cabinet = buildCabinet(renderer, spec, colors, studies.length);
+    const reels = createReels({
       textures: cells.textures,
       blur: blurStrip(cells.canvases, renderer, CORE.cells),
       colors,
       onStop: (i) => { kickVel += 0.12; onReelStop?.(i); },
     });
     cabinet.group.add(reels.root);
-    lever = createLever({ materials: cabinet.materials, accent: cabinet.knobColor, spec: spec.lever });
+    const lever = createLever({ materials: cabinet.materials, accent: cabinet.knobColor, spec: spec.lever });
     cabinet.group.add(lever.pivot);
-    // Upload every texture now, so the first spin never stalls on the GPU.
+    return { cabinet, cells, reels, lever, colors, dispose() { lever.dispose(); reels.dispose(); cabinet.dispose(); } };
+  }
+  function partsOf(rig) {
+    const meshes = [], textures = new Set();
+    rig.cabinet.group.traverse((o) => {
+      if (!o.isMesh) return;
+      meshes.push(o);
+      for (const m of [].concat(o.material)) for (const v of Object.values(m)) if (v?.isTexture) textures.add(v);
+    });
+    return { meshes, textures };
+  }
+  let rig;
+  const kept = new Map();      // theme name -> promise of a ready rig (only with colorsOf)
+  function mountRig(next) {
+    rig = next;
+    ({ cabinet, cells, reels, lever, colors } = rig);
+    machine.add(cabinet.group);
+  }
+  function assemble() {
+    mountRig(buildRig(theme, colors));
+    // Upload every texture now, so the first spin or flip never stalls on the GPU.
     renderer.compile(scene, camera);
-    cells.textures.forEach((t) => renderer.initTexture(t));
+    partsOf(rig).textures.forEach((t) => renderer.initTexture(t));
   }
   assemble();
+  if (colorsOf) kept.set(theme.name, Promise.resolve(rig));
   reels.show([3, 0, 1]);
   let study = 0;                       // the study on the middle reel, for framing
 
@@ -443,6 +475,76 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     if (!pending && !swapping) waiters.splice(0).forEach((resolve) => resolve());
   }
 
+  // ----------------------------------------------- the next cabinet, early
+  let hurry = false;       // a flip is waiting for the rig: stop being polite
+  let gone = false;        // destroyed while preparing
+
+  // The next quiet moment: the browser is idle and nothing on the stage moves.
+  async function quiet() {
+    do {
+      await new Promise((resolve) => {
+        if (hurry || !window.requestIdleCallback) setTimeout(resolve, hurry ? 0 : 60);
+        else requestIdleCallback(resolve, { timeout: 150 });
+      });
+    } while (!hurry && !gone && (swapping || pulling || tweening || drag || reels.busy || lever.busy));
+  }
+
+  /* Draw some of a rig's meshes into one pixel, then the real picture over
+     it in the same task, so nothing shows. Compiling is not enough: buffers
+     upload, and some drivers finish a shader, only at the first draw. */
+  function drawUnseen(next, meshes) {
+    const only = new Set(meshes), hidden = [];
+    next.cabinet.group.traverse((o) => { if (o.isMesh && o.visible && !only.has(o)) { o.visible = false; hidden.push(o); } });
+    meshes.forEach((o) => { o.frustumCulled = false; });   // parts off screen now may show in the flip
+    const viewport = renderer.getViewport(new THREE.Vector4());
+    const fields = [impact.mesh, barrier.mesh], shown = fields.map((m) => m.visible);
+    fields.forEach((m) => { m.visible = true; });      // the rings' first draw counts too
+    machine.remove(cabinet.group);
+    machine.add(next.cabinet.group);
+    renderer.setViewport(0, 0, 1, 1);
+    renderer.render(scene, camera);
+    renderer.setViewport(viewport);
+    machine.remove(next.cabinet.group);
+    machine.add(cabinet.group);
+    fields.forEach((m, i) => { m.visible = shown[i]; });
+    hidden.forEach((o) => { o.visible = true; });
+    meshes.forEach((o) => { o.frustumCulled = true; });
+    renderer.render(scene, camera);
+  }
+
+  async function prepareRig(theme) {
+    await ensureThemeAssets(theme);
+    const colors = colorsOf(theme);
+    const faces = [];
+    for (const s of studies) { await quiet(); faces.push(cellTextures([s], renderer, colors, CORE.reelW / CORE.cellArc)); }
+    await quiet();
+    if (gone) return null;
+    const next = buildRig(theme, colors, {
+      textures: faces.flatMap((f) => f.textures), canvases: faces.flatMap((f) => f.canvases), boxes: faces.flatMap((f) => f.boxes),
+    });
+    next.cabinet.setLed(0);      // one lamp lit, so the lit shader is warmed too; swap() sets the real one
+    await renderer.compileAsync(next.cabinet.group, camera, scene);   // off the main thread where the browser can
+    const { meshes, textures } = partsOf(next);
+    // One big texture (a reel face, a print) per quiet moment; the small ones ride along.
+    for (const t of textures) {
+      if (t.image.width * t.image.height > 5e5) await quiet();
+      if (!gone) renderer.initTexture(t);
+    }
+    for (let i = 0; i < meshes.length; i += 12) { await quiet(); if (!gone) drawUnseen(next, meshes.slice(i, i + 12)); }
+    if (gone) { next.dispose(); return null; }
+    return next;
+  }
+
+  // A cabinet ready to go on the machine: kept from before, or built now.
+  function readyRig(theme) {
+    if (!kept.has(theme.name)) {
+      const ready = prepareRig(theme);
+      ready.catch(() => kept.delete(theme.name));      // let the next flip try again
+      kept.set(theme.name, ready);
+    }
+    return kept.get(theme.name);
+  }
+
   let flipNext = false;
   async function swap(next) {
     if (next.name === theme.name) return;
@@ -451,6 +553,13 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const flip = flipNext && !calm;
     flipNext = false;
     impact.stop(); barrier.stop();
+    // Get the next cabinet before anything moves. Usually it has been ready for a while.
+    let nextRig = null;
+    if (colorsOf) {
+      hurry = true;
+      try { nextRig = await readyRig(next); } finally { hurry = false; }
+      if (gone) return;
+    }
     // The flip: hop up and turn a quarter, swap the cabinet while it is
     // edge-on to the camera, then turn the last quarter and land with a thunk.
     // The camera's frame eases across both halves, so a change of framing
@@ -474,14 +583,16 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
     const keep = { angles: reels.pose(), led: cabinet.led };
     machine.remove(cabinet.group);
-    lever.dispose();
-    reels.dispose();
-    cabinet.dispose();
-
     theme = next;
-    colors = readColors();
+    if (nextRig) {
+      cabinet.sweep.material.opacity = 0;     // it comes back later: do not freeze a sweep on its glass
+      mountRig(nextRig);
+    } else {
+      rig.dispose();
+      colors = readColors();
+      assemble();
+    }
     renderer.setClearColor(colors.bg, 1);
-    assemble();
     if (!flip) frame = cabinet.frame;
     reels.restore(keep.angles);
     cabinet.setLed(keep.led);
@@ -528,6 +639,9 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       renderer.setClearColor(readColors().bg, 1); dirty = true;
       pending = next; flipNext = flip; trySwap();
     },
+
+    // Build a cabinet now, in quiet moments, so a later setCabinet is instant.
+    prepare(next) { return colorsOf ? readyRig(next) : Promise.resolve(null); },
 
     // Resolves once no theme switch is waiting or rebuilding.
     settled() { return new Promise((resolve) => { waiters.push(resolve); trySwap(); }); },
@@ -605,6 +719,9 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
     destroy() {
       setActive(false);
+      gone = true;
+      // Cabinets kept off the machine are not in the scene: free them here.
+      kept.forEach((ready) => ready.then((r) => { if (r && r !== rig) r.dispose(); }, () => {}));
       document.removeEventListener('themechange', onThemeChange);
       ro.disconnect();
       scene.traverse((o) => {

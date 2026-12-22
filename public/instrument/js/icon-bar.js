@@ -20,6 +20,20 @@ export function markCurrentPage() {
 /** Call fn(theme) after every switch (the 3D machine re-reads its colours). */
 export function onThemeChange(fn) { listeners.add(fn); }
 
+/** Run fn as if the page were in `theme`, and put the page back before it
+    paints. For reading the other mode's tokens. data-reading holds CSS
+    transitions still, or every colour would start to fade. */
+export function underTheme(theme, fn) {
+  const was = root.dataset.theme;
+  root.dataset.reading = '';
+  root.dataset.theme = theme;
+  try { return fn(); } finally {
+    if (was === undefined) delete root.dataset.theme; else root.dataset.theme = was;
+    void getComputedStyle(document.body).color;   // settle the styles before transitions are back on
+    delete root.dataset.reading;
+  }
+}
+
 function syncMeta() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = getComputedStyle(root).getPropertyValue('--paper').trim();

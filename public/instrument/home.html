@@ -114,6 +114,7 @@
   <link rel="stylesheet" href="css/show.css">
   <link rel="stylesheet" href="css/more-work.css">
   <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/name-reel.css">
   <!-- Three.js pinned, no build step. -->
   <script type="importmap">
   {
@@ -141,8 +142,8 @@
         <div class="intro-id">
           <img class="avatar" data-hero src="media/avatar.webp" alt="" width="128" height="128">
           <div class="intro-text">
-            <h1 class="name" data-hero>Eduardo de Souza</h1>
-            <p class="role" data-hero>Product Designer</p>
+            <h1 class="name" data-hero data-reel>Eduardo de Souza</h1>
+            <p class="role" data-hero data-reel>Product Designer</p>
           </div>
           <nav class="icon-bar" aria-label="Pages">
             <a class="icon-btn" href="skills.html" data-page="skills" aria-label="Skills" data-tip="Skills">
@@ -157,6 +158,7 @@
             </button>
           </nav>
         </div>
+        <script src="js/name-reel.js"></script>
         <p class="summary" data-hero>Product designer in <button type="button" class="strike" id="strike" aria-describedby="reaction-note"><s>gambling</s></button> iGaming turning fragmented interfaces into coded, API-driven design systems. I served 20+ operator brands across regulated markets and use AI agents to accelerate the workflow from design to production.</p>
         <p id="reaction-note" class="sr-only">Gambling is struck through. Activate it for a reaction image.</p>
         <figure class="reaction" id="reaction" hidden><img alt="" width="200" height="200"></figure>

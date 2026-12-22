@@ -26,7 +26,7 @@ import { renderMoreWork, renderWriting } from './views/more-work.js';
 import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
-import { initThemeToggle, onThemeChange } from './icon-bar.js';
+import { initThemeToggle, onThemeChange, underTheme } from './icon-bar.js';
 import { themes } from './themes.js';
 import { night } from './machine/night.js';
 
@@ -163,6 +163,8 @@ const machineReady = (async () => {
     try {
       await fontsReady();
       const { createStage } = await import('./machine/stage.js');
+      const { readColors } = await import('./machine/textures.js');
+      const palette = { light: underTheme('light', readColors), dark: underTheme('dark', readColors) };
       const { loadStickerArt } = await import('./machine/stickers.js');
       const stickerArt = await loadStickerArt();
       machine = await createStage({
@@ -178,11 +180,14 @@ const machineReady = (async () => {
           frame: { fit: 'optical' },   // reads as the same size as the night cabinet
         }),
         initialTheme: cabinetFor(document.documentElement.dataset.theme),
+        colorsOf: (theme) => (theme === night ? palette.dark : palette.light),
       });
       // Dark mode turns the machine into the night cabinet: a jump and a turn.
       onThemeChange((t) => machine.setCabinet(cabinetFor(t), { flip: true }));
       body.dataset.engine = 'webgl';
       syncStage();
+      // Once the page has settled, build the other mode's cabinet, so the flip never waits for it.
+      setTimeout(() => machine.prepare(machine.theme === night.name ? themes.instrument : night).catch(() => {}), 1200);
       return machine;
     } catch (err) {
       console.warn('3D machine unavailable, using the 2D one.', err);
