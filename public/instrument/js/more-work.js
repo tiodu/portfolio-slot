@@ -7,12 +7,14 @@
  * The home page renders these lists as they are: add or remove an entry
  * here and the sections follow. An entry with `detail` opens in place;
  * one without is a single line. Kept apart from content.js so the machine's
- * four studies and this list can change on their own.
+ * four studies and this list can change on their own. A study that is on
+ * the machine is left out here, so it never shows up twice.
  */
+import { bySlug } from './content.js';
 
 const media = (slug, file) => `media/more/${slug}/${file}`;
 
-export const more = [
+const all = [
   {
     slug: 'belloa-back-office',
     title: 'Belloa Back Office Redesign',
@@ -49,7 +51,34 @@ export const more = [
       todo: '[TODO] A measured result (onboarding time, support tickets, task time), if one exists.',
     },
   },
+  {
+    slug: 'road-ready',
+    title: 'RoadReady',
+    what: 'Brand and marketplace for learner drivers in Ireland',
+    year: '2024',
+    thumb: 'media/covers/road-ready.webp',
+    detail: {
+      meta: ['Branding and Product Design Lead', '1 designer, 1 engineer, 2 stakeholders', '3 months'],
+      lead: 'A trust-first marketplace for Irish learner drivers and their instructors. I led the brand and the product design, from the first logo sketch to a Vue.js build that went live in three months.',
+      phases: [
+        {
+          name: 'Brand',
+          text: 'My first logo sat too close to Revolut’s, so I went back to research. The final mark, patterns and colours all come from the geometry of European roads, set out in 17 pages of guidelines.',
+          figure: { src: 'media/road-ready/guide-brand-patterns.webp', width: 1400, height: 787, alt: 'Brand patterns: rounded road segments, a stacked R, stripes and a dotted grid, in teal, red and yellow', caption: 'Patterns cut from the same road geometry as the mark' },
+        },
+        {
+          name: 'Search to book',
+          text: 'One flow mattered most. Instructor cards show price, availability, car and rating, everything a learner needs to trust someone before booking.',
+          figure: { src: 'media/road-ready/instructor-cards.webp', width: 1062, height: 483, alt: 'Four instructor cards with a portrait, car details, price per lesson, availability and a star rating', caption: 'Instructor cards' },
+        },
+      ],
+      outcome: 'Brand, product and build shipped in three months, and the site is still running.',
+      link: { href: 'https://getmeroadready.ie/', label: 'See it live' },
+    },
+  },
 ];
+
+export const more = all.filter((w) => bySlug(w.slug) < 0);
 
 export const writing = [
   {

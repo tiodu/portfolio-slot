@@ -8,7 +8,13 @@ const nextConfig: NextConfig = {
   // this redirects instead of rewriting. Temporary (307), so browsers do not
   // cache it for good. app/page.tsx, the old cabinet, stays as history.
   async redirects() {
-    return [{ source: "/", destination: "/instrument/home.html", permanent: false }];
+    return [
+      { source: "/", destination: "/instrument/home.html", permanent: false },
+      // Free to Play is now part of the Pick'em page.
+      { source: "/instrument/work/free-to-play.html", destination: "/instrument/work/pickem.html", permanent: false },
+      // RoadReady moved off the machine, to More work on the home page.
+      { source: "/instrument/work/road-ready.html", destination: "/instrument/home.html", permanent: false },
+    ];
   },
 
   // Keep search engines out of previews and portfolio-slot.vercel.app.

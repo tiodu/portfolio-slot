@@ -4,6 +4,7 @@
  * Nothing here is invented: gaps are [TODO]. Facts are from Eduardo's
  * answers of 22 Dec 2026 and the lobby's design file. The studios' game
  * artwork and logos are blurred in every screen: they are not ours to show.
+ * It never launched, so there is no result to state.
  */
 const C = 'media/casino/';
 
@@ -21,7 +22,6 @@ const casino = {
     { icon: 'live', label: 'Status', value: 'Working component demo, not launched' },
     { icon: 'role', label: 'My role', value: 'Led two designers, then designed it hands-on' },
     { icon: 'brand', label: 'Built as', value: 'One template, any operator’s brand' },
-    { icon: 'result', label: 'Result', value: '[TODO] what the demo proved' },
   ],
 
   /* The carousel, in order. */
