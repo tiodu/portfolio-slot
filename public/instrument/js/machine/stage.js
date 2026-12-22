@@ -24,11 +24,11 @@
  * single hidden pixel, so the flip itself only swaps two finished objects.
  */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildCabinet, cabinetFrame, CORE } from './cabinet.js';
 import { createReels } from './reels.js';
 import { createLever } from './lever.js';
 import { readColors, cellTextures, blurStrip } from './textures.js';
+import { createStudio } from './studio.js';
 import { createField } from './field.js';
 import { ensureThemeAssets } from './assets.js';
 import { themes, currentTheme } from '../themes.js';
@@ -68,17 +68,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   mount.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  // Procedural studio: a room environment for reflections, then a key and a rim.
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-  scene.environment = envRT.texture;
-  scene.environmentIntensity = 1.05;
-  pmrem.dispose();
-  const key = new THREE.DirectionalLight('#fff6ec', 1.5);
-  key.position.set(-4, 6, 7);
-  const rim = new THREE.DirectionalLight('#e9f0ff', 2.6);
-  rim.position.set(5, 4, -6);
-  scene.add(key, rim, new THREE.AmbientLight('#ffffff', 0.15));
+  // The reflections and lamps, chosen by the theme (theme.studio).
+  const studio = createStudio(renderer, scene);
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 80);
 
@@ -140,6 +131,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   const kept = new Map();      // theme name -> promise of a ready rig (only with colorsOf)
   function mountRig(next) {
     rig = next;
+    studio.use(theme.studio);
     ({ cabinet, cells, reels, lever, colors } = rig);
     machine.add(cabinet.group);
   }
@@ -567,6 +559,9 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     for (const s of studies) { await quiet(); faces.push(cellTextures([s], renderer, colors, CORE.reelW / CORE.cellArc)); }
     await quiet();
     if (gone) return null;
+    studio.prepare(theme.studio);
+    await quiet();
+    if (gone) return null;
     const next = buildRig(theme, colors, {
       textures: faces.flatMap((f) => f.textures), canvases: faces.flatMap((f) => f.canvases), boxes: faces.flatMap((f) => f.boxes),
     });
@@ -836,7 +831,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
         const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
         mats.forEach((m) => { Object.values(m).forEach((v) => v?.isTexture && v.dispose()); m.dispose(); });
       });
-      envRT.dispose();
+      studio.dispose();
       renderer.dispose();
       canvas.remove();
     },

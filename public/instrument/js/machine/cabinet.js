@@ -18,6 +18,7 @@ import { disposeAll } from './dispose.js';
 import { STICKERS } from './stickers.js';
 import { roundedRect, extrudeBetween } from './shapes.js';
 import { compactBody, compactFoot } from './compact.js';
+import { armourPaint, litPaint, hardware, panelMap } from './armour.js';
 
 /* The cabinet as it was first built: the numbers the core was taken from.
    Frozen here, so the reel window never moves when a theme's body does. */
@@ -113,6 +114,9 @@ export const DEFAULT_CABINET = {
   // 'none', or 'bulbs': instanced along a path, with an optional chase.
   // `floor` adds a coloured glow on the floor under the machine.
   lights: { style: 'none' },
+  // Surface detail (armour.js). panel: seams, vents and contact shade drawn
+  // on the front panel. bolts and fins: small instanced hardware.
+  detail: { panel: null, bolts: [], fins: null },
   base: { style: 'feet', height: FIRST.FEET },   // or 'plinth', with a tray, or 'compact'
   indicators: { style: 'led', xs: CORE.indicators.xs, y: CORE.indicators.y },   // or 'bulbs'
   shadow: { style: 'flat' },                      // or 'soft': a real contact shadow, for a light floor
@@ -170,6 +174,9 @@ const FINISHES = {
   }),
   // Painted armour: a soft sheen, no clear coat.
   satin: (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.55, metalness: 0.15, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
+  // The same, sprayed: the sheen is broken up by a fine grain.
+  armour: armourPaint,
+  lit: litPaint,
   // Moulded plastic: matt, no metal, no clear coat.
   plastic: (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.6, metalness: 0 }),
   // Polished metal. Tinted, it is gold or anodised colour.
@@ -310,6 +317,16 @@ const ellipseShape = (a, b, steps = 48) => {
 
 const NONE = () => {};
 
+// Several extruded shapes as one geometry.
+function joined(parts) {
+  const g = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'uv']) {
+    const size = parts[0].attributes[name].itemSize;
+    g.setAttribute(name, new THREE.Float32BufferAttribute(parts.flatMap((p) => Array.from(p.attributes[name].array)), size));
+  }
+  return g;
+}
+
 /* A box whose vertical corners are cut at 45 degrees (radius wide) and
    whose top and bottom edges carry a small flat bevel. Its plan is
    extruded upwards, then centred like a box. */
@@ -430,7 +447,7 @@ const TRIM_EXTRAS = {
   // points are (z, y), on the side. top: points are (x, z), on the top.
   plates(ctx, list) {
     const { group, spec, colors, renderer } = ctx, b = spec.body;
-    const top = spec.base.height + b.height, mats = new Map();
+    const top = spec.base.height + b.height, mats = new Map(), solids = new Map();
     const matFor = (p) => {
       const key = JSON.stringify([p.finish, p.pattern]);
       if (!mats.has(key)) {
@@ -461,8 +478,11 @@ const TRIM_EXTRAS = {
       else if (p.face === 'left') g.rotateY(-Math.PI / 2).translate(-b.width / 2 - (p.out ?? 0), 0, 0);
       else if (p.face === 'top') g.rotateX(-Math.PI / 2).translate(0, top + (p.out ?? 0), 0);
       else g.translate(0, 0, planeZ(spec, p.on ?? 'plate') - 0.008);
-      group.add(new THREE.Mesh(g, matFor(p)));
+      const m = matFor(p);
+      solids.set(m, [...(solids.get(m) ?? []), g]);
     }
+    // One mesh per material, not per plate: fewer draw calls.
+    for (const [m, parts] of solids) group.add(new THREE.Mesh(joined(parts), m));
   },
   // Strips on the two front vertical corners, when the body is chamfered.
   edges(ctx, e) {
@@ -822,6 +842,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   // Finishes: one for the body, one for the fascia, so it reads as one designed object.
   const bodyMat = finishOf({ colors, renderer }, spec.finish.body, 'finish.body');
   const fasciaMat = finishOf({ colors, renderer }, spec.finish.fascia, 'finish.fascia');
+  if (spec.detail.panel) fasciaMat.map = panelMap({ spec, renderer }, spec.detail.panel);
   const ctx = { group, spec, colors, count, renderer, CORE: c, materials: { body: bodyMat, fascia: fasciaMat } };
 
   // The body, on its base.
@@ -834,6 +855,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   for (const k of ['bezel', 'plates', 'edges', 'grille']) if (spec.trim[k]) TRIM_EXTRAS[k](ctx, spec.trim[k]);
   const lights = part(LIGHTS, spec.lights.style, 'lights')(ctx);
   part(BASES, spec.base.style, 'base')(ctx);
+  hardware(ctx, spec.detail);
   printDecals(ctx);
   const guard = part(GUARDS, spec.lever.guard, 'lever.guard')(ctx);
   part(STICKERS, spec.stickers.set, 'stickers')(ctx);
