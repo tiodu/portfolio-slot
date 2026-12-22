@@ -2,8 +2,8 @@
  * The column home (home.html). A fork of app.js for the one-column page:
  * same journeys, same machine, same case pages. What differs:
  * - no themes: the page is the instrument look with Helvetica tokens;
- * - the machine scrolls with the column, so every journey into the
- *   machine first brings the page back to the top;
+ * - the machine scrolls with the column. A pull never moves the page: the
+ *   zoom starts from wherever the cabinet is, and back returns there;
  * - a work-list click opens the case page in place, and back returns to
  *   the same spot in the list;
  * - the footer shows the build hash.
@@ -85,16 +85,23 @@ const nextIndex = () => (current + 1) % studies.length;  // deterministic: every
    the list is on screen, so back lands on the same row, not the top. */
 let listReturn = null;
 
+/* Where the page was when the machine zoomed into a case. The page stays
+   put for the pull, and back zooms out to the same spot. */
+let homeScroll = 0;
+
 let run = null;
 function begin() { run?.abort(); run = new AbortController(); return run.signal; }
 
 /* Views: home | theatre (machine full screen, on top) | reveal (machine on
-   top of the case page, about to fade) | case. */
+   top of the case page, about to fade) | case.
+   The canvas scrolls with the column on home and is fixed over everything
+   in theatre and reveal, so there the camera takes over the page's offset. */
 const homeTitle = document.title;
 function setView(name) {
   body.dataset.view = name;
   const s = name === 'case' || name === 'reveal' ? studies[current] : null;
   document.title = s ? `${s.title}, Eduardo de Souza` : homeTitle;
+  machine?.setPageScroll?.(name === 'theatre' || name === 'reveal' ? homeScroll : 0);
   els.home.hidden = name === 'case' || name === 'reveal';
   els.caseView.hidden = !(name === 'case' || name === 'reveal');
   els.stage.getAnimations().forEach((a) => a.cancel());
@@ -197,24 +204,9 @@ async function spin({ manual = false } = {}) {
   const signal = begin();
   listReturn = null;
   fsm.send('PULL');
-  toTop();                           // eases back to the machine while the reels spin
   const m = await machineReady;
   if (signal.aborted) return;
   await spinAndOpen(m, nextIndex(), { manual, signal });
-}
-
-/* The canvas scrolls with the column on home and is fixed during the zoom.
-   Those two only line up at the top of the page, so every journey into
-   the machine goes back to the top first. */
-function toTop({ smooth = !reduced } = {}) {
-  if (scrollY < 1) return Promise.resolve();
-  scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
-  if (!smooth) return Promise.resolve();
-  return new Promise((resolve) => {
-    const done = () => { removeEventListener('scrollend', done); clearTimeout(t); resolve(); };
-    const t = setTimeout(done, 900);  // no scrollend event (older Safari): give up waiting
-    addEventListener('scrollend', done);
-  });
 }
 
 /* A work-list click: no trip through the machine, the page simply swaps
@@ -243,7 +235,7 @@ async function spinAndOpen(m, target, { manual = false, signal }) {
 
 async function openFromMachine(i, signal) {
   fsm.send('NAVIGATE');
-  if (scrollY > 0) scrollTo(0, 0);   // the stage is about to go fixed: line it up
+  if (body.dataset.view === 'home') homeScroll = scrollY;   // pulling again starts in theatre: keep the first spot
   router.push(caseHref(studies[i].slug));
   const m = machine;
   if (m.fallback) {
@@ -296,7 +288,7 @@ async function collapseToMachine(signal, { centred }) {
     { duration: dur.canvasFade, easing: cssEase('standard'), fill: 'forwards' }, signal);
   if (signal.aborted) return false;
   setView('theatre');
-  scrollTo(0, 0);
+  scrollTo(0, homeScroll);
   els.caseView.innerHTML = '';
   return true;
 }
@@ -318,11 +310,12 @@ async function goHome({ fromHistory = false, anchor = null, focusSpin = true } =
       els.caseView.innerHTML = '';
       if (!m.fallback) m.jump({ blend: 0, centred: 0 });   // a short open left the camera inside the reel
       if (anchor) document.getElementById(anchor)?.scrollIntoView();
-      else scrollTo(0, returnTo ?? 0);
+      else if (view !== 'home') scrollTo(0, returnTo ?? homeScroll);
     });
   } else {
     if (view === 'case') { if (!(await collapseToMachine(signal, { centred: false }))) return; }
     else setView('theatre');          // interrupted mid-move: carry on from here
+    scrollTo(0, homeScroll);
     if (!(await m.pullOut(signal, { centred: false }))) return;
     setView('home');
     heroIn(signal);
@@ -359,6 +352,7 @@ async function openCaseShort(i, { direct = false } = {}) {
   const signal = begin();
   fsm.send('NAVIGATE');
   const fromCase = body.dataset.view === 'case';
+  if (body.dataset.view === 'home') homeScroll = 0;   // not a pull: back ends at the top
   if (!direct && !fromCase && !reduced) {
     await animate(els.home, [{ opacity: 1 }, { opacity: 0 }], { duration: dur.pageOut, easing: cssEase('exit') }, signal);
     if (signal.aborted) return;
