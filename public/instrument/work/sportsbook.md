@@ -30,6 +30,13 @@
 - **Track a bet, or cash out in one tap.** My Bets, with tabs for Open, Cash Out, Live and Settled. Two open bets each show the stake, the possible return and a cash-out button.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/my-bets.webp
 
+## What shaped it
+
+- **Live betting led the design.** Players in our market bet while the match is on, so the live screens mattered most.
+- **A betslip that keeps the match in view.** It floats on a phone and docks to the right on desktop, so players can build a multiple while they follow the live game.
+- **One structure for every bet type.** I documented the bet types with Claude as a shared reference, so each pick reads the same way in every sport.
+- **Design and code in parallel.** We prototyped flows in Claude Code to test them, and used Figma to explore and refine the interface.
+
 ## Author
 
 Eduardo de Souza, Product Designer at Poligon. Ireland / Remote Europe.

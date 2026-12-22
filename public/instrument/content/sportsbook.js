@@ -50,6 +50,14 @@ const sportsbook = {
       alt: 'Recording of the working demo, from home page to placed bet',
       caption: 'The working demo, recorded [TODO]' },
   ],
+
+  /* What shaped it: up to 5, below the carousel. The why, not the what. */
+  insights: [
+    { title: 'Live betting led the design', text: 'Players in our market bet while the match is on, so the live screens mattered most.' },
+    { title: 'A betslip that keeps the match in view', text: 'It floats on a phone and docks to the right on desktop, so players can build a multiple while they follow the live game.' },
+    { title: 'One structure for every bet type', text: 'I documented the bet types with Claude as a shared reference, so each pick reads the same way in every sport.' },
+    { title: 'Design and code in parallel', text: 'We prototyped flows in Claude Code to test them, and used Figma to explore and refine the interface.' },
+  ],
 };
 
 export default sportsbook;

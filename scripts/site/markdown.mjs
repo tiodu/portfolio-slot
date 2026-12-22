@@ -4,6 +4,7 @@
  */
 const TODO = "[TODO]";
 const FACTS_MAX = 5;
+const INSIGHTS_MAX = 5;
 const CAPTION_MAX = 42;   // one line under the narrowest slide
 
 const holds = (...text) => text.some((t) => String(t).includes(TODO));
@@ -11,6 +12,8 @@ const holds = (...text) => text.some((t) => String(t).includes(TODO));
 /* The .md states facts only: anything with a gap in it is left out. */
 export function toMarkdown(s, { base, author }) {
   if (s.facts.length > FACTS_MAX) throw new Error(`${s.slug}: ${FACTS_MAX} key facts at most`);
+  const insights = s.insights ?? [];
+  if (insights.length > INSIGHTS_MAX) throw new Error(`${s.slug}: ${INSIGHTS_MAX} insights at most`);
   for (const { caption } of s.shots) {
     if (caption.length > CAPTION_MAX) throw new Error(`${s.slug}: caption over ${CAPTION_MAX} characters: "${caption}"`);
   }
@@ -29,6 +32,7 @@ export function toMarkdown(s, { base, author }) {
     ].join("\n"),
     "## Screens",
     s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
+    ...(insights.length ? ["## What shaped it", insights.filter((it) => !holds(it.title, it.text)).map((it) => `- **${it.title}.** ${it.text}`).join("\n")] : []),
     "## Author",
     [`${author.name}, ${author.role} at ${author.employer}. ${author.location}.`, "", ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
   ];

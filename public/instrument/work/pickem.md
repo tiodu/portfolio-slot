@@ -40,6 +40,14 @@
 - **Same system, free game: Predict 6.** Predict 6 on a phone: a countdown, then a score picker for each match.
   - Image: https://portfolio-slot.vercel.app/instrument/media/free-to-play/predict6-entry.webp
 
+## What shaped it
+
+- **Designed for people new to betting.** Our instinct, shaped by conversations with industry leaders, was that a simpler game is an easier first step than a sportsbook.
+- **From blank page to live product.** With no earlier version to build on, I led the design from the first screens to launch with F12 in Brazil.
+- **Star players work like brands.** People recognise them at a glance, so every card leads with the athlete.
+- **Jerseys solved the copyright problem.** Where player photos weren’t an option, cards show vector jerseys, drawn in-house by my team under my direction.
+- **Built alongside the design system.** Both were designed at the same time, and two free games now use the same parts.
+
 ## Author
 
 Eduardo de Souza, Product Designer at Poligon. Ireland / Remote Europe.

@@ -5,7 +5,7 @@
 ## Key facts
 
 - Goal: Let operators run their own lobby
-- Status: Working component demo, not launched
+- Status: Working React demo, not launched
 - My role: Led two designers, designed it hands-on, reviewed the back office
 - Built as: One template, any operator’s brand
 - Title: Product Design Manager
@@ -30,6 +30,13 @@
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-sports.webp
 - **Filters explain volatility in plain words.** The game filter on a phone, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/filter.webp
+
+## What shaped it
+
+- **Breaking up the wall of thumbnails.** Most casino lobbies are an endless grid of games. Widgets such as video, jackpots and a top 10 give the page rhythm.
+- **Separate searches for casino and sports.** People look for a game and a match in different ways, so we split the search. It also helps results load faster.
+- **Desk research set the direction.** Testing with players was hard in this market, so we studied other casino products, chosen for the quality of their design.
+- **One component at a time.** We worked in sprints, mostly in Figma, and a developer built every component in React with Claude Code.
 
 ## Author
 

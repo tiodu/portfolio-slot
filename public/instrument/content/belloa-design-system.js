@@ -60,6 +60,14 @@ const belloa = {
       alt: 'Pick’em, a fantasy product designed alongside the system, in the F12 green theme.',
       caption: 'Pick’em, designed alongside the system' },
   ],
+
+  /* What shaped it: up to 5, below the carousel. The why, not the what. */
+  insights: [
+    { title: 'It started with a merger', text: 'Fantasy, sportsbook and casino each had their own tech stack, so I had to make the case for one system first.' },
+    { title: 'Fewer colour tokens', text: 'We began with too many. Two rounds of cuts brought them down to 44.' },
+    { title: 'Shared colours weren’t enough', text: 'Fields and buttons still drifted from screen to screen, so we defined shared patterns for them.' },
+    { title: 'Agents did the repetitive part', text: 'Figma agents swapped the shared patterns into every finished screen, in a couple of sprints.' },
+  ],
 };
 
 export default belloa;
