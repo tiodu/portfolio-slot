@@ -12,6 +12,7 @@ const helvetica = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 
 export const night = {
   name: 'night',
+  field: { color: 'accent' },   // lands with octagon rings across the floor (field.js)
   cabinet: {
     body: { width: 3.2, height: 3.4, depth: 1.6, radius: 0.22, fasciaInset: 0.08, fasciaRadius: 0.16, corner: 'chamfer' },
     top: { shape: 'flat', rise: 0 },
