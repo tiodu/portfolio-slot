@@ -22,6 +22,7 @@ import { buildCabinet, cabinetFrame, CORE } from './cabinet.js';
 import { createReels } from './reels.js';
 import { createLever } from './lever.js';
 import { readColors, cellTextures, blurStrip } from './textures.js';
+import { createField } from './field.js';
 import { ensureThemeAssets } from './assets.js';
 import { themes, currentTheme } from '../themes.js';
 import { addTick, tween, lerp, clamp, smoothstep, animate } from '../motion.js';
@@ -67,9 +68,23 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 80);
 
+  // Octagon rings across the floor, for a cabinet that lands hard (theme.field).
+  // In the scene, not on the machine: the floor stays put while the cabinet rocks.
+  const impact = createField({ from: 1.5, to: 5.4, band: 0.17, edge: 90 * renderer.getPixelRatio() });
+  impact.mesh.rotation.order = 'YXZ';   // lie flat first, then turn with the cabinet
+  impact.mesh.rotation.x = -Math.PI / 2;
+  impact.mesh.position.y = 0.006;
+  scene.add(impact.mesh);
+
   // Build the object.
   const machine = new THREE.Group();
   scene.add(machine);
+  // The same rings, small and upright, where you tap the cabinet's body. On
+  // the machine, so they turn with it, and drawn over it like a barrier.
+  const barrier = createField({ rings: 2, gap: 0.12, life: 0.5, from: 0.12, to: 0.85, band: 0.06 });
+  barrier.mesh.material.depthTest = false;
+  barrier.mesh.renderOrder = 2;
+  machine.add(barrier.mesh);
   if (studies.length * 2 !== CORE.cells) {
     throw new Error(`The reels have ${CORE.cells} cells (each study twice), so they show ${CORE.cells / 2} studies, not ${studies.length}.`);
   }
@@ -116,6 +131,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   const hop = { y: 0, turn: 0 };   // the cabinet swap: a jump and a turn (setCabinet)
   let size = { w: 1, h: 1 };
   let slotRect = null;
+  let pageScroll = 0;          // how far the page is scrolled under a fixed canvas (setPageScroll)
   let dirty = true;
 
   function measure() {
@@ -135,7 +151,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
   function homePose(centred) {
     const s = slotRect && !centred
-      ? slotRect
+      // Scrolled further than the slot's own bottom edge: it is just off screen.
+      ? { ...slotRect, top: slotRect.top - Math.min(pageScroll, slotRect.top + slotRect.height) }
       : { left: size.w * 0.08, top: size.h * 0.1, width: size.w * 0.84, height: size.h * 0.8 };
     const f = frame;
     const dH = f.h / (2 * tanHalf * (s.height * 0.94 / size.h));
@@ -198,10 +215,14 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   let leverUsed = false;
   let lastInput = performance.now();
 
-  function hitLever(e) {
+  function aim(e) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
+  }
+
+  function hitLever(e) {
+    aim(e);
     return raycaster.intersectObjects([lever.hit, lever.knob], false).length > 0;
   }
 
@@ -210,11 +231,50 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     return (-p.y * 0.5 + 0.5) * size.h;
   }
 
+  /* Touch the field: a tap on the body raises the barrier at that spot.
+     Pure decoration: nothing depends on it, so it has no keyboard twin.
+     One flare a second at most, which keeps it under the three-flash limit,
+     and none close to the lever, where a tap was meant for the lever. */
+  const LEVER_CLEAR = 36, FLARE_EVERY = 1000;   // px, ms
+  let press = null;
+  let lastFlare = -Infinity;
+
+  function nearLever(e) {
+    const top = canvas.getBoundingClientRect();
+    const px = (v) => { v.project(camera); return new THREE.Vector2(top.left + (v.x * 0.5 + 0.5) * size.w, top.top + (-v.y * 0.5 + 0.5) * size.h); };
+    const a = px(lever.pivot.getWorldPosition(new THREE.Vector3())), ab = px(lever.knobWorld(0)).sub(a);
+    const p = new THREE.Vector2(e.clientX, e.clientY).sub(a);
+    const t = clamp(p.dot(ab) / ab.lengthSq());
+    return p.distanceTo(ab.multiplyScalar(t)) < LEVER_CLEAR;
+  }
+
+  function touchField(e) {
+    if (!theme.field || reducedMotion.matches || swapping || impact.live || view.blend > 0.001) return;
+    if (pulling || reels.busy || performance.now() - lastFlare < FLARE_EVERY || nearLever(e)) return;
+    aim(e);
+    // The floor glow and shadows are part of the group but lie flat: skip them.
+    const hit = raycaster.intersectObject(cabinet.group, true)
+      .find((h) => h.face && h.object.material.visible !== false && h.point.y > 0.03);
+    if (!hit) return;
+    // Face the way the struck side faces: front, side or top, never a small bevel.
+    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld)
+      .transformDirection(machine.matrixWorld.clone().invert());
+    const { x, y, z } = n, ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z);
+    if (az >= ax && az >= ay) n.set(0, 0, 1); else if (ax >= ay) n.set(Math.sign(x), 0, 0); else n.set(0, 1, 0);
+    barrier.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+    barrier.mesh.position.copy(machine.worldToLocal(hit.point.clone())).addScaledVector(n, 0.08);
+    barrier.fire(colors[theme.field.color] ?? theme.field.color);
+    lastFlare = performance.now();
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
-    if (view.blend > 0.05 || swapping || !hitLever(e)) return;
+    if (view.blend > 0.05 || swapping) return;
+    if (!hitLever(e)) { press = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; return; }
+    press = null;
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, y0: screenY(lever.knobWorld(0)), y1: screenY(lever.knobWorld(1)), startY: e.clientY, fired: false, t: performance.now() };
+    const top = canvas.getBoundingClientRect().top;   // the canvas may scroll with the page; clientY does not
+    drag = { id: e.pointerId, y0: top + screenY(lever.knobWorld(0)), y1: top + screenY(lever.knobWorld(1)), startY: e.clientY, fired: false, t: performance.now() };
     leverUsed = true;
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -239,6 +299,13 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+  // A tap, not a scroll or a drag: short, and it stays put.
+  canvas.addEventListener('pointerup', (e) => {
+    const p = press;
+    press = null;
+    if (p?.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8 && performance.now() - p.t < 400) touchField(e);
+  });
+  canvas.addEventListener('pointercancel', () => { press = null; });
   // Touch: stop the page scrolling only when the touch starts on the lever.
   canvas.addEventListener('touchstart', (e) => { if (view.blend < 0.05 && hitLever(e.touches[0])) e.preventDefault(); }, { passive: false });
 
@@ -277,6 +344,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
     if (reels.update(dt)) moving = true;
     if (lever.update(dt)) moving = true;
+    if (impact.update(dt)) moving = true;
+    if (barrier.update(dt)) moving = true;
     // The cabinet's own life (a bulb chase, say). Only redraws when it changes.
     if (cabinet.tick(dt, !reducedMotion.matches, lever.theta)) moving = true;
 
@@ -309,7 +378,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     if (on) { dirty = true; stopTick = addTick(tick); } else { stopTick?.(); stopTick = null; }
   }
 
-  const ro = new ResizeObserver(() => { measure(); if (!active) { applyCamera(); renderer.render(scene, camera); } });
+  // Resizing clears the canvas, so draw at once: no blank frame.
+  const ro = new ResizeObserver(() => { measure(); applyCamera(); renderer.render(scene, camera); });
   ro.observe(mount);
   if (slot) ro.observe(slot);
   measure();
@@ -380,6 +450,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const flip = flipNext && !calm;
     flipNext = false;
+    impact.stop(); barrier.stop();
     // The flip: hop up and turn a quarter, swap the cabinet while it is
     // edge-on to the camera, then turn the last quarter and land with a thunk.
     // The camera's frame eases across both halves, so a change of framing
@@ -422,12 +493,17 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       const out = (t) => 1 - (1 - t) ** 3;
       await tween(HOP_DOWN, out, (e, p) => {
         hop.turn = -Math.PI / 2 * (1 - e);
-        hop.y = 0.45 * (1 - p) * (1 - p);
+        // Most cabinets settle down softly. One with a field falls and hits.
+        hop.y = 0.45 * (next.field ? 1 - p * p * p : (1 - p) * (1 - p));
         reframe(HOP_UP + p * HOP_DOWN);
         dirty = true;
       });
       hop.turn = 0; hop.y = 0; frame = cabinet.frame;
-      kickVel += 0.35;   // land
+      kickVel += next.field ? 0.8 : 0.35;   // land
+      if (next.field) {
+        impact.mesh.rotation.y = machine.rotation.y;
+        impact.fire(colors[next.field.color] ?? next.field.color);
+      }
       dirty = true;
     }
     if (fade) await animate(canvas, [{ opacity: 0 }, { opacity: 1 }], { duration: dur.canvasFade / 2, easing: 'ease-in' });
@@ -486,6 +562,16 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       const b = tweenView('centred', centred ? 1 : 0, dur.pullBack, easeFn.pull, signal);
       const [ra, rb] = await Promise.all([a, b]);
       return ra && rb;
+    },
+
+    // A canvas that scrolls with the page goes fixed for the zoom. Give the
+    // camera the page's scroll at that moment (0 when it scrolls again) and the
+    // cabinet stays where it was. Draws now, so the two change in one frame.
+    setPageScroll(y) {
+      if (y === pageScroll) return;
+      pageScroll = y;
+      applyCamera();
+      renderer.render(scene, camera);
     },
 
     // Jump without animation: used on direct loads and before collapses.
