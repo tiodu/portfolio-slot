@@ -1,6 +1,6 @@
 # Casino: case study by Eduardo de Souza
 
-> A casino lobby made of widgets. Operators rearrange it in a back office our team built, without waiting for a developer.
+> A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.
 
 ## Key facts
 
