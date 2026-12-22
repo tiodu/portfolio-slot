@@ -1,0 +1,41 @@
+# Eduardo de Souza
+
+> Product Designer at Poligon. Ireland / Remote Europe.
+
+Lead product designer at Poligon, previously at WA Technology and FIM. I design sportsbook, casino and fantasy iGaming products, using player psychology, strong visuals and commercial sense to grow revenue for operators.
+
+Previously Product Design Manager at WA Technology and at FIM.
+
+## Case studies
+
+- [WA Fantasy Pick'em](https://portfolio-slot.vercel.app/instrument/work/pickem.html): A white-label Pick'em engine any sportsbook can plug in and make its own. I led the design, from the first benchmark to the launch in Brazil.
+- [WA Belloa Design System](https://portfolio-slot.vercel.app/instrument/work/belloa-design-system.html): A multi-brand design system for WA Technology's sportsbook, casino and fantasy products. It started as an audit of a post-merger patchwork and now sits under white-label sites for 15+ operators.
+- [Free to Play Fantasy Games Library](https://portfolio-slot.vercel.app/instrument/work/free-to-play.html): A white-label library of free-to-play fantasy games for B2B operators, led by Player Reveals and Predict 6. Built on the Belloa design system, so any operator can launch a game under its own brand.
+- [RoadReady](https://portfolio-slot.vercel.app/instrument/work/road-ready.html): A trust-first marketplace for Irish learner drivers and their instructors. I led the brand and the product design, from the first logo sketch to a Vue.js build that went live in three months.
+
+## More work
+
+- [Belloa Back Office Redesign](https://portfolio-slot.vercel.app/instrument/home.html#more): Back office for staff and operators, 2024–2025
+
+## Side projects
+
+- [SportsbookBar](https://github.com/tiodu/sportsbookbar): A sportsbook as a place, not a list: an Irish pub game with a zodiac football league on the telly. Play money only.
+- [Gym card](https://github.com/tiodu/Gym-card): My workout card for the gym, on my phone. Each set logs its weight, shows the last one with a trend arrow and keeps a history.
+
+## Writing
+
+- [Design KPIs for iGaming](https://www.eduardodesouza.me/articles/the-numbers-i-design-for): Revenue tells you that something broke. These seven iGaming KPIs tell you where, and each one costs you something when you push it.
+- [Nobody hires a solid 7](https://www.eduardodesouza.me/articles/nobody-hires-a-solid-7): What a 2011 dating-site study taught me about portfolios, and why I'm rebuilding mine to be loved by some and skipped by others.
+
+## Pages
+
+- [Eduardo de Souza, product designer](https://portfolio-slot.vercel.app/instrument/home.html): Lead product designer at Poligon. I design sportsbook, casino and fantasy iGaming products, and grow revenue for operators.
+- [Skills, Eduardo de Souza](https://portfolio-slot.vercel.app/instrument/skills.html): Claude Code skills Eduardo de Souza has written, and the ones he uses: plain files that teach an agent how a project works.
+- [Resources, Eduardo de Souza](https://portfolio-slot.vercel.app/instrument/resources.html): Links Eduardo de Souza keeps coming back to, in lists: agent skills, portfolios, tools and more.
+
+## Contact
+
+- [Contact links](https://portfolio-slot.vercel.app/instrument/home.html): on the home page
+- X: https://x.com/tiodu
+- GitHub: https://github.com/tiodu
+- LinkedIn: https://www.linkedin.com/in/eduardo-de-souza-74643231/

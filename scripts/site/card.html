@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- The share image, as a page. images.mjs fills it and takes the picture. -->
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../public/instrument/css/tokens.css">
+<link rel="stylesheet" href="../../public/instrument/css/home.css">
+<style>
+  /* Plain Helvetica first: some Linux boxes answer "Helvetica Neue" with another face. */
+  :root { --font-helvetica: Helvetica, Arial, sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1200px; height: 630px; padding: 64px;
+    display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; column-gap: 64px;
+    background: var(--paper); color: var(--ink);
+    font: 400 28px/1.35 var(--font-helvetica); letter-spacing: var(--body-tracking);
+  }
+  .who { display: flex; align-items: center; gap: 20px; }
+  .who img { width: 80px; height: 80px; border-radius: 50%; }
+  .who b { display: block; font-weight: 500; }
+  .who span, .note { color: var(--ink-2); }
+  .say { grid-row: 2; align-self: end; display: grid; gap: 24px; }
+  h1 { font: 500 88px/1.02 var(--font-helvetica); letter-spacing: -0.03em; text-wrap: balance; }
+  h1[data-long="true"] { font-size: 64px; line-height: 1.06; }
+  /* The machine's window: paper faces in a graphite frame, one payline. */
+  .reels {
+    position: relative; grid-area: 1 / 2 / 3 / 3; align-self: center; display: flex; gap: 8px;
+    padding: 16px; border-radius: 24px; background: var(--graphite);
+  }
+  .reels span {
+    display: grid; place-items: center; width: 132px; height: 380px; border-radius: 8px; background: var(--paper);
+    font: var(--reel-weight) 100px/1 var(--reel-font); letter-spacing: var(--reel-tracking);
+  }
+  .reels span:only-child { width: 340px; font-size: 248px; }
+  .reels::after { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 4px; margin-top: 128px; background: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="who"><img src="../../public/instrument/media/avatar.webp" alt=""><p><b>Eduardo de Souza</b><span>Product Designer</span></p></div>
+  <div class="say"><h1></h1><p class="note"></p></div>
+  <div class="reels"></div>
+</body>
+</html>

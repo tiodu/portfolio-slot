@@ -96,8 +96,11 @@ function begin() { run?.abort(); run = new AbortController(); return run.signal;
    top of the case page, about to fade) | case.
    The canvas scrolls with the column on home and is fixed over everything
    in theatre and reveal, so there the camera takes over the page's offset. */
+const homeTitle = document.title;
 function setView(name) {
   body.dataset.view = name;
+  const s = name === 'case' || name === 'reveal' ? studies[current] : null;
+  document.title = s ? `${s.title}, Eduardo de Souza` : homeTitle;
   machine?.setPageScroll?.(name === 'theatre' || name === 'reveal' ? homeScroll : 0);
   els.home.hidden = name === 'case' || name === 'reveal';
   els.caseView.hidden = !(name === 'case' || name === 'reveal');
