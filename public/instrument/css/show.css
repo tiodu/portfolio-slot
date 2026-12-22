@@ -1,0 +1,109 @@
+/*
+ * Show-first case page (experiment). Tokens only.
+ *
+ * Concept: the stage does the layout. Every shot sits on the same quiet
+ * panel, so a phone clip, a desktop clip and a photo line up in one row
+ * without cropping any of them.
+ */
+.show {
+  --stage-pad: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
+  padding: calc(var(--s-5) + var(--s-3)) var(--gutter) var(--s-5);
+}
+
+/* ---------------------------------------------------------------- hero */
+.show-hero { display: grid; gap: var(--s-2); padding: var(--s-3) 0 var(--s-4); }
+.show-title {
+  font: var(--display-weight) calc(var(--text-h) * var(--display-scale)) / 1 var(--font-display);
+  letter-spacing: calc(-0.02em + var(--display-tracking));
+}
+.show-summary { font-size: var(--text-lead); line-height: 1.3; max-width: 30ch; text-wrap: balance; }
+.show-actions, .show-foot { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); }
+.show-actions a, .show-foot a {
+  display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px;
+  text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+.show-actions a:hover, .show-foot a:hover { text-decoration-thickness: 2px; }
+
+/* -------------------------------------------------------------- impact */
+.show-impact {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) 0; border-block: 1px solid var(--rule);
+}
+.show-impact li { display: grid; gap: 0.15rem; align-content: start; }
+.show-impact strong { font-weight: 500; font-size: var(--text-lead); line-height: 1.2; letter-spacing: -0.02em; }
+.show-impact span:not(.todo) { color: var(--ink-2); font-size: 0.875rem; line-height: 1.4; text-wrap: pretty; }
+
+/* Two columns on phones, so the first clip still makes the first screen. */
+@media (max-width: 599px) {
+  .show-hero { gap: var(--s-1); padding: var(--s-1) 0 var(--s-2); }
+  .show-impact { grid-template-columns: 1fr 1fr; }
+  .show-impact strong { font-size: 1.125rem; }
+  .show-impact span:not(.todo) { font-size: 0.8125rem; }
+  .show-group.is-lead { margin-top: var(--s-2); }
+  /* A landscape opener reads tiny on a phone: crop it square. */
+  .is-lead .shot-media :is(img, video) { aspect-ratio: 1; }
+}
+
+/* --------------------------------------------------------------- shots */
+.show-group { margin-top: var(--s-5); }
+.show-group.is-lead { margin-top: var(--s-4); }
+.show-h { font: 500 1rem / 1.4 var(--font-body); margin-bottom: var(--s-2); }
+.show-row { display: grid; gap: var(--s-3) var(--s-2); }
+.show-row + .show-row { margin-top: var(--s-3); }
+@media (min-width: 900px) {
+  .show-row[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .show-row[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.shot { display: grid; grid-template-rows: 1fr auto; gap: var(--s-1); min-width: 0; }
+.shot figcaption { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; }
+.shot-stage { display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: var(--paper-2); }
+.shot-media { position: relative; width: 100%; }
+.shot-media :is(img, video) { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio); object-fit: cover; }
+
+/* A device or a card sits on the panel with air around it, never taller
+   than most of the window. */
+:is(.is-phone, .is-card) .shot-stage { padding: var(--stage-pad); }
+.is-phone .shot-media {
+  width: min(100%, calc(74svh * var(--r)), 23rem);
+  overflow: hidden; border-radius: 22px; background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.is-card .shot-media { width: min(100%, 23rem); overflow: hidden; border-radius: 10px; }
+
+/* Clips recorded on white: multiply drops the white into the panel. In
+   dark mode there is nothing to multiply with, so the white stays. */
+:root:not([data-theme="dark"]) .is-white .shot-media { mix-blend-mode: multiply; }
+
+.shot-gap {
+  aspect-ratio: var(--ratio); border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, var(--accent-ink) 55%, transparent);
+}
+
+/* ---------------------------------------------------------------- wipe */
+.is-wipe { --pos: 50%; }
+.wipe-top { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.wipe-line { position: absolute; inset: 0 auto 0 var(--pos); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+.wipe-line::after {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); transform: translate(-50%, -50%);
+}
+/* pan-y: a vertical swipe on the phone still scrolls the page. */
+.wipe-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.is-wipe:has(.wipe-input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+/* ----------------------------------------------------- lesson and foot */
+.show-lesson { margin-top: var(--s-5); }
+.show-lesson p { font-size: var(--text-lead); line-height: 1.35; max-width: 34ch; text-wrap: pretty; }
+.show-foot { margin-top: var(--s-5); padding-top: var(--s-2); border-top: 1px solid var(--rule); }
+
+/* Scroll-driven, no JavaScript: each shot settles as it enters. Browsers
+   without scroll timelines just show it in place. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .show-group:not(.is-lead) .shot-media {
+      animation: shot-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
+    }
+    @keyframes shot-settle { from { transform: translateY(32px) scale(0.97); } }
+  }
+}

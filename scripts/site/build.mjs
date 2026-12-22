@@ -12,6 +12,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "nod
 import { resolve } from "node:path";
 import { BASE, ORIGIN, pages, person } from "./site.mjs";
 import { cases, lists, more, prerendered, renderCase, sideProjects, writing } from "./content.mjs";
+import { writeShows } from "./show.mjs";
 
 const pub = resolve(import.meta.dirname, "../../public");
 const dir = resolve(pub, "instrument");
@@ -131,6 +132,9 @@ for (const p of work) {
   writeFileSync(resolve(dir, p.file), template.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));
 }
 
+// Experiment: show-first variants, each with its .md. Not in the sitemap or llms.txt.
+const shown = writeShows({ dir, base: BASE, author: person, esc });
+
 // --------------------------------------------------------- the root files
 const all = [...pages, ...work];
 if (all.some((p) => /\[TODO\]/.test(p.title + p.description))) throw new Error("A [TODO] reached a title or description");
@@ -184,6 +188,6 @@ ${line("Contact links", `${BASE}/home.html`, "on the home page")}
 ${person.profiles.map(([name, href]) => `- ${name}: ${href}`).join("\n")}
 `);
 
-console.log(`site: ${pages.length} pages, ${work.length} case pages, for ${ORIGIN}`);
+console.log(`site: ${pages.length} pages, ${work.length} case pages, ${shown} show-first, for ${ORIGIN}`);
 
 if (process.argv.includes("--images")) await (await import("./images.mjs")).renderImages(all);
