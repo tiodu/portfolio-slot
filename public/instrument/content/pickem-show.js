@@ -22,6 +22,9 @@ const pickemShow = {
   company: 'WA Technology',
   link: { href: 'https://f12.bet.br/modules/pickem/', label: 'See it live' },
 
+  /* What "Copy for your AI" puts above the case study on the clipboard. */
+  prompt: 'Below is a case study from Eduardo de Souza’s design portfolio. In five short bullets, tell me what was built, who it was for, Eduardo’s role, what went live, and what I should ask about in an interview. Use only what is written here.',
+
   /* Up to 5. icon: a name from the set in js/views/show.js. */
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Bring in new sportsbook players' },

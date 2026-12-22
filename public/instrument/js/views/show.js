@@ -50,7 +50,6 @@ export function renderShow(d, studies, index) {
       <p class="cs-summary" data-reveal>${rich(d.summary)}</p>
       <ul class="show-links" data-reveal>
         <li><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${rich(d.link.label)} <span aria-hidden="true">↗</span></a></li>
-        <li><a href="work/${esc(d.slug)}.md" download="eduardo-de-souza-${esc(d.original)}.md">Download case study (.md) <span aria-hidden="true">↓</span></a></li>
       </ul>
     </header>
 
@@ -67,6 +66,16 @@ export function renderShow(d, studies, index) {
       </div>
       <div class="reel-track" tabindex="0" role="group" aria-label="${d.shots.length} screens, scroll sideways">${d.shots.map(slide).join('')}
       </div>
+    </section>
+
+    <section class="handoff" aria-labelledby="handoff-h" data-reveal>
+      <h2 id="handoff-h">Hiring, and short on time?</h2>
+      <p>Give this case study to your AI assistant. It comes with a prompt that asks for a five-point summary and interview questions.</p>
+      <div class="handoff-actions">
+        <button type="button" class="handoff-copy" data-copy="${esc(d.prompt)}" hidden>${svg('<rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/>', 18)}Copy for your AI</button>
+        <a href="work/${esc(d.slug)}.md" download="eduardo-de-souza-${esc(d.original)}.md">Download the file (.md)</a>
+      </div>
+      <p class="handoff-note" role="status"></p>
     </section>
 
     <footer class="cs-foot">
@@ -113,6 +122,19 @@ export function wireShow(root) {
     go(e.key === 'ArrowRight' ? 1 : -1);
   });
   new ResizeObserver(sync).observe(track);
+
+  /* ----------------------------------------------------------- hand-off
+     The .md is fetched up front: Safari only allows a copy that happens
+     straight inside the click, not after a wait. */
+  const copy = root.querySelector('[data-copy]');
+  const note = root.querySelector('.handoff-note');
+  fetch(root.querySelector('.handoff a[download]').href).then((r) => (r.ok ? r.text() : Promise.reject())).then((md) => {
+    copy.hidden = false;
+    copy.addEventListener('click', () => navigator.clipboard.writeText(`${copy.dataset.copy}\n\n---\n\n${md}`).then(
+      () => { note.textContent = 'Copied. Paste it into Claude, ChatGPT or any other assistant.'; },
+      () => { note.textContent = 'Your browser blocked the copy. Download the file instead.'; },
+    ));
+  }).catch(() => { /* no file, no button: the download link stays */ });
 
   /* -------------------------------------------------------------- clips
      They play only while on screen. Under reduced motion they start
