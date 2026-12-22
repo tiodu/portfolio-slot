@@ -11,6 +11,29 @@
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
+/* ----------------------------------------------------------- light mode
+   Nearly white paper with a drop of cream, printed with a fine dot screen.
+   Two offset grids of dots make the 45 degree screen of a halftone.
+   A texture also tells the 3D canvas to stay clear, so the dots run behind
+   the machine (bgAlpha in js/machine/textures.js). */
+:root {
+  --paper: #fcfaf4;
+  --paper-2: #f2eee3;
+  --dot-ink: #e8e2d2;
+  --dot-size: 0.75px;            /* radius */
+  --dot-gap: 10px;
+  --dot: radial-gradient(circle, var(--dot-ink) var(--dot-size), transparent calc(var(--dot-size) + 0.5px));
+  --paper-texture:
+    var(--dot) 0 0 / var(--dot-gap) var(--dot-gap),
+    var(--dot) calc(var(--dot-gap) / 2) calc(var(--dot-gap) / 2) / var(--dot-gap) var(--dot-gap);
+  --surface-fill: var(--paper-texture), var(--paper);
+  /* The day cabinet (js/machine/day.js): cool white reels, like a lit
+     screen, in a warm beige case. */
+  --machine-paper: #eef1ee;
+  --machine-ink: #16171a;
+  --machine-graphite: #1a1a1c;
+}
+
 /* ------------------------------------------------------------ dark mode
    A token swap: same names, darker paper, lighter ink. Warm greys, so it
    reads as the same paper with the lights off. The accent is lifted so
@@ -19,6 +42,8 @@
   color-scheme: dark;
   --paper: #151514;
   --paper-2: #232321;
+  --paper-texture: none;
+  --surface-fill: var(--paper);
   --ink: #eceae4;
   --ink-2: #a19e97;
   --rule: rgba(236, 234, 228, 0.14);
