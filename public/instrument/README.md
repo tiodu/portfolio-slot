@@ -27,6 +27,10 @@ Three themes, switchable from the bar: **Instrument** (the default, described be
 
 `poc.html` is the cabinet POC page (see `docs/cabinet-poc/`): the shared stage, the switcher, a headline and, on localhost or with `?dev`, a dev panel with FPS, GPU counts and a "switch x50" leak test.
 
+## Design system page
+
+`system.html` documents the tokens and components. `js/live-tokens.js` reads the values from the loaded CSS, `js/system-page.js` lifts the components from `home.html`, and `js/system-notes.js` holds the notes, never the values. A new token needs one line there to appear on the page.
+
 ## Art direction
 
 Three directions were on the table:

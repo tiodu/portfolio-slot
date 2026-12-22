@@ -1,0 +1,74 @@
+/*
+ * The design system page. Layout only: every colour, space and curve is a
+ * token, and the components bring their own styles.
+ */
+.sys-intro { display: grid; gap: var(--s-2); text-wrap: pretty; }
+.sys-intro .sys-switch { justify-self: start; }
+.sub-page code { font: 500 var(--text-mono) / 1.4 var(--font-mono); letter-spacing: 0; }
+.sys-note { color: var(--ink-2); margin-bottom: var(--s-2); max-width: 34rem; text-wrap: pretty; }
+.sys-sub { font: 500 1rem / 1.4 var(--font-helvetica); margin: var(--s-4) 0 var(--s-1); }
+.sys-body { font-size: 1rem; }
+
+.sys-nav { margin-top: var(--s-1); }
+.sys-nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); }
+.sys-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); font-size: 0.9375rem; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.sys-nav a:hover { color: var(--ink); }
+
+/* ---------------------------------------------------------- token rows */
+.sys-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-1) var(--s-2);
+  padding: 0.75rem 0; border-bottom: 1px solid var(--rule);
+}
+.sys-text { display: grid; gap: 0.1rem; min-width: 0; }
+.sys-what { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; text-wrap: pretty; }
+.sys-values { color: var(--ink-2); font: 500 0.75rem / 1.5 var(--font-mono); letter-spacing: 0; text-align: right; }
+.sys-uses { color: var(--ink-2); }
+
+.sys-colour, .sys-ease { grid-template-columns: auto minmax(0, 1fr) auto; }
+.sys-swatches { display: flex; }
+.sys-swatch { display: block; padding: 6px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
+.sys-swatch:first-child { border-radius: 6px 0 0 6px; }
+.sys-swatch:last-child { border-radius: 0 6px 6px 0; }
+.sys-swatch > span { display: block; width: 2rem; height: 2rem; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--rule); }
+.sys-colour .sys-values { display: grid; }
+
+.sys-type > .sys-sample { grid-area: auto / 1 / auto / -1; margin: 0; padding: 0; min-width: 0; }
+.sys-type > .cs-numeral { margin-left: -0.04em; }
+
+.sys-bar, .sys-track { grid-column: 1 / -1; display: block; }
+.sys-bar > span { display: block; height: 6px; max-width: 100%; background: var(--ink); }
+.sys-curve { color: var(--ink); }
+.sys-track { border-top: 1px solid var(--rule); margin: 6px 0; }
+.sys-track > span { display: block; width: 12px; height: 12px; margin-top: -6.5px; border-radius: 50%; background: var(--accent); }
+.sys-ruler { position: absolute; visibility: hidden; height: 0; }
+
+/* ---------------------------------------------------------- components
+   Two panes, one per theme. Small parts always sit side by side. Wide ones
+   keep the width they have on the home page, so they stack until the window
+   can hold two columns, then break out of this one. */
+.sys-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 14px; overflow: clip; box-shadow: 0 0 0 1px var(--rule); }
+.sys-pane { padding: var(--s-2); background: var(--paper); color: var(--ink); }
+.sys-cap { color: var(--ink-2); font-size: 0.8125rem; margin-bottom: var(--s-3); }
+.sys-stage > .work { margin-top: 0; }
+.sys-stage > .impact { margin-bottom: 0; }
+.sys-stage > .icon-bar { justify-content: flex-start; }
+.sys-pair.is-wide { grid-template-columns: minmax(0, 1fr); margin-inline: calc(-1 * var(--col-pad)); }
+.is-wide > .sys-pane { padding: var(--s-2) var(--col-pad) var(--s-4); }
+@media (max-width: 479px) { .sys-pair.is-stack { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 623px) { .sys-pair.is-wide { border-radius: 0; } }
+@media (min-width: 1360px) {
+  .sys-pair.is-wide {
+    --pair: calc(2 * (var(--column) + 2 * var(--col-pad)));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-inline: calc((100% - var(--pair)) / 2);
+  }
+}
+
+/* The page has one icon bar and one moving name. The copies in the panes
+   must not claim the same view-transition-name, or the browser gives up. */
+.sys-pane .icon-bar { view-transition-name: none; margin-left: 0; }
+/* The switch in a pane shows the icon for that pane, not for the page. */
+.sub-page .sys-pane[data-mode="light"] [data-theme-toggle] .i-sun,
+.sub-page .sys-pane[data-mode="dark"] [data-theme-toggle] .i-moon { display: none; }
+.sub-page .sys-pane[data-mode="light"] [data-theme-toggle] .i-moon,
+.sub-page .sys-pane[data-mode="dark"] [data-theme-toggle] .i-sun { display: block; }
