@@ -39,9 +39,9 @@ Clips: MP4 or WebM, no audio, 8 s or less, 1.5 MB or less, with a poster.
 ## The show layout
 
 The structure for every case study from 22 Dec 2026: the reel number, one
-business line, up to five key facts, a carousel of real screens, and a
-hand-off for a recruiter's AI assistant. Little text, on the home page's
-column. `pickem.js` is the reference. Set `layout: 'show'` and fill in:
+business line, up to five key facts, a carousel of real screens, up to five
+insights, and a hand-off for a recruiter's AI assistant. Little text, on the
+home page's column. `pickem.js` is the reference. Set `layout: 'show'` and fill in:
 
 ```js
 const study = {
@@ -57,6 +57,7 @@ const study = {
     { kind: 'themes', frame: 'phone', width, height, options: [{ src, label, alt }, { ... }], caption },
     { kind: 'placeholder', frame: 'phone', width, height, alt, caption },   // caption holds [TODO]
   ],
+  insights: [{ title, text }],              // optional, up to 5: why it went this way. No full stop on title
 };
 ```
 

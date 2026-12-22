@@ -34,6 +34,13 @@
 - **Pick’em, designed alongside the system.** Pick’em, a fantasy product designed alongside the system, in the F12 green theme.
   - Image: https://portfolio-slot.vercel.app/instrument/media/pickem/theme-f12.webp
 
+## What shaped it
+
+- **It started with a merger.** Fantasy, sportsbook and casino each had their own tech stack, so I had to make the case for one system first.
+- **Fewer colour tokens.** We began with too many. Two rounds of cuts brought them down to 44.
+- **Shared colours weren’t enough.** Fields and buttons still drifted from screen to screen, so we defined shared patterns for them.
+- **Agents did the repetitive part.** Figma agents swapped the shared patterns into every finished screen, in a couple of sprints.
+
 ## Author
 
 Eduardo de Souza, Product Designer at Poligon. Ireland / Remote Europe.

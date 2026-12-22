@@ -20,7 +20,7 @@ const casino = {
   /* Up to 5. icon: goal, live, role, brand or result (js/views/show.js). */
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Let operators run their own lobby' },
-    { icon: 'live', label: 'Status', value: 'Working component demo, not launched' },
+    { icon: 'live', label: 'Status', value: 'Working React demo, not launched' },
     { icon: 'role', label: 'My role', value: 'Led two designers, designed it hands-on, reviewed the back office' },
     { icon: 'brand', label: 'Built as', value: 'One template, any operator’s brand' },
   ],
@@ -57,6 +57,14 @@ const casino = {
     { kind: 'placeholder', frame: 'phone', width: 540, height: 1062,
       alt: 'Recording of the casino lobby in the working demo',
       caption: 'The lobby in motion [TODO]' },
+  ],
+
+  /* What shaped it: up to 5, below the carousel. The why, not the what. */
+  insights: [
+    { title: 'Breaking up the wall of thumbnails', text: 'Most casino lobbies are an endless grid of games. Widgets such as video, jackpots and a top 10 give the page rhythm.' },
+    { title: 'Separate searches for casino and sports', text: 'People look for a game and a match in different ways, so we split the search. It also helps results load faster.' },
+    { title: 'Desk research set the direction', text: 'Testing with players was hard in this market, so we studied other casino products, chosen for the quality of their design.' },
+    { title: 'One component at a time', text: 'We worked in sprints, mostly in Figma, and a developer built every component in React with Claude Code.' },
   ],
 };
 

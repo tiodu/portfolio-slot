@@ -68,6 +68,15 @@ const pickem = {
       alt: 'Predict 6 on a phone: a countdown, then a score picker for each match.',
       caption: 'Same system, free game: Predict 6' },
   ],
+
+  /* What shaped it: up to 5, below the carousel. The why, not the what. */
+  insights: [
+    { title: 'Designed for people new to betting', text: 'Our instinct, shaped by conversations with industry leaders, was that a simpler game is an easier first step than a sportsbook.' },
+    { title: 'From blank page to live product', text: 'With no earlier version to build on, I led the design from the first screens to launch with F12 in Brazil.' },
+    { title: 'Star players work like brands', text: 'People recognise them at a glance, so every card leads with the athlete.' },
+    { title: 'Jerseys solved the copyright problem', text: 'Where player photos weren’t an option, cards show vector jerseys, drawn in-house by my team under my direction.' },
+    { title: 'Built alongside the design system', text: 'Both were designed at the same time, and two free games now use the same parts.' },
+  ],
 };
 
 export default pickem;

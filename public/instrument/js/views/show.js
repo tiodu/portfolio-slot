@@ -69,6 +69,13 @@ export function renderShow(d, studies, index) {
       </div>
     </section>
 
+    ${d.insights ? `<section class="insights" aria-labelledby="insights-h" data-reveal>
+      <h2 id="insights-h">What shaped it</h2>
+      <ul role="list">
+        ${d.insights.map((it) => `<li><strong>${rich(it.title)}.</strong> ${rich(it.text)}</li>`).join('\n        ')}
+      </ul>
+    </section>` : ''}
+
     <section class="handoff" aria-labelledby="handoff-h" data-reveal>
       <h2 id="handoff-h">Hiring, and short on time?</h2>
       <p>Give this case study to your AI assistant. It comes with a prompt that asks for a five-point summary and interview questions.</p>
