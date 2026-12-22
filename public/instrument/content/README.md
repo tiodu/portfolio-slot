@@ -35,3 +35,38 @@ with `#/work/<slug>`.
 Media: `media/<slug>/`, WebP, 1600 px wide at most, 200 KB or less each.
 Give `width` and `height` so the page does not jump while images load.
 Clips: MP4 or WebM, no audio, 8 s or less, 1.5 MB or less, with a poster.
+
+## The show layout
+
+The structure for every case study from 22 Dec 2026: the reel number, one
+business line, up to five key facts, a carousel of real screens, and a
+hand-off for a recruiter's AI assistant. Little text, on the home page's
+column. `pickem.js` is the reference. Set `layout: 'show'` and fill in:
+
+```js
+const study = {
+  layout: 'show',
+  title,                                    // short: "Pick'em"
+  summary,                                  // plain text, about the business, two lines at most
+  role, company, team,                      // for the .md only
+  link: { href, label },                    // optional
+  facts: [{ icon, label, value }],          // up to 5; icon: goal | live | role | brand | result
+  shots: [                                  // the carousel, in order, strongest first
+    { kind: 'image', src, width, height, alt, caption },
+    { kind: 'video', src, poster, width, height, alt, caption },
+    { kind: 'themes', frame: 'phone', width, height, options: [{ src, label, alt }, { ... }], caption },
+    { kind: 'placeholder', frame: 'phone', width, height, alt, caption },   // caption holds [TODO]
+  ],
+};
+```
+
+- `frame`: `'phone'` or `'card'` puts the shot on a panel with air around it.
+  Leave it out for wide shots. `fit: 'contain'` keeps a wide screen whole on
+  phones. `white: true` for media recorded on white.
+- Captions: 42 characters at most, the build fails over that.
+- `themes` takes exactly two options, one per page.
+- `alt` says what is on screen in full: the .md uses it as the description.
+- `npm run site` writes `work/<slug>.html` and `work/<slug>.md`. Anything
+  with `[TODO]` shows on the page and is left out of the .md. Never edit
+  those two by hand.
+- No code needed for a new study: one content file and its media.

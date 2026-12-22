@@ -2,7 +2,8 @@
  * Writes everything machines read, from site.mjs and the site's own content:
  * - the head block (with the analytics script) and the prerendered lists inside the hand-written pages
  *   (between <!-- gen:x --> markers, everything else is left alone);
- * - work/<slug>.html, a plain page per case study with its own head;
+ * - work/<slug>.html, a plain page per case study with its own head, and
+ *   work/<slug>.md for the ones on the show layout;
  * - llms.txt, robots.txt and sitemap.xml at the site root.
  *
  * Runs before every `npm run build`, so it cannot drift from the content.
@@ -12,6 +13,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "nod
 import { resolve } from "node:path";
 import { BASE, ORIGIN, pages, person } from "./site.mjs";
 import { cases, lists, more, prerendered, renderCase, sideProjects, writing } from "./content.mjs";
+import { toMarkdown } from "./markdown.mjs";
 
 const pub = resolve(import.meta.dirname, "../../public");
 const dir = resolve(pub, "instrument");
@@ -106,17 +108,18 @@ for (const p of pages) {
 // --------------------------------------------------- one page per case study
 const template = readFileSync(resolve(import.meta.dirname, "case-page.html"), "utf8");
 mkdirSync(resolve(dir, "work"), { recursive: true });
-for (const f of readdirSync(resolve(dir, "work"))) if (f.endsWith(".html")) rmSync(resolve(dir, "work", f));
+for (const f of readdirSync(resolve(dir, "work"))) if (/\.(html|md)$/.test(f)) rmSync(resolve(dir, "work", f));
 
-for (const p of work) {
-  const { index, next, styles, slug } = p.study;
-  const body = renderCase(index)
+/* The case view, as rendered for home.html, turned into a page of its own. */
+function plainPage(html, next) {
+  return html
     // This page sits one folder deeper than home.html.
     .replace(/\b(src|poster)="media\//g, '$1="../media/')
+    .replace(/href="work\//g, 'href="')
     // Hash routes become plain links.
     .replace(/href="#\/work\/([\w-]+)"/g, 'href="$1.html"')
     .replace('href="#work"', 'href="../home.html#work"')
-    // Clips need a play button until case-page.js takes over.
+    // Clips need a play button until the page's script takes over.
     .replaceAll("<video ", "<video controls ")
     // There is no machine on this page, so the last button is a link.
     .replace(/<button type="button" class="pull-again"[\s\S]*?<\/button>/,
@@ -124,7 +127,14 @@ for (const p of work) {
         <span class="pa-label">Next case study</span>
         <span class="pa-next mono">${next.n}, ${next.title}</span>
       </a>`);
+}
+
+for (const p of work) {
+  const { index, next, styles, slug } = p.study;
+  const body = plainPage(renderCase(index), next);
+  if (p.study.show) writeFileSync(resolve(dir, `work/${slug}.md`), toMarkdown({ ...p.study.show, slug }, { base: BASE, author: person }));
   const fill = {
+    markdown: p.study.show ? `<link rel="alternate" type="text/markdown" href="${slug}.md">\n  ` : "",
     head: head(p, [caseNode(p), personNode]),
     styles: styles ? `<link rel="stylesheet" href="../${styles}">` : "",
     slug, body,
@@ -161,7 +171,7 @@ Previously ${person.previously}.
 
 ## Case studies
 
-${work.map((w) => line(w.study.title, `${BASE}/${w.file}`, w.description)).join("\n")}
+${work.map((w) => line(w.study.title, `${BASE}/${w.study.show ? w.file.replace(".html", ".md") : w.file}`, w.description)).join("\n")}
 
 ## More work
 

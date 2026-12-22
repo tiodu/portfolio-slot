@@ -8,6 +8,7 @@
 import { studies, awards, TODO } from '../content.js';
 import { dur, cssEase } from '../tokens.js';
 import { animate } from '../motion.js';
+import { renderShow, wireShow } from './show.js';
 
 /* Per-study detail files: content/<slug>.js, one per case, owned by that
    case. Loaded once at start (top-level await), so the template stays
@@ -198,10 +199,20 @@ function wireMedia(root) {
   clips.forEach((v) => io.observe(v));
 }
 
-export function wireCase(root) { wireMedia(root); wireJumps(root); }
+export function wireCase(root) {
+  const show = root.querySelector('.show');
+  if (show) { wireShow(show); return; }
+  wireMedia(root);
+  wireJumps(root);
+}
 
 export function renderCase(index) {
   const s = studies[index];
+  if (details[s.slug]?.layout === 'show') {
+    // The caller puts this in the page right after we return: wire it then.
+    queueMicrotask(() => { const el = document.querySelector('.show'); if (el) wireShow(el); });
+    return renderShow(details[s.slug], studies, index);
+  }
   if (details[s.slug]) return renderDetail(s, details[s.slug], index);
   const next = studies[(index + 1) % studies.length];
   const awardsBlock = s.awards ? `

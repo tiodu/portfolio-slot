@@ -1,198 +1,72 @@
 /*
  * Pick'em, case study 01. Eduardo owns this copy: edit freely.
- * Facts come from his live case study (eduardodesouza.me, Dec 2026).
- * Nothing here is invented: gaps are [TODO]. Block types: see README.md.
+ * Show-first layout: see "The show layout" in README.md.
+ * Nothing here is invented: gaps are [TODO]. The opening line and the goal
+ * are Eduardo's words (22 Dec 2026), tidied.
  */
-const M = 'media/pickem/';
-
-/* Pizza Logic, drawn: eight layers, darkest at the bottom. The swatches
-   are the Radix Mauve dark scale with the purple accent, for
-   illustration only. */
-const layers = [
-  ['08', 'Overlay'], ['07', 'Accent'], ['06', 'Icon &amp; Text'], ['05', 'High Contrast'],
-  ['04', 'Elevated'], ['03', 'Surface'], ['02', 'Base'], ['01', 'Background'],
-];
-const pizza = `
-<figure class="pz">
-  <div class="pz-stack" aria-hidden="true">
-    ${layers.map(([n], i) => `<span class="pz-layer" style="--i:${7 - i}" data-n="${n}"></span>`).join('')}
-  </div>
-  <ol class="pz-key" reversed>
-    ${layers.map(([n, name]) => `<li><span class="pz-n">${n}</span><span class="pz-name">${name}</span></li>`).join('')}
-  </ol>
-  <figcaption>The eight Pizza Logic layers, from the bottom up. Each one steps a level lighter than the one under it. Swatches are illustrative, from the Radix Mauve dark scale.</figcaption>
-</figure>`;
-
-/* Launch, as a path rather than dates: the dates are a gap. */
-const path = `
-<ol class="pk-path">
-  <li><span class="pk-step">01</span><strong>Benchmark</strong><span>DraftKings Pick 6, PrizePicks, Underdog Fantasy</span></li>
-  <li><span class="pk-step">02</span><strong>Design and playtest</strong><span>Screen by screen, tested internally</span></li>
-  <li class="is-live"><span class="pk-step">03</span><strong>Live with F12</strong><span>Brazil, as Chute Certo</span></li>
-  <li><span class="pk-step">04</span><strong>Next operators</strong><span>Manat365, Poligon, SpinPokio</span></li>
-</ol>`;
+const P = 'media/pickem/';
+const F = 'media/free-to-play/';
 
 const pickem = {
-  title: "WA Fantasy Pick'em",
-  summary: 'A white-label Pick\'em engine any sportsbook can plug in and make its own. I led the design, from the first benchmark to the launch in Brazil.',
+  layout: 'show',
+  title: 'Pick’em',
+  summary: 'An acquisition tool for sportsbooks. People new to betting get an easy way in: one player, one number, More or Less.',
   role: 'Product Design Manager',
-  year: '2024',
-  team: '3 designers, 1 PM, 6 engineers',
-  platform: 'B2B white label, delivered as an iFrame through casino aggregators',
-  scope: 'UX direction, design system architecture, internal playtesting and iteration',
-  styles: 'css/cases/pickem.css',
-  links: [
-    { href: 'https://f12.bet.br/modules/pickem/', label: 'See it live: F12 Chute Certo' },
-    { href: 'https://affpapa.com/affpapa-awards-2024/sports-provider-of-the-year/', label: 'Sports Provider of the Year 2024' },
+  team: '3 designers, 1 product manager, 6 engineers',
+  company: 'WA Technology',
+  link: { href: 'https://f12.bet.br/modules/pickem/', label: 'See it live' },
+
+  /* Up to 5. icon: goal, live, role, brand or result (js/views/show.js). */
+  facts: [
+    { icon: 'goal', label: 'Goal', value: 'Bring in new sportsbook players' },
+    { icon: 'live', label: 'Live', value: 'With F12 in Brazil, since late 2025' },
+    { icon: 'role', label: 'My role', value: 'Design lead, from zero to launch' },
+    { icon: 'brand', label: 'Built as', value: 'White label, any operator’s brand' },
+    { icon: 'result', label: 'Result', value: '[TODO] after launch' },
   ],
 
-  cover: {
-    size: 'page',
-    src: `${M}promo.mp4`, poster: `${M}promo.webp`, width: 1280, height: 720,
-    alt: 'Pick\'em on a phone: player cards with More and Less buttons, turning in 3D.',
-  },
-
-  sections: [
-    {
-      type: 'stats',
-      items: [
-        { value: '9', label: 'months, from benchmark to launch' },
-        { value: '84 → 44', label: 'tokens to theme a new operator, after the reduction Pick\'em started' },
-        { value: '4', label: 'operators: F12 live, three more in the pipeline' },
-        { value: '2024', label: 'Sports Provider of the Year, AffPapa' },
+  /* The carousel, in order. fit: 'contain' keeps a wide screen whole. */
+  shots: [
+    { kind: 'video', src: `${P}promo.mp4`, poster: `${P}promo.webp`, white: true, width: 1280, height: 720,
+      alt: 'Pick’em on a phone turning in 3D: player cards with More and Less buttons, then the lineup.',
+      caption: 'One card, one player, one question' },
+    { kind: 'video', frame: 'phone', src: `${P}player-select.mp4`, poster: `${P}player-select.webp`, width: 540, height: 1062,
+      alt: 'Picking basketball players from the board. Each More or Less adds a pick, and the bar at the bottom goes from 12x to 20x to 40x.',
+      caption: 'Every pick raises the top payout' },
+    { kind: 'video', frame: 'phone', src: `${P}bet-option.mp4`, poster: `${P}bet-option.webp`, width: 540, height: 1062,
+      alt: 'The lineup screen, switching between Power Play, where all three picks must be correct, and Flex Play, where two of three is enough.',
+      caption: 'Flex Play forgives a miss' },
+    { kind: 'themes', frame: 'phone', width: 360, height: 632,
+      options: [
+        { src: `${P}theme-default.webp`, label: 'Default', alt: 'Pick’em in the default purple theme.' },
+        { src: `${P}theme-f12.webp`, label: 'F12', alt: 'The same Pick’em screen in the F12 green theme.' },
       ],
-    },
-
-    {
-      type: 'text', anchor: 'context', toc: 'Context', heading: 'Context',
-      lead: 'Sportsbooks were built for a different fan.',
-      body: [
-        'Most were designed for desktop, for experienced bettors, and for markets priced in decimal odds. The modern fan follows LeBron or Messi rather than a team, and they were largely ignored.',
-        'B2C disruptors like Underdog Fantasy and PrizePicks had shown that one binary choice, More or Less, could bring in an entirely new audience. No B2B version existed. Our opportunity was the first white-label Pick\'em engine that any operator could plug in and own.',
-      ],
-    },
-    {
-      type: 'video', size: 'column', frame: 'phone',
-      src: `${M}navigation.mp4`, poster: `${M}navigation.webp`, width: 540, height: 1136,
-      alt: 'Screen recording of Pick\'em on a phone: scrolling the board, switching sports, opening a player.',
-      caption: 'General navigation: the board, sports tabs and player cards.',
-    },
-
-    {
-      type: 'text', anchor: 'benchmark', toc: 'Benchmark', heading: 'Benchmark',
-      lead: 'Learn from the B2C leaders, then build the B2B version.',
-      body: [
-        'We ran a competitive analysis of the leading B2C products. DraftKings Pick 6 shaped our navigation and the hierarchy of the player card. PrizePicks had perfected the high-velocity bet slip: fast, frictionless, hard to put down.',
-        'We did not copy either. We kept what worked and designed a version native to B2B: fully themeable, and delivered as an iFrame through the casino aggregators operators already use.',
-      ],
-    },
-    {
-      type: 'image', size: 'wide', src: `${M}benchmark.webp`, width: 1145, height: 606,
-      alt: 'Reference screens from DraftKings Pick 6, PrizePicks and Underdog Fantasy, side by side.',
-      caption: 'Reference screens: DraftKings Pick 6, PrizePicks and Underdog Fantasy.',
-    },
-
-    {
-      type: 'text', anchor: 'iteration', toc: 'Iteration', heading: 'Design iteration',
-      lead: 'A game at every touchpoint, never a financial product.',
-      body: [
-        'Several sprints of exploration, internal playtesting and iteration followed. We built the library screen by screen: player cards, bet slips, multiplier displays, outcome states. Each component was tested internally before we moved to the next.',
-      ],
-    },
-    {
-      type: 'pair',
-      items: [
-        { src: `${M}player-select.mp4`, poster: `${M}player-select.webp`, width: 540, height: 1062, frame: 'phone',
-          alt: 'Screen recording: picking basketball players from the board.', caption: 'Picking players: one tap per card.' },
-        { src: `${M}bet-option.mp4`, poster: `${M}bet-option.webp`, width: 540, height: 1062, frame: 'phone',
-          alt: 'Screen recording: the entry slip, choosing between Power Play and Flex Play and setting a stake.', caption: 'The entry slip: Power Play or Flex Play, then the stake.' },
-      ],
-    },
-    {
-      type: 'image', size: 'full', src: `${M}library.webp`, width: 1600, height: 900,
-      alt: 'The Pick\'em component library on a dark canvas: player cards, More and Less buttons, entry slips, Power Play and Flex Play panels.',
-      caption: 'The library: player cards, slips, multipliers and outcome states, on the purple default theme.',
-    },
-
-    {
-      type: 'list', anchor: 'decisions', toc: 'Decisions', heading: 'Key decisions',
-      items: [
-        { title: 'White label from day one',
-          body: 'Pick\'em was a B2B product, so it had to wear any operator\'s brand. Multi-brand scale was a requirement, not a later phase.' },
-        { title: 'Radix colours, Mauve neutrals, one purple accent',
-          body: 'We built on Radix UI colours, with Mauve as the neutral base and purple as the primary accent, so every theme started from an accessible scale.' },
-        { title: 'Pizza Logic for depth',
-          body: 'The interface stacks layers, panels and drawers. We gave depth one rule, so contrast held on every brand. More below.' },
-        { title: 'Delivered as an iFrame',
-          body: 'Shipping through the casino aggregators operators already used meant no new integration for them to build.' },
-      ],
-    },
-
-    {
-      type: 'text', anchor: 'pizza-logic', toc: 'Pizza Logic', heading: 'Pizza Logic',
-      lead: 'The bottom layer is the darkest. Each topping is one step lighter.',
-      body: [
-        'Pick\'em has many overlapping layers, panels and drawers. To keep depth and contrast consistent on any white-label theme, we coined Pizza Logic: the bottom layer uses the darkest Radix surface tokens, and each component stacked on top steps one level lighter up the scale. WCAG-compliant contrast at every depth, on every brand.',
-      ],
-    },
-    { type: 'html', wide: true, html: pizza },
-    {
-      type: 'pair',
-      items: [
-        { src: `${M}theme-default.webp`, width: 360, height: 632, frame: 'phone',
-          alt: 'Pick\'em in the default purple theme: soccer player cards with More and Less buttons.', caption: 'Default theme, purple accent.' },
-        { src: `${M}theme-f12.webp`, width: 360, height: 632, frame: 'phone',
-          alt: 'The same screen in the F12 green theme.', caption: 'The same screen, themed for F12.' },
-      ],
-    },
-
-    {
-      type: 'text', anchor: 'tokens', toc: 'Tokens', heading: 'Token architecture',
-      lead: 'Pick\'em made the token problem impossible to ignore.',
-      body: [
-        'Our first framework needed 84 tokens to style a new white label. The complexity Pick\'em added became the catalyst for a token reduction I led across the company, down to a 44-token semantic layer that supports fast operator onboarding without breaking.',
-        '<a href="#/work/belloa-design-system">Read the Belloa Design System case study →</a>',
-      ],
-    },
-    {
-      type: 'video', size: 'wide',
-      src: `${M}desktop.mp4`, poster: `${M}desktop.webp`, width: 1280, height: 720,
-      alt: 'Screen recording of Pick\'em on desktop: the board with the entry slip docked on the right.',
-      caption: 'The same system on desktop, slip docked to the right.',
-    },
-
-    {
-      type: 'text', anchor: 'launch', toc: 'Launch', heading: 'Launch',
-      lead: 'First live with F12 in Brazil, as Chute Certo.',
-      body: [
-        'F12, our main Brazilian client, struggled to move casino players into its sportsbook: a 5% drop in that cross-sell funnel. Chute Certo was built to bridge it: familiar enough for casino players, engaging enough to keep them.',
-        'With the foundation live, Pick\'em moved into the pipeline for Manat365 in Azerbaijan, Poligon in Turkey and SpinPokio in Australia.',
-      ],
-    },
-    { type: 'html', wide: true, html: path },
-    {
-      type: 'image', size: 'column', src: `${M}ice.webp`, width: 800, height: 600,
-      alt: 'The WA Technology booth at the ICE convention, seen from above an escalator, with Pick\'em on the screens.',
-      caption: 'Pick\'em on the WA Technology booth at ICE.',
-    },
-
-    {
-      type: 'text', anchor: 'outcome', toc: 'Outcome', heading: 'Outcome',
-      lead: 'Sports Provider of the Year 2024, at the AffPapa awards.',
-      body: [
-        'The award belongs to a cross-functional team: designers, engineers and product leads working closely for nine months. My part ran across the whole lifecycle, from the first UX direction and the design system architecture to internal playtesting and iteration.',
-        '[TODO] Results after launch, if you can share them: cross-sell, entries or retention on Chute Certo.',
-      ],
-    },
-    {
-      type: 'pair',
-      items: [
-        { src: `${M}filters.mp4`, poster: `${M}filters.webp`, width: 540, height: 1062, frame: 'phone',
-          alt: 'Screen recording: filtering the board by competition and team.', caption: 'Filters by competition and team.' },
-        { src: `${M}open-entries.mp4`, poster: `${M}open-entries.webp`, width: 540, height: 1062, frame: 'phone',
-          alt: 'Screen recording: the list of open entries with stakes and potential payouts.', caption: 'Open entries, tracked in one list.' },
-      ],
-    },
+      caption: 'Same screen, any operator’s brand' },
+    { kind: 'video', src: `${P}desktop.mp4`, poster: `${P}desktop.webp`, white: true, fit: 'contain', width: 1280, height: 720,
+      alt: 'Pick’em on desktop: the board of player cards with the lineup docked on the right.',
+      caption: 'On desktop, the lineup docks to the right' },
+    { kind: 'video', frame: 'phone', src: `${P}open-entries.mp4`, poster: `${P}open-entries.webp`, width: 540, height: 1062,
+      alt: 'The list of open entries. One opens to show each player’s progress towards the number.',
+      caption: 'Open an entry to follow each player' },
+    { kind: 'video', frame: 'phone', src: `${P}filters.mp4`, poster: `${P}filters.webp`, width: 540, height: 1062,
+      alt: 'Opening the filters and choosing a match from a list grouped by competition.',
+      caption: 'Filter by match or team' },
+    { kind: 'image', src: `${P}library.webp`, width: 1600, height: 900,
+      alt: 'The Pick’em component library on a dark canvas: player cards, More and Less buttons, entry slips, Power Play and Flex Play panels.',
+      caption: 'The component library behind it' },
+    { kind: 'placeholder', frame: 'phone', width: 540, height: 1062,
+      alt: 'Recording of Chute Certo on F12’s live site',
+      caption: 'Chute Certo, live on F12 [TODO]' },
+    { kind: 'image', src: `${P}ice.webp`, width: 800, height: 600,
+      alt: 'The WA Technology booth at the ICE convention, seen from an escalator, with Pick’em on the screens.',
+      caption: 'On the WA Technology booth at ICE' },
+    { kind: 'video', frame: 'card', src: `${F}reveal.webm`, poster: `${F}reveal-poster.webp`, width: 720, height: 780,
+      alt: 'Player Reveals athlete cards scrolling past, each with a kit, a name, a club and a country.',
+      caption: 'Same system, free game: Player Reveals' },
+    // predict6-results.webp is left out: it shows other studios' slot artwork.
+    { kind: 'image', frame: 'phone', src: `${F}predict6-entry.webp`, width: 510, height: 1011,
+      alt: 'Predict 6 on a phone: a countdown, then a score picker for each match.',
+      caption: 'Same system, free game: Predict 6' },
   ],
 };
 

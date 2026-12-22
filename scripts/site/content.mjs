@@ -38,7 +38,7 @@ const cases = await Promise.all(studies.map(async (s, i) => {
   const detail = (await js(`content/${s.slug}.js`)).default;
   return {
     ...s, title: detail.title ?? s.title, description: plain(detail.summary ?? s.summary),
-    styles: detail.styles, index: i, next: studies[(i + 1) % studies.length],
+    styles: detail.styles, show: detail.layout === "show" ? detail : null, index: i, next: studies[(i + 1) % studies.length],
   };
 }));
 

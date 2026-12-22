@@ -1,0 +1,116 @@
+/*
+ * Show-first case page (layout: 'show'). Tokens only.
+ *
+ * Concept: one height, many widths. Every slide shares --reel-h, and its
+ * width follows from its own aspect ratio, so phones, desktops and photos
+ * sit in one row without cropping the interface.
+ */
+.show {
+  --reel-h: clamp(22rem, 54svh, 34rem); --reel-pad: 1rem;
+  /* Half of what is left outside the home page's column, never less than
+     its padding: everything lines up on this edge. */
+  --edge: max(var(--col-pad), calc((100% - var(--column)) / 2));
+  padding: calc(var(--s-5) + var(--s-2)) 0 0;
+}
+.show > * { margin-inline: var(--edge); }
+/* The back button joins the column, and scrolls away with this short page. */
+body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), calc((100% - var(--column)) / 2)); }
+
+/* ---------------------------------------------------------------- hero */
+.show .show-hero {
+  grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-2);
+  grid-template-areas: "num title" "summary summary" "links links";
+  padding: 0 0 var(--s-2); border-bottom: 0;
+}
+.show .cs-numeral { font-size: clamp(6.5rem, 5.5rem + 2vw, 7.5rem); }
+.show .cs-title { font-size: clamp(2.25rem, 2rem + 1vw, 3rem); padding-bottom: 1rem; }
+.show .cs-summary { font-size: 1.125rem; line-height: 1.4; max-width: none; padding-bottom: 0; text-wrap: pretty; }
+.show-links { grid-area: links; }
+.show-links a, .handoff a {
+  display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px;
+  text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+:is(.show-links, .handoff) a:hover { text-decoration-thickness: 2px; }
+
+/* --------------------------------------------------------------- facts
+   A spec sheet: icon, label, value on one row. */
+.show-facts { display: grid; gap: 0.6rem; padding: var(--s-2) 0; border-block: 1px solid var(--rule); }
+.show-facts > div { display: grid; grid-template-columns: 20px 4rem minmax(0, 1fr); gap: 0 0.6rem; }
+.show-facts dt { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; }
+.show-facts dd { font-size: 0.9375rem; font-weight: 500; line-height: 1.35; }
+
+/* ------------------------------------------------------------- hand-off */
+.handoff { margin-top: var(--s-4); padding: var(--s-3); border-radius: 10px; background: var(--paper-2); }
+.handoff h2 { font: 500 1rem / 1.4 var(--font-body); }
+.handoff p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+.handoff-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin-top: var(--s-2); font-size: 0.9375rem; }
+.handoff-copy {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1rem;
+  border: 0; border-radius: 999px; background: var(--button-fill); color: var(--button-ink); font-weight: 500; cursor: pointer;
+}
+.handoff-copy:hover { background: var(--button-hover); }
+.handoff .handoff-note:not(:empty) { margin-top: var(--s-1); color: var(--ink); }
+
+/* ------------------------------------------------------------ carousel
+   The track runs edge to edge; its padding puts the first slide back on
+   the page's grid, and scroll-padding makes every slide snap there. */
+.show > .reel { margin: var(--s-2) 0 0; }
+.reel-bar { margin-inline: var(--edge); display: flex; align-items: center; gap: 0.25rem; margin-bottom: var(--s-1); }
+.reel-progress { flex: 1; height: 2px; margin-right: var(--s-2); background: var(--rule); overflow: hidden; }
+.reel-progress span { display: block; height: 100%; background: var(--ink); transform: scaleX(0.2); transform-origin: 0 50%; }
+.reel-btn {
+  display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 0.875rem; cursor: pointer;
+}
+.reel-btn:hover { background: var(--paper-2); }
+.reel-btn[aria-disabled="true"] { color: var(--ink-2); opacity: 0.45; cursor: default; background: none; }
+.reel-play { padding: 0 0.75rem; min-width: 4.25rem; color: var(--ink-2); }
+
+.reel-track {
+  position: relative; display: flex; gap: var(--s-2); margin: 0;
+  padding-inline: var(--edge); scroll-padding-inline: var(--edge) 0;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.reel-track::-webkit-scrollbar { display: none; }
+.reel-track:focus-visible { outline-offset: -3px; }
+
+.shot { flex: none; display: grid; gap: var(--s-1); scroll-snap-align: start; }
+.shot figcaption { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; white-space: nowrap; }
+.shot-stage { height: var(--reel-h); overflow: hidden; border-radius: 10px; background: var(--paper-2); }
+.shot-media { position: relative; height: 100%; }
+.shot-media :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Wide shots stay inside the window; on a phone that crops their sides. */
+.is-wide .shot-stage { width: min(calc(var(--reel-h) * var(--r)), calc(100vw - 2 * var(--col-pad))); }
+.is-whole .shot-media :is(img, video) { object-fit: contain; }
+
+:is(.is-phone, .is-card) .shot-stage { display: grid; place-items: center; padding: var(--reel-pad); }
+:is(.is-phone, .is-card) .shot-media { overflow: hidden; aspect-ratio: var(--r); }
+.is-phone .shot-media { height: calc(var(--reel-h) - 2 * var(--reel-pad)); border-radius: 20px; background: var(--paper); box-shadow: 0 0 0 1px var(--rule); }
+.is-card .shot-media { height: auto; width: calc((var(--reel-h) - 2 * var(--reel-pad)) * 0.6); border-radius: 10px; }
+
+/* Clips recorded on white: multiply drops the white into the panel. In
+   dark mode there is nothing to multiply with, so the white stays. */
+:root:not([data-theme="dark"]) .is-white .shot-media { mix-blend-mode: multiply; }
+:root[data-theme="dark"] .is-white .shot-stage { background: #fff; }
+
+.shot-gap { height: 100%; border-radius: inherit; border: 1px dashed color-mix(in srgb, var(--accent-ink) 55%, transparent); }
+
+/* -------------------------------------------------------- theme switch */
+.themes { height: 100%; margin: 0; padding: 0; border: 0; }
+.themes img { position: absolute; inset: 0; transition: opacity 240ms var(--ease-standard); }
+.themes input:nth-of-type(1):checked ~ img:nth-of-type(2),
+.themes input:nth-of-type(2):checked ~ img:nth-of-type(1) { opacity: 0; }
+.themes-pick {
+  position: absolute; left: 50%; bottom: 4.25rem; transform: translateX(-50%);
+  display: flex; padding: 3px; border-radius: 999px; background: #fff; color: #141414; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+.themes-pick label { display: grid; place-items: center; min-height: 38px; padding: 0 0.9rem; border-radius: 999px; font-size: 0.875rem; white-space: nowrap; cursor: pointer; }
+.themes input:nth-of-type(1):checked ~ .themes-pick label:nth-child(1),
+.themes input:nth-of-type(2):checked ~ .themes-pick label:nth-child(2) { background: #141414; color: #fff; }
+.themes:has(input:focus-visible) .themes-pick { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.show .cs-foot { margin-top: var(--s-4); padding: var(--s-3) 0 var(--s-5); }
+.show .pa-label { font-size: 2.25rem; }
+
+@media (prefers-reduced-motion: reduce) { .themes img { transition: none; } }
