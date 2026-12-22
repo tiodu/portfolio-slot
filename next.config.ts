@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
       { source: "/", destination: "/instrument/home.html", permanent: false },
       // Free to Play is now part of the Pick'em page.
       { source: "/instrument/work/free-to-play.html", destination: "/instrument/work/pickem.html", permanent: false },
+      // RoadReady moved off the machine, to More work on the home page.
+      { source: "/instrument/work/road-ready.html", destination: "/instrument/home.html", permanent: false },
     ];
   },
 

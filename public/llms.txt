@@ -10,12 +10,13 @@ Previously Product Design Manager at WA Technology and at FIM.
 
 - [Pick’em](https://portfolio-slot.vercel.app/instrument/work/pickem.md): An acquisition tool for sportsbooks. People new to betting get an easy way in: one player, one number, More or Less.
 - [Sportsbook](https://portfolio-slot.vercel.app/instrument/work/sportsbook.md): A sportsbook template for betting operators, built around live betting: find a match, read the odds, place the bet, track it.
-- [RoadReady](https://portfolio-slot.vercel.app/instrument/work/road-ready.html): A trust-first marketplace for Irish learner drivers and their instructors. I led the brand and the product design, from the first logo sketch to a Vue.js build that went live in three months.
+- [Casino](https://portfolio-slot.vercel.app/instrument/work/casino.md): A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.
 - [Belloa Design System](https://portfolio-slot.vercel.app/instrument/work/belloa-design-system.md): One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator’s brand.
 
 ## More work
 
 - [Belloa Back Office Redesign](https://portfolio-slot.vercel.app/instrument/home.html#more): Back office for staff and operators, 2024–2025
+- [RoadReady](https://portfolio-slot.vercel.app/instrument/home.html#more): Brand and marketplace for learner drivers in Ireland, 2024
 
 ## Side projects
 

@@ -1,0 +1,40 @@
+# Casino: case study by Eduardo de Souza
+
+> A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.
+
+## Key facts
+
+- Goal: Let operators run their own lobby
+- Status: Working component demo, not launched
+- My role: Led two designers, designed it hands-on, reviewed the back office
+- Built as: One template, any operator’s brand
+- Title: Product Design Manager
+- Company: WA Technology
+- Team: 2 designers, 1 product owner, 1 developer
+- Page: https://portfolio-slot.vercel.app/instrument/work/casino.html
+
+## Screens
+
+- **Every widget opens with the same header.** Two lobby widgets, one above the other: a video spotlight with three games beside it, then a numbered top 10 row. Both open with the same header, a title and two arrows.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/spotlight.webp
+- **Same lobby, any operator’s brand.** The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row. The same lobby in a yellow and purple theme.
+  - Teal: https://portfolio-slot.vercel.app/instrument/media/casino/theme-teal.webp
+  - Yellow: https://portfolio-slot.vercel.app/instrument/media/casino/theme-yellow.webp
+- **Game rows come in five shapes.** Two game rows on desktop: a single line of square tiles, then a double line. The design has five row shapes: single and double square, single and double wide, and vertical.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/rows.webp
+- **Jackpots get a widget of their own.** The jackpots widget: a colour card for each game studio, with the top prize and three games on it.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/jackpots.webp
+- **Two searches: “olym” finds games here.** Casino search on a phone. Typing “olym” shows a grid of games only, drawn as grey tiles. One search for the whole site would mix Gates of Olympus, a slot, with Olympique Marseille, a football club.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-casino.webp
+- **Sports search finds matches and leagues.** Sportsbook search on a phone. Typing “Galatasaray” shows their next match with its odds, then three competitions.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-sports.webp
+- **Filters explain volatility in plain words.** The game filter on a phone, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/filter.webp
+
+## Author
+
+Eduardo de Souza, Product Designer at Poligon. Ireland / Remote Europe.
+
+- X: https://x.com/tiodu
+- GitHub: https://github.com/tiodu
+- LinkedIn: https://www.linkedin.com/in/eduardo-de-souza-74643231/
