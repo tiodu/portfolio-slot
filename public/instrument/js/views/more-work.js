@@ -13,7 +13,7 @@
 import { more, writing } from '../more-work.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const img = ({ src, alt }, cls = '') => `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" width="1200" height="750" loading="lazy" decoding="async">`;
+const img = ({ src, alt, width = 1200, height = 750 }, cls = '') => `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async">`;
 
 const fmtDate = (iso) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   .format(new Date(`${iso}T00:00:00Z`));
@@ -55,13 +55,14 @@ function detailBody(w) {
         ${d.phases.map((p, i) => `
           <li class="phase">
             <p class="phase-head"><span class="phase-n mono" aria-hidden="true">0${i + 1}</span>
-              <span class="phase-name">${esc(p.name)}</span><span class="phase-when">${esc(p.when)}</span></p>
+              <span class="phase-name">${esc(p.name)}</span>${p.when ? `<span class="phase-when">${esc(p.when)}</span>` : ''}</p>
             <p>${esc(p.text)}</p>
             ${p.figure ? `<figure class="phase-fig">${img(p.figure)}<figcaption class="caption">${esc(p.figure.caption)}</figcaption></figure>` : ''}
           </li>`).join('')}
       </ol>
       <h3 class="more-sub label">Outcome</h3>
       <p>${esc(d.outcome)}</p>
+      ${d.link ? `<p><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${esc(d.link.label)} <span aria-hidden="true">↗</span></a></p>` : ''}
       ${d.todo ? `<p class="todo">${esc(d.todo)}</p>` : ''}
     </div>`;
 }
