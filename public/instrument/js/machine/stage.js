@@ -57,10 +57,12 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   let theme = initialTheme ?? themes[currentTheme()];
   await ensureThemeAssets(theme);
   let colors = colorsOf?.(theme) ?? readColors();
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.setClearColor(colors.bg, 1);
+  // The page's paper behind the machine: painted, or left clear when the paper has a texture.
+  const clearTo = (c) => renderer.setClearColor(c.bg, c.bgAlpha);
+  clearTo(colors);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
   mount.appendChild(canvas);
@@ -212,7 +214,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const numW = box.w * CORE.reelW, numH = box.h * CORE.cellArc;
     const cover = Math.min(CORE.cellArc / (2 * tanHalf), CORE.reelW / (2 * tanHalf * camera.aspect)) * 0.98;
     const fit = Math.max(numH / (2 * tanHalf * 0.86), numW / (2 * tanHalf * camera.aspect * 0.86));
-    const faceY = CORE.winY + CORE.cellArc * (0.5 - (box.y + box.h / 2));
+    const faceY = cabinet.lift + CORE.winY + CORE.cellArc * (0.5 - (box.y + box.h / 2));
     return { target: tmpB.set(0, faceY, CORE.reelFront), dist: Math.max(cover, fit) };
   }
 
@@ -600,7 +602,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       colors = readColors();
       assemble();
     }
-    renderer.setClearColor(colors.bg, 1);
+    clearTo(colors);
     if (!flip) frame = cabinet.frame;
     reels.restore(keep.angles);
     cabinet.setLed(keep.led);
@@ -639,12 +641,12 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
     // Light or dark: re-read the page tokens so the canvas background
     // matches the paper behind it. The cabinet keeps its own finish.
-    refreshColors() { colors = readColors(); renderer.setClearColor(colors.bg, 1); dirty = true; },
+    refreshColors() { colors = readColors(); clearTo(colors); dirty = true; },
 
     // Swap to another cabinet; with flip, it jumps and turns into the new one.
     // Waits, like a theme switch, until nothing else is moving.
     setCabinet(next, { flip = false } = {}) {
-      renderer.setClearColor(readColors().bg, 1); dirty = true;
+      clearTo(readColors()); dirty = true;
       pending = next; flipNext = flip; trySwap();
     },
 

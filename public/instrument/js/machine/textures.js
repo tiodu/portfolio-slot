@@ -18,6 +18,8 @@ export function readColors() {
   return {
     paper: pick('paper'), ink: pick('ink'), accent: pick('accent'),
     graphite: pick('graphite'), alu: pick('alu'), bg: get('--paper'),
+    // A textured paper shows through a clear canvas; plain paper is painted by it.
+    bgAlpha: ['', 'none'].includes(get('--paper-texture')) ? 1 : 0,
     'accent-2': pick('accent-2'), 'accent-3': pick('accent-3'),
   };
 }
@@ -170,6 +172,27 @@ export function radial(renderer, inner = 0.55) {
   x.fillStyle = g;
   x.fillRect(0, 0, 256, 256);
   return toTexture(c, renderer, { srgb: false });
+}
+
+// The same falloff as a picture with transparency, for a floor that is light
+// enough to show it (`radial` is an alpha map and stays almost clear).
+export function softShadow(renderer, inner) {
+  const [c, x] = canvas(256, 256);
+  const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(58, 46, 26, ${inner * Math.cos((i / 16) * Math.PI) ** 3})`);
+  x.fillStyle = g;
+  x.fillRect(0, 0, 256, 256);
+  return toTexture(c, renderer);
+}
+
+// Dark at the top and the bottom, clear in the middle: reels in a deep opening.
+export function shadeFade(renderer) {
+  const [c, x] = canvas(4, 256);
+  const g = x.createLinearGradient(0, 0, 0, 256);
+  for (const [at, a] of [[0, 0.72], [0.1, 0.36], [0.28, 0], [0.76, 0], [0.92, 0.2], [1, 0.5]]) g.addColorStop(at, `rgba(8,8,10,${a})`);
+  x.fillStyle = g;
+  x.fillRect(0, 0, 4, 256);
+  return toTexture(c, renderer);
 }
 
 export function verticalFade(renderer) {
