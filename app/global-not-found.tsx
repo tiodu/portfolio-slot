@@ -1,7 +1,9 @@
 /* The 404 page, for every address that matches nothing. It borrows the
    instrument site's own stylesheets, so it follows the tokens and the
-   saved light or dark theme. No client JavaScript of its own. */
+   saved light or dark theme. Its only client JavaScript is
+   the page view count. */
 /* eslint-disable @next/next/no-sync-scripts, @next/next/no-img-element */
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -54,6 +56,7 @@ export default function GlobalNotFound() {
             </ul>
           </main>
         </div>
+        <Analytics />
       </body>
     </html>
   );
