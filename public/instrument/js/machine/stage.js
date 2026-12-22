@@ -131,6 +131,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   const hop = { y: 0, turn: 0 };   // the cabinet swap: a jump and a turn (setCabinet)
   let size = { w: 1, h: 1 };
   let slotRect = null;
+  let pageScroll = 0;          // how far the page is scrolled under a fixed canvas (setPageScroll)
   let dirty = true;
 
   function measure() {
@@ -150,7 +151,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
   function homePose(centred) {
     const s = slotRect && !centred
-      ? slotRect
+      // Scrolled further than the slot's own bottom edge: it is just off screen.
+      ? { ...slotRect, top: slotRect.top - Math.min(pageScroll, slotRect.top + slotRect.height) }
       : { left: size.w * 0.08, top: size.h * 0.1, width: size.w * 0.84, height: size.h * 0.8 };
     const f = frame;
     const dH = f.h / (2 * tanHalf * (s.height * 0.94 / size.h));
@@ -271,7 +273,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     press = null;
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, y0: screenY(lever.knobWorld(0)), y1: screenY(lever.knobWorld(1)), startY: e.clientY, fired: false, t: performance.now() };
+    const top = canvas.getBoundingClientRect().top;   // the canvas may scroll with the page; clientY does not
+    drag = { id: e.pointerId, y0: top + screenY(lever.knobWorld(0)), y1: top + screenY(lever.knobWorld(1)), startY: e.clientY, fired: false, t: performance.now() };
     leverUsed = true;
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -375,7 +378,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     if (on) { dirty = true; stopTick = addTick(tick); } else { stopTick?.(); stopTick = null; }
   }
 
-  const ro = new ResizeObserver(() => { measure(); if (!active) { applyCamera(); renderer.render(scene, camera); } });
+  // Resizing clears the canvas, so draw at once: no blank frame.
+  const ro = new ResizeObserver(() => { measure(); applyCamera(); renderer.render(scene, camera); });
   ro.observe(mount);
   if (slot) ro.observe(slot);
   measure();
@@ -558,6 +562,16 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       const b = tweenView('centred', centred ? 1 : 0, dur.pullBack, easeFn.pull, signal);
       const [ra, rb] = await Promise.all([a, b]);
       return ra && rb;
+    },
+
+    // A canvas that scrolls with the page goes fixed for the zoom. Give the
+    // camera the page's scroll at that moment (0 when it scrolls again) and the
+    // cabinet stays where it was. Draws now, so the two change in one frame.
+    setPageScroll(y) {
+      if (y === pageScroll) return;
+      pageScroll = y;
+      applyCamera();
+      renderer.render(scene, camera);
     },
 
     // Jump without animation: used on direct loads and before collapses.

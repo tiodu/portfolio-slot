@@ -37,8 +37,8 @@
    On the column home the canvas scrolls with the page (absolute, one
    screen tall at the top), so the cabinet moves with its column. During
    the zoom (theatre, reveal) it is fixed over everything, as on the
-   original page. The app always returns to the top before that switch,
-   so the two positions line up. */
+   original page. At that switch the app hands the page's scroll to the
+   camera (setPageScroll), so the cabinet does not move. */
 .column-home #stage { position: absolute; inset: 0 0 auto 0; height: 100svh; }
 .column-home[data-view="theatre"] #stage,
 .column-home[data-view="reveal"] #stage { position: fixed; inset: 0; height: auto; }
