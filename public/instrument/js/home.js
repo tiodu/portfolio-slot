@@ -27,6 +27,7 @@ import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
 import { initThemeToggle, onThemeChange, underTheme } from './icon-bar.js';
+import { initHints } from './hints.js';
 import { day } from './machine/day.js';
 import { night } from './machine/night.js';
 
@@ -377,6 +378,13 @@ const router = createRouter((route) => {
 });
 
 els.spin.addEventListener('click', () => spin());
+initHints($('#hint'), { isIdle: () => fsm.is('idle') && body.dataset.view === 'home', onThemeChange });
+// The name links home. Already there, so it only rolls.
+$('.name-link').addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  window.nameReel?.rollName();
+});
 $('#work-list').addEventListener('click', (e) => {
   const a = e.target.closest('a[data-study]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
