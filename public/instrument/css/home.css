@@ -44,6 +44,12 @@
 .column-home #stage { position: absolute; inset: 0 0 auto 0; height: 100svh; }
 .column-home[data-view="theatre"] #stage,
 .column-home[data-view="reveal"] #stage { position: fixed; inset: 0; height: auto; }
+/* The canvas is clear on textured paper, so full screen the stage brings its
+   own sheet, lined up with the dots it covers. */
+.column-home[data-view="theatre"] #stage::before,
+.column-home[data-view="reveal"] #stage::before {
+  content: ""; position: absolute; z-index: -1; inset: var(--paper-shift, 0px) 0 0; background: var(--surface-fill);
+}
 .column-home[data-view="home"] .bar { display: none; }
 
 /* --------------------------------------------------------------- column */
@@ -118,6 +124,37 @@
 .column-home .fb-num { font-size: min(clamp(2.5rem, 7vw, 5.5rem), 17cqw); }
 .column-home .fb-label { font-size: min(clamp(0.4rem, 0.8vw, 0.6rem), 2cqw); white-space: nowrap; }
 .column-home .fb-lever { right: max(0px, calc(50% - var(--fb-w) / 2 - 2.2rem)); }
+/* In light mode it is the day cabinet, flat: beige case, black tube
+   surround, lamps on the left, disk slot on the right, the mark below. */
+:root:not([data-theme="dark"]) .column-home .fb {
+  --case: #ece3cf; --case-deep: #cfc4a9; --case-edge: #b3a88c;
+}
+:root:not([data-theme="dark"]) .column-home .fb-body {
+  aspect-ratio: 3.36 / 3.74; padding: 6% 7%; border-radius: 5cqw; background: var(--case);
+  box-shadow: inset 0 0 0 1px var(--case-edge), inset 0 -0.35rem 0 var(--case-deep), 0 30px 40px -28px rgba(58, 46, 26, 0.5);
+}
+:root:not([data-theme="dark"]) .column-home .fb-plate {
+  position: relative; padding: 0; border-radius: 0; background: none; gap: 0; grid-template-rows: auto 1fr;
+}
+:root:not([data-theme="dark"]) .column-home :is(.fb-name, .fb-print) { display: none; }
+:root:not([data-theme="dark"]) .column-home .fb-window {
+  padding: 4% 3.5%; border-radius: 3.5cqw; background: #0d0d0e;
+  box-shadow: 0 0 0 1.6cqw var(--case-deep), 0 0 0 calc(1.6cqw + 1px) var(--case-edge);
+}
+:root:not([data-theme="dark"]) .column-home .fb-reel {
+  background: linear-gradient(180deg, #a9acab 0%, var(--machine-paper) 30%, var(--machine-paper) 70%, #a9acab 100%);
+}
+:root:not([data-theme="dark"]) .column-home .fb-leds {
+  position: absolute; left: 0; bottom: 34%; gap: 1.1em; justify-content: start;
+}
+:root:not([data-theme="dark"]) .column-home .fb-slot {
+  display: block; position: absolute; right: 0; bottom: 34%; width: 42%; height: 7%;
+  background: linear-gradient(#1b1916 0 0) 0 50% / 100% 18% no-repeat, linear-gradient(#1b1916 0 0) 92% 50% / 32% 70% no-repeat, var(--case-deep);
+  border-radius: 3px;
+}
+:root:not([data-theme="dark"]) .column-home .fb-mark {
+  display: block; position: absolute; left: 0; bottom: 3%; width: 10%; height: auto;
+}
 .machine-actions {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.25rem;
   margin-top: var(--s-1);
@@ -139,6 +176,8 @@
 .lever-knob { width: 9px; height: 9px; border-radius: 50%; background: var(--knob); }
 .lever-btn[aria-disabled="true"] .lever-knob { animation: knob 700ms var(--ease-standard) infinite alternate; }
 .caption { color: var(--ink-2); font-size: 0.8125rem; opacity: 0.75; }
+/* 4.5:1 on the light paper. */
+:root:not([data-theme="dark"]) .column-home .machine-actions .caption { opacity: 0.9; }
 .machine-actions .caption::before { content: "·"; margin-right: var(--s-1); }
 
 /* -------------------------------------------------------------- impact
