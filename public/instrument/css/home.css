@@ -109,7 +109,15 @@
   width: 100%;
   aspect-ratio: 1 / 0.92;
   max-height: 60svh;
+  container-type: size;   /* the 2D machine sizes itself to this box */
 }
+/* The 2D machine (reduced motion, low power) fits the slot's height as well
+   as its width, or on a short window it covers the button below. */
+.column-home .fb { --fb-w: min(92cqw, 34rem, 86cqh); }
+.column-home .fb-body { width: var(--fb-w); container-type: inline-size; }
+.column-home .fb-num { font-size: min(clamp(2.5rem, 7vw, 5.5rem), 17cqw); }
+.column-home .fb-label { font-size: min(clamp(0.4rem, 0.8vw, 0.6rem), 2cqw); white-space: nowrap; }
+.column-home .fb-lever { right: max(0px, calc(50% - var(--fb-w) / 2 - 2.2rem)); }
 .machine-actions {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.25rem;
   margin-top: var(--s-1);
