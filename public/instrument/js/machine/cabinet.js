@@ -13,9 +13,11 @@
  */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { brushed, decal, radial, verticalFade, sweepBand } from './textures.js';
+import { brushed, decal, radial, verticalFade, sweepBand, shadeFade, softShadow } from './textures.js';
 import { disposeAll } from './dispose.js';
 import { STICKERS } from './stickers.js';
+import { roundedRect, extrudeBetween } from './shapes.js';
+import { compactBody, compactFoot } from './compact.js';
 
 /* The cabinet as it was first built: the numbers the core was taken from.
    Frozen here, so the reel window never moves when a theme's body does. */
@@ -76,6 +78,8 @@ function frameFor(env) {
 const FRAMES = {
   shared: () => frameFor(ENVELOPE),
   optical: () => ({ cx: 0.16, cy: 1.96, w: 4.15, h: 4.2 }),
+  // The compact body is taller, so its frame is too: same height on screen as the night cabinet.
+  compact: () => ({ cx: 0.2, cy: 1.98, w: 4.5, h: 4.8 }),
 };
 
 /* Every slot, with its default: the first cabinet. Colours anywhere in a
@@ -83,7 +87,12 @@ const FRAMES = {
 export const DEFAULT_CABINET = {
   // corner: 'round' (radius rounds every edge) or 'chamfer' (radius cuts the
   // vertical corners at 45 degrees; fasciaRadius chamfers the fascia).
-  body: { width: FIRST.W, height: FIRST.H, depth: FIRST.D, radius: 0.14, fasciaInset: 0.06, fasciaRadius: 0.1, corner: 'round' },
+  // style: 'box', or 'compact' (compact.js). lift: raises the whole cabinet,
+  // reels and lever included, for a body that reaches below the first floor.
+  body: { style: 'box', width: FIRST.W, height: FIRST.H, depth: FIRST.D, radius: 0.14, fasciaInset: 0.06, fasciaRadius: 0.1, corner: 'round', lift: 0 },
+  // 'flat': a pane over the core opening. 'tube': glass and shading that
+  // follow the reels' curve, for a body that opens wider than the core one.
+  window: { style: 'flat', width: CORE.winW, height: CORE.winH },
   // 'flat', or 'arch': rise, depth (front to back), rim (band width),
   // recess (how far the panel sits back), panel (sunburst), crest.
   top: { shape: 'flat', rise: 0 },
@@ -98,13 +107,15 @@ export const DEFAULT_CABINET = {
   // `labels`: extra printed words, [{ text, x, y, size, color, lift }].
   // nameplate: the name and "work selector" line over the reels; rule: the
   // printed line under it (stays without the words); smallPrint: the lines
-  // under the grille. The grille prints whatever smallPrint says.
-  decals: { font: '"IBM Plex Mono", monospace', weight: 500, grille: 'dots', ink: 'ink', nameplate: true, rule: true, smallPrint: true },
+  // under the grille; words: CASE and PULL LEVER beside the case numbers.
+  // The grille prints whatever smallPrint says.
+  decals: { font: '"IBM Plex Mono", monospace', weight: 500, grille: 'dots', ink: 'ink', nameplate: true, rule: true, smallPrint: true, words: true },
   // 'none', or 'bulbs': instanced along a path, with an optional chase.
   // `floor` adds a coloured glow on the floor under the machine.
   lights: { style: 'none' },
-  base: { style: 'feet', height: FIRST.FEET },   // or 'plinth', with a tray
-  indicators: { style: 'led' },                  // or 'bulbs'
+  base: { style: 'feet', height: FIRST.FEET },   // or 'plinth', with a tray, or 'compact'
+  indicators: { style: 'led', xs: CORE.indicators.xs, y: CORE.indicators.y },   // or 'bulbs'
+  shadow: { style: 'flat' },                      // or 'soft': a real contact shadow, for a light floor
   // Optional `finish` for the hub and mount. guard: 'none' or 'shoulder'
   // (an armour plate over the lever, hinged, that lifts as you pull).
   // out: how much further from the body the lever stands. A body wider than
@@ -140,19 +151,6 @@ function chamferRect(shape, x, y, w, h, c) {
 const cornered = (corner) => (corner === 'chamfer' ? chamferRect : roundedRect);
 const polygon = (pts) => new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2(u, v)));
 
-function roundedRect(shape, x, y, w, h, r) {
-  shape.moveTo(x + r, y);
-  shape.lineTo(x + w - r, y);
-  shape.quadraticCurveTo(x + w, y, x + w, y + r);
-  shape.lineTo(x + w, y + h - r);
-  shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  shape.lineTo(x + r, y + h);
-  shape.quadraticCurveTo(x, y + h, x, y + h - r);
-  shape.lineTo(x, y + r);
-  shape.quadraticCurveTo(x, y, x + r, y);
-  return shape;
-}
-
 // ------------------------------------------------------------------ parts
 
 const FINISHES = {
@@ -172,6 +170,8 @@ const FINISHES = {
   }),
   // Painted armour: a soft sheen, no clear coat.
   satin: (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.55, metalness: 0.15, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
+  // Moulded plastic: matt, no metal, no clear coat.
+  plastic: (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.6, metalness: 0 }),
   // Polished metal. Tinted, it is gold or anodised colour.
   chrome: (color) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness: 0.14 }),
 };
@@ -295,16 +295,6 @@ function starGeometry(arms, inner, apex, rot = 0) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
-  return g;
-}
-
-// An extruded shape whose back and front faces land exactly on zBack and zFront.
-function extrudeBetween(shape, zBack, zFront, bevel, curveSegments = 24, bevelSegments = 3) {
-  const g = new THREE.ExtrudeGeometry(shape, {
-    depth: Math.max(0.001, zFront - zBack - bevel * 2), curveSegments,
-    bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments,
-  });
-  g.translate(0, 0, zBack + bevel);
   return g;
 }
 
@@ -585,6 +575,7 @@ function floorGlow({ group, spec, colors, renderer }) {
 }
 
 const BASES = {
+  compact: compactFoot,
   // Four rubber feet under the body's corners.
   feet({ group, spec }) {
     const { width, depth } = spec.body, h = spec.base.height;
@@ -624,7 +615,7 @@ const BASES = {
 const INDICATORS = {
   // A small lamp per slot, lit in the accent colour.
   led({ group, spec, colors }) {
-    const { xs, y, z } = CORE.indicators, lit = tint(colors, spec.indicators.color ?? 'accent');
+    const { xs, y } = spec.indicators, { z } = CORE.indicators, lit = tint(colors, spec.indicators.color ?? 'accent');
     const off = new THREE.MeshStandardMaterial({ color: '#3a3836', roughness: 0.4 });
     const on = new THREE.MeshStandardMaterial({ color: lit, emissive: lit, emissiveIntensity: 1.6, roughness: 0.3, toneMapped: false });
     const geo = new THREE.CylinderGeometry(0.034, 0.034, 0.03, 20).rotateX(Math.PI / 2);
@@ -641,7 +632,7 @@ const INDICATORS = {
   },
   // A small bulb per slot. Lit, it glows and throws a halo.
   bulbs({ group, spec, colors, renderer }) {
-    const { xs, y, z } = CORE.indicators, i = spec.indicators, color = tint(colors, i.color);
+    const { z } = CORE.indicators, i = spec.indicators, { xs, y } = i, color = tint(colors, i.color);
     // Unlit: dark glass. Lit: the full colour, with a halo blended normally
     // (an additive glow vanishes on a light front plate).
     const off = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(0.14), roughness: 0.3 });
@@ -678,7 +669,7 @@ const GRILLES = {
 /* Printed graphics in the label zones: the nameplate, the indicator
    numbers and the small print, in the decal font. */
 function printDecals({ group, spec, colors, count, renderer }) {
-  const { labels: L, winW, indicators } = CORE;
+  const { labels: L, winW } = CORE, { indicators } = spec;
   const { font, weight } = spec.decals, ink = tint(colors, spec.decals.ink);
   const face = (px) => `${weight} ${px}px ${font}`;
   const printMat = (tex) => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
@@ -706,6 +697,7 @@ function printDecals({ group, spec, colors, count, renderer }) {
     x.textBaseline = 'middle';
     x.textAlign = 'center';
     indicators.xs.forEach((lx, i) => x.fillText(`0${i + 1}`, (lx / winW + 0.5) * w, h * 0.78));
+    if (!spec.decals.words) return;
     x.textAlign = 'left';
     x.globalAlpha = 0.62;
     x.fillText('CASE', 0, h * 0.3);
@@ -714,7 +706,7 @@ function printDecals({ group, spec, colors, count, renderer }) {
     x.globalAlpha = 1;
   }, renderer);
   const numbersMesh = new THREE.Mesh(new THREE.PlaneGeometry(winW, winW * 200 / 2048), printMat(numbers));
-  numbersMesh.position.set(0, L.indicators.y, L.z);
+  numbersMesh.position.set(0, indicators.y + (L.indicators.y - CORE.indicators.y), L.z);
 
   // Lower panel: the grille, then the small print that matters.
   const print = decal(1024, 512, (x, w, h) => {
@@ -752,35 +744,86 @@ function printDecals({ group, spec, colors, count, renderer }) {
   if (spec.decals.smallPrint || spec.decals.grille !== 'none') group.add(printMesh); else disposeAll([printMesh]);
 }
 
+// ---------------------------------------------------------------- bodies
+/* The shell round the reels. Everything else hangs off the same core. */
+const BODIES = {
+  // A solid box, front face on the core's face plane, under a fascia with
+  // the reel window cut out (an extruded shape with a hole, so the window
+  // has real depth). Its front face wears the fascia finish, its edges the body's.
+  box({ group, spec, materials, CORE: c }) {
+    const b = spec.body, bodyY = spec.base.height + b.height / 2;
+    const body = new THREE.Mesh(b.corner === 'chamfer' ? chamferedBox(b) : new RoundedBoxGeometry(b.width, b.height, b.depth, 6, b.radius), materials.body);
+    body.position.set(0, bodyY, c.faceZ - b.depth / 2);
+    group.add(body);
+
+    const inset = b.fasciaInset + c.bevel;
+    const outer = cornered(b.corner)(new THREE.Shape(), -b.width / 2 + inset, -b.height / 2 + inset, b.width - inset * 2, b.height - inset * 2, b.fasciaRadius);
+    outer.holes.push(roundedRect(new THREE.Path(), -c.winW / 2 - c.bevel, c.winY - bodyY - c.winH / 2 - c.bevel,
+      c.winW + c.bevel * 2, c.winH + c.bevel * 2, 0.05));
+    const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(outer, {
+      depth: c.plateDepth, bevelEnabled: true, bevelThickness: c.bevel, bevelSize: c.bevel, bevelSegments: b.corner === 'chamfer' ? 1 : 4, curveSegments: 10,
+    }), [materials.fascia, materials.body]);
+    plate.position.set(0, bodyY, c.plateBack + c.bevel);
+    group.add(plate);
+  },
+  compact: compactBody,
+};
+
+/* What sits over the reels: the glass pane, the plane its light sweep runs
+   on, and the shading that darkens the reels towards the opening's edges. */
+const WINDOWS = {
+  flat: {
+    reflect: 2, inset: 0.02,
+    pane: (c, { width, height }) => new THREE.PlaneGeometry(width + 0.04, height + 0.04).translate(0, c.winY, c.plateFront - 0.03),
+    sweep: (c, { width, height }) => new THREE.PlaneGeometry(width, height).translate(0, c.winY, c.plateFront - 0.028),
+    shade(renderer, c, { width, height }) {
+      const mat = new THREE.MeshBasicMaterial({ color: '#000', alphaMap: verticalFade(renderer), transparent: true, depthWrite: false });
+      const h = height * 0.36;
+      const top = new THREE.Mesh(new THREE.PlaneGeometry(width, h), mat);
+      top.position.set(0, c.winY + height / 2 - h / 2, c.reelFront + 0.015);
+      const bottom = top.clone();
+      bottom.rotation.z = Math.PI;
+      bottom.position.y = c.winY - height / 2 + h / 2;
+      return [top, bottom];
+    },
+  },
+  // Wrapped round the reels at a small distance, so nothing floats in front
+  // of an opening that is taller than the flat one.
+  tube: {
+    reflect: 0.5, inset: 0.08,   // it curves away, where a strong reflection turns into a white rim
+    pane: (c, win) => wrapped(c, win, 0.024),
+    sweep: (c, win) => wrapped(c, win, 0.026),
+    shade: (renderer, c, win) => [new THREE.Mesh(wrapped(c, win, 0.012),
+      new THREE.MeshBasicMaterial({ map: shadeFade(renderer), transparent: true, depthWrite: false }))],
+  },
+};
+function wrapped(c, { width, height }, gap) {
+  const g = new THREE.PlaneGeometry(width - 0.04, height, 1, 32), p = g.attributes.position, r = c.R + gap;
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), c.winY + p.getY(i), c.reelZ + Math.sqrt(Math.max(0, r * r - p.getY(i) ** 2)));
+  g.computeVertexNormals();
+  return g;
+}
+
+const SHADOWS = {
+  flat: (renderer, inner) => new THREE.MeshBasicMaterial({ color: '#000', alphaMap: radial(renderer, inner), transparent: true, depthWrite: false }),
+  soft: (renderer, inner) => new THREE.MeshBasicMaterial({ map: softShadow(renderer, inner), transparent: true, depthWrite: false, toneMapped: false }),
+};
+
 // ----------------------------------------------------------------- build
 
 export function buildCabinet(renderer, cabinetSpec, colors, count) {
   const spec = resolveSpec(cabinetSpec);
   const c = CORE, b = spec.body;
   const group = new THREE.Group();
+  group.position.y = b.lift;
   // Finishes: one for the body, one for the fascia, so it reads as one designed object.
   const bodyMat = finishOf({ colors, renderer }, spec.finish.body, 'finish.body');
   const fasciaMat = finishOf({ colors, renderer }, spec.finish.fascia, 'finish.fascia');
   const ctx = { group, spec, colors, count, renderer, CORE: c, materials: { body: bodyMat, fascia: fasciaMat } };
 
-  // Body: sits on the base, front face on the core's face plane.
-  const bodyY = spec.base.height + b.height / 2;
+  // The body, on its base.
+  part(BODIES, b.style, 'body')(ctx);
   const bodyZ = c.faceZ - b.depth / 2;
-  const body = new THREE.Mesh(b.corner === 'chamfer' ? chamferedBox(b) : new RoundedBoxGeometry(b.width, b.height, b.depth, 6, b.radius), bodyMat);
-  body.position.set(0, bodyY, bodyZ);
-  group.add(body);
-
-  // Fascia with the reel window cut out (an extruded shape with a hole, so
-  // the window has real depth). Front face in the fascia finish, edges in the body's.
-  const inset = b.fasciaInset + c.bevel;
-  const outer = cornered(b.corner)(new THREE.Shape(), -b.width / 2 + inset, -b.height / 2 + inset, b.width - inset * 2, b.height - inset * 2, b.fasciaRadius);
-  outer.holes.push(roundedRect(new THREE.Path(), -c.winW / 2 - c.bevel, c.winY - bodyY - c.winH / 2 - c.bevel,
-    c.winW + c.bevel * 2, c.winH + c.bevel * 2, 0.05));
-  const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(outer, {
-    depth: c.plateDepth, bevelEnabled: true, bevelThickness: c.bevel, bevelSize: c.bevel, bevelSegments: b.corner === 'chamfer' ? 1 : 4, curveSegments: 10,
-  }), [fasciaMat, bodyMat]);
-  plate.position.set(0, bodyY, c.plateBack + c.bevel);
-  group.add(plate);
 
   // Themeable slots.
   part(TOPS, spec.top.shape, 'top')(ctx);
@@ -803,24 +846,20 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
 
   // --------------------------------------------------------- fixed core
   // Window interior: dark falloff top and bottom sells the curvature.
-  const shadeMat = new THREE.MeshBasicMaterial({ color: '#000', alphaMap: verticalFade(renderer), transparent: true, depthWrite: false });
-  const shadeH = c.winH * 0.36;
-  const shadeTop = new THREE.Mesh(new THREE.PlaneGeometry(c.winW, shadeH), shadeMat);
-  shadeTop.position.set(0, c.winY + c.winH / 2 - shadeH / 2, c.reelFront + 0.015);
-  const shadeBottom = shadeTop.clone();
-  shadeBottom.rotation.z = Math.PI;
-  shadeBottom.position.y = c.winY - c.winH / 2 + shadeH / 2;
-  group.add(shadeTop, shadeBottom);
+  const win = spec.window, pane = part(WINDOWS, win.style, 'window');
+  const shades = pane.shade(renderer, c, win);
+  group.add(...shades);
 
   // Payline: the one accent stroke on the machine.
   const accentFlat = new THREE.MeshBasicMaterial({ color: colors.accent, transparent: true, toneMapped: false });
-  const payline = new THREE.Mesh(new THREE.PlaneGeometry(c.winW - 0.02, 0.012), accentFlat);
+  const payline = new THREE.Mesh(new THREE.PlaneGeometry(win.width - pane.inset, 0.012), accentFlat);
   payline.position.set(0, c.winY, c.reelFront + 0.02);
   group.add(payline);
+  // Two printed pointers at its ends, where the plate has room beside the window.
   const tri = new THREE.Shape();
   tri.moveTo(0, 0.05); tri.lineTo(0.07, 0); tri.lineTo(0, -0.05); tri.closePath();
   const triGeo = new THREE.ShapeGeometry(tri);
-  const marks = [-1, 1].map((side) => {
+  const marks = (win.style === 'flat' ? [-1, 1] : []).map((side) => {
     const m = new THREE.Mesh(triGeo, accentFlat);
     m.position.set(side * (c.winW / 2 + 0.1), c.winY, c.labels.z);
     if (side > 0) m.rotation.z = Math.PI;
@@ -830,24 +869,21 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
 
   // Glass, and a band of light that travels across it when idle.
   const glass = new THREE.Mesh(
-    new THREE.PlaneGeometry(c.winW + 0.04, c.winH + 0.04),
-    new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.12, depthWrite: false, envMapIntensity: 2 })
+    pane.pane(c, win),
+    new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.12, depthWrite: false, envMapIntensity: pane.reflect })
   );
-  glass.position.set(0, c.winY, c.plateFront - 0.03);
   group.add(glass);
   const sweep = new THREE.Mesh(
-    new THREE.PlaneGeometry(c.winW, c.winH),
+    pane.sweep(c, win),
     new THREE.MeshBasicMaterial({ map: sweepBand(renderer), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
   );
-  sweep.position.set(0, c.winY, c.plateFront - 0.028);
   group.add(sweep);
 
   // Contact shadow, sized to the body's footprint.
   const shadow = (w, d, inner, y) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
-      new THREE.MeshBasicMaterial({ color: '#000', alphaMap: radial(renderer, inner), transparent: true, depthWrite: false }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), part(SHADOWS, spec.shadow.style, 'shadow')(renderer, inner));
     m.rotation.x = -Math.PI / 2;
-    m.position.set(0, y, bodyZ);
+    m.position.set(0, y - b.lift, bodyZ);
     return m;
   };
   group.add(shadow(b.width * 2.1, b.depth * 2.6, 0.4, 0.002), shadow(b.width * 1.15, b.depth * 1.3, 0.85, 0.003));
@@ -867,7 +903,8 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   return {
     group,
     materials: { body: leverMat ?? bodyMat, fascia: leverMat ?? fasciaMat },
-    glass, sweep, payline, marks, shades: [shadeTop, shadeBottom],
+    glass, sweep, payline, marks, shades,
+    lift: b.lift,          // the core's coordinates sit this far above the floor
     fits,
     frame: cabinetFrame(cabinetSpec),
     knobColor: tint(colors, spec.lever.color),

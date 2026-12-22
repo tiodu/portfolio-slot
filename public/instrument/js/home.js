@@ -27,10 +27,10 @@ import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
 import { initThemeToggle, onThemeChange, underTheme } from './icon-bar.js';
-import { themes } from './themes.js';
+import { day } from './machine/day.js';
 import { night } from './machine/night.js';
 
-const cabinetFor = (mode) => (mode === 'dark' ? night : themes.instrument);
+const cabinetFor = (mode) => (mode === 'dark' ? night : day);
 
 applyMotionTokens();
 
@@ -99,6 +99,8 @@ function begin() { run?.abort(); run = new AbortController(); return run.signal;
 const homeTitle = document.title;
 function setView(name) {
   body.dataset.view = name;
+  // The dots behind the machine keep their place when the stage goes fixed.
+  els.stage.style.setProperty('--paper-shift', `${name === 'theatre' || name === 'reveal' ? -homeScroll : 0}px`);
   const s = name === 'case' || name === 'reveal' ? studies[current] : null;
   document.title = s ? `${s.title}, Eduardo de Souza` : homeTitle;
   machine?.setPageScroll?.(name === 'theatre' || name === 'reveal' ? homeScroll : 0);
@@ -172,13 +174,8 @@ const machineReady = (async () => {
         onLeverPull: ({ manual }) => spin({ manual }),
         canRebuild: () => fsm.is('idle'),   // a theme switch waits until no journey is running
         canAttract: () => fsm.is('idle') && body.dataset.view === 'home',   // no shuffle once a result has landed
-        // Day cabinet only: no printed words, and the Figma and Claude
-        // stickers bottom right. The night cabinet brings its own print.
-        cabinet: (theme) => (theme === night ? {} : {
-          decals: { nameplate: false, smallPrint: false },
-          stickers: { set: 'laptop', art: stickerArt },
-          frame: { fit: 'optical' },   // reads as the same size as the night cabinet
-        }),
+        // Day cabinet only: the Figma and Claude stickers, bottom right.
+        cabinet: (theme) => (theme === night ? {} : { stickers: { set: 'laptop', art: stickerArt } }),
         initialTheme: cabinetFor(document.documentElement.dataset.theme),
         colorsOf: (theme) => (theme === night ? palette.dark : palette.light),
       });
@@ -187,7 +184,7 @@ const machineReady = (async () => {
       body.dataset.engine = 'webgl';
       syncStage();
       // Once the page has settled, build the other mode's cabinet, so the flip never waits for it.
-      setTimeout(() => machine.prepare(machine.theme === night.name ? themes.instrument : night).catch(() => {}), 1200);
+      setTimeout(() => machine.prepare(machine.theme === night.name ? day : night).catch(() => {}), 1200);
       return machine;
     } catch (err) {
       console.warn('3D machine unavailable, using the 2D one.', err);

@@ -8,6 +8,7 @@
  */
 import { dur } from '../tokens.js';
 import { wait } from '../motion.js';
+import { drawMark } from './mark.js';
 
 export function createFallback({ slot, studies, reduced }) {
   const el = document.createElement('div');
@@ -23,10 +24,12 @@ export function createFallback({ slot, studies, reduced }) {
         </div>
         <div class="fb-leds">${studies.map((s) => `<span><i></i>${s.n}</span>`).join('')}</div>
         <p class="fb-print">A UI metaphor. Not a casino.<br>No real money. No odds.</p>
+        <canvas class="fb-mark" width="128" height="128"></canvas><i class="fb-slot"></i>
       </div>
     </div>
     <div class="fb-lever"><i></i></div>`;
   slot.appendChild(el);
+  drawMark(el.querySelector('.fb-mark').getContext('2d'), 128);
   const reels = [...el.querySelectorAll('.fb-reel')];
   const leds = [...el.querySelectorAll('.fb-leds span')];
 
