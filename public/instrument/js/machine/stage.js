@@ -22,6 +22,7 @@ import { buildCabinet, cabinetFrame, CORE } from './cabinet.js';
 import { createReels } from './reels.js';
 import { createLever } from './lever.js';
 import { readColors, cellTextures, blurStrip } from './textures.js';
+import { createField } from './field.js';
 import { ensureThemeAssets } from './assets.js';
 import { themes, currentTheme } from '../themes.js';
 import { addTick, tween, lerp, clamp, smoothstep, animate } from '../motion.js';
@@ -66,6 +67,14 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   scene.add(key, rim, new THREE.AmbientLight('#ffffff', 0.15));
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 80);
+
+  // Octagon rings across the floor, for a cabinet that lands hard (theme.field).
+  // In the scene, not on the machine: the floor stays put while the cabinet rocks.
+  const impact = createField({ from: 1.5, to: 5.4, band: 0.17, edge: 90 * renderer.getPixelRatio() });
+  impact.mesh.rotation.order = 'YXZ';   // lie flat first, then turn with the cabinet
+  impact.mesh.rotation.x = -Math.PI / 2;
+  impact.mesh.position.y = 0.006;
+  scene.add(impact.mesh);
 
   // Build the object.
   const machine = new THREE.Group();
@@ -277,6 +286,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
     if (reels.update(dt)) moving = true;
     if (lever.update(dt)) moving = true;
+    if (impact.update(dt)) moving = true;
     // The cabinet's own life (a bulb chase, say). Only redraws when it changes.
     if (cabinet.tick(dt, !reducedMotion.matches, lever.theta)) moving = true;
 
@@ -380,6 +390,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const flip = flipNext && !calm;
     flipNext = false;
+    impact.stop();
     // The flip: hop up and turn a quarter, swap the cabinet while it is
     // edge-on to the camera, then turn the last quarter and land with a thunk.
     // The camera's frame eases across both halves, so a change of framing
@@ -422,12 +433,17 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       const out = (t) => 1 - (1 - t) ** 3;
       await tween(HOP_DOWN, out, (e, p) => {
         hop.turn = -Math.PI / 2 * (1 - e);
-        hop.y = 0.45 * (1 - p) * (1 - p);
+        // Most cabinets settle down softly. One with a field falls and hits.
+        hop.y = 0.45 * (next.field ? 1 - p * p * p : (1 - p) * (1 - p));
         reframe(HOP_UP + p * HOP_DOWN);
         dirty = true;
       });
       hop.turn = 0; hop.y = 0; frame = cabinet.frame;
-      kickVel += 0.35;   // land
+      kickVel += next.field ? 0.8 : 0.35;   // land
+      if (next.field) {
+        impact.mesh.rotation.y = machine.rotation.y;
+        impact.fire(colors[next.field.color] ?? next.field.color);
+      }
       dirty = true;
     }
     if (fade) await animate(canvas, [{ opacity: 0 }, { opacity: 1 }], { duration: dur.canvasFade / 2, easing: 'ease-in' });
