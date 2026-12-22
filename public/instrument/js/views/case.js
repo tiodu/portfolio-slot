@@ -8,6 +8,7 @@
 import { studies, awards, TODO } from '../content.js';
 import { dur, cssEase } from '../tokens.js';
 import { animate } from '../motion.js';
+import { renderShow, wireShow } from './show.js';
 
 /* Per-study detail files: content/<slug>.js, one per case, owned by that
    case. Loaded once at start (top-level await), so the template stays
@@ -15,6 +16,11 @@ import { animate } from '../motion.js';
    template below with its visible [TODO]s. */
 const details = Object.fromEntries(await Promise.all(studies.map((s) =>
   import(`../../content/${s.slug}.js`).then((m) => [s.slug, m.default], () => [s.slug, null]))));
+
+/* EXPERIMENT: home.html?show opens the show-first variant where there is
+   one, so the machine's zoom can land on it. */
+const shows = globalThis.location && new URLSearchParams(location.search).has('show')
+  ? { pickem: (await import('../../content/pickem-show.js')).default } : {};
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -202,6 +208,10 @@ export function wireCase(root) { wireMedia(root); wireJumps(root); }
 
 export function renderCase(index) {
   const s = studies[index];
+  if (shows[s.slug]) {
+    queueMicrotask(() => { const el = document.querySelector('.show'); if (el) wireShow(el); });
+    return renderShow(shows[s.slug], studies, index);
+  }
   if (details[s.slug]) return renderDetail(s, details[s.slug], index);
   const next = studies[(index + 1) % studies.length];
   const awardsBlock = s.awards ? `

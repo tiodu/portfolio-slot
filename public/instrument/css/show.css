@@ -1,109 +1,108 @@
 /*
  * Show-first case page (experiment). Tokens only.
  *
- * Concept: the stage does the layout. Every shot sits on the same quiet
- * panel, so a phone clip, a desktop clip and a photo line up in one row
- * without cropping any of them.
+ * Concept: one height, many widths. Every slide shares --reel-h, and its
+ * width follows from its own aspect ratio, so phones, desktops and photos
+ * sit in one row without cropping the interface.
  */
-.show {
-  --stage-pad: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
-  padding: calc(var(--s-5) + var(--s-3)) var(--gutter) var(--s-5);
-}
+.show { --reel-h: clamp(24rem, 62svh, 40rem); --reel-pad: 1rem; }
 
 /* ---------------------------------------------------------------- hero */
-.show-hero { display: grid; gap: var(--s-2); padding: var(--s-3) 0 var(--s-4); }
-.show-title {
-  font: var(--display-weight) calc(var(--text-h) * var(--display-scale)) / 1 var(--font-display);
-  letter-spacing: calc(-0.02em + var(--display-tracking));
+.show .show-hero {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "num title" "num summary" "num links";
+  padding: 0 0 var(--s-3); border-bottom: 0;
 }
-.show-summary { font-size: var(--text-lead); line-height: 1.3; max-width: 30ch; text-wrap: balance; }
-.show-actions, .show-foot { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); }
-.show-actions a, .show-foot a {
+.show .cs-numeral { font-size: clamp(9rem, 3rem + 11vw, 14rem); align-self: center; }
+.show .cs-title { padding-bottom: var(--s-1); }
+.show .cs-summary { font-size: var(--text-lead); line-height: 1.3; max-width: 34em; padding-bottom: var(--s-1); text-wrap: pretty; }
+.show-links { grid-area: links; display: flex; flex-wrap: wrap; gap: 0 var(--s-3); }
+.show-links a {
   display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px;
   text-underline-offset: 3px; text-decoration-thickness: 1px;
 }
-.show-actions a:hover, .show-foot a:hover { text-decoration-thickness: 2px; }
+.show-links a:hover { text-decoration-thickness: 2px; }
 
-/* -------------------------------------------------------------- impact */
-.show-impact {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--s-2) var(--s-3);
+/* --------------------------------------------------------------- facts */
+.show-facts {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3);
   padding: var(--s-2) 0; border-block: 1px solid var(--rule);
 }
-.show-impact li { display: grid; gap: 0.15rem; align-content: start; }
-.show-impact strong { font-weight: 500; font-size: var(--text-lead); line-height: 1.2; letter-spacing: -0.02em; }
-.show-impact span:not(.todo) { color: var(--ink-2); font-size: 0.875rem; line-height: 1.4; text-wrap: pretty; }
+.show-facts > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.1rem 0.6rem; align-content: start; }
+.show-facts svg { grid-row: 1 / 3; margin-top: 0.05rem; }
+.show-facts dt { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; }
+.show-facts dd { font-size: 0.9375rem; font-weight: 500; line-height: 1.35; text-wrap: balance; }
 
-/* Two columns on phones, so the first clip still makes the first screen. */
-@media (max-width: 599px) {
-  .show-hero { gap: var(--s-1); padding: var(--s-1) 0 var(--s-2); }
-  .show-impact { grid-template-columns: 1fr 1fr; }
-  .show-impact strong { font-size: 1.125rem; }
-  .show-impact span:not(.todo) { font-size: 0.8125rem; }
-  .show-group.is-lead { margin-top: var(--s-2); }
-  /* A landscape opener reads tiny on a phone: crop it square. */
-  .is-lead .shot-media :is(img, video) { aspect-ratio: 1; }
+/* ------------------------------------------------------------ carousel
+   The track runs edge to edge; its padding puts the first slide back on
+   the page's grid, and scroll-padding makes every slide snap there. */
+.reel { margin-top: var(--s-2); }
+.reel-bar { display: flex; align-items: center; gap: 0.25rem; margin-bottom: var(--s-1); }
+.reel-progress { flex: 1; height: 2px; margin-right: var(--s-2); background: var(--rule); overflow: hidden; }
+.reel-progress span { display: block; height: 100%; background: var(--ink); transform: scaleX(0.2); transform-origin: 0 50%; }
+.reel-btn {
+  display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 0.875rem; cursor: pointer;
 }
+.reel-btn:hover { background: var(--paper-2); }
+.reel-btn[aria-disabled="true"] { color: var(--ink-2); opacity: 0.45; cursor: default; background: none; }
+.reel-play { padding: 0 0.75rem; min-width: 4.25rem; color: var(--ink-2); }
 
-/* --------------------------------------------------------------- shots */
-.show-group { margin-top: var(--s-5); }
-.show-group.is-lead { margin-top: var(--s-4); }
-.show-h { font: 500 1rem / 1.4 var(--font-body); margin-bottom: var(--s-2); }
-.show-row { display: grid; gap: var(--s-3) var(--s-2); }
-.show-row + .show-row { margin-top: var(--s-3); }
-@media (min-width: 900px) {
-  .show-row[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .show-row[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.reel-track {
+  position: relative; display: flex; gap: var(--s-2);
+  margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
 }
+.reel-track::-webkit-scrollbar { display: none; }
+.reel-track:focus-visible { outline-offset: -3px; }
 
-.shot { display: grid; grid-template-rows: 1fr auto; gap: var(--s-1); min-width: 0; }
-.shot figcaption { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; }
-.shot-stage { display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: var(--paper-2); }
-.shot-media { position: relative; width: 100%; }
-.shot-media :is(img, video) { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio); object-fit: cover; }
+.shot { flex: none; display: grid; gap: var(--s-1); scroll-snap-align: start; }
+.shot figcaption { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; white-space: nowrap; }
+.shot-stage { height: var(--reel-h); overflow: hidden; border-radius: 10px; background: var(--paper-2); }
+.shot-media { position: relative; height: 100%; }
+.shot-media :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* A device or a card sits on the panel with air around it, never taller
-   than most of the window. */
-:is(.is-phone, .is-card) .shot-stage { padding: var(--stage-pad); }
-.is-phone .shot-media {
-  width: min(100%, calc(74svh * var(--r)), 23rem);
-  overflow: hidden; border-radius: 22px; background: var(--paper);
-  box-shadow: 0 0 0 1px var(--rule);
-}
-.is-card .shot-media { width: min(100%, 23rem); overflow: hidden; border-radius: 10px; }
+/* Wide shots never outgrow the page's container; phones crop their sides. */
+.is-wide .shot-stage { width: min(calc(var(--reel-h) * var(--r)), calc(100vw - 2 * var(--gutter))); }
+.is-whole .shot-media :is(img, video) { object-fit: contain; }
+
+:is(.is-phone, .is-card) .shot-stage { display: grid; place-items: center; padding: var(--reel-pad); }
+:is(.is-phone, .is-card) .shot-media { overflow: hidden; aspect-ratio: var(--r); }
+.is-phone .shot-media { height: calc(var(--reel-h) - 2 * var(--reel-pad)); border-radius: 20px; background: var(--paper); box-shadow: 0 0 0 1px var(--rule); }
+.is-card .shot-media { height: auto; width: calc((var(--reel-h) - 2 * var(--reel-pad)) * 0.6); border-radius: 10px; }
 
 /* Clips recorded on white: multiply drops the white into the panel. In
    dark mode there is nothing to multiply with, so the white stays. */
 :root:not([data-theme="dark"]) .is-white .shot-media { mix-blend-mode: multiply; }
+:root[data-theme="dark"] .is-white .shot-stage { background: #fff; }
 
-.shot-gap {
-  aspect-ratio: var(--ratio); border-radius: 10px;
-  border: 1px dashed color-mix(in srgb, var(--accent-ink) 55%, transparent);
+.shot-gap { height: 100%; border-radius: inherit; border: 1px dashed color-mix(in srgb, var(--accent-ink) 55%, transparent); }
+
+/* -------------------------------------------------------- theme switch */
+.themes { height: 100%; margin: 0; padding: 0; border: 0; }
+.themes img { position: absolute; inset: 0; transition: opacity 240ms var(--ease-standard); }
+.themes input:nth-of-type(1):checked ~ img:nth-of-type(2),
+.themes input:nth-of-type(2):checked ~ img:nth-of-type(1) { opacity: 0; }
+.themes-pick {
+  position: absolute; left: 50%; bottom: 4.25rem; transform: translateX(-50%);
+  display: flex; padding: 3px; border-radius: 999px; background: #fff; color: #141414; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
+.themes-pick label { display: grid; place-items: center; min-height: 38px; padding: 0 0.9rem; border-radius: 999px; font-size: 0.875rem; white-space: nowrap; cursor: pointer; }
+.themes input:nth-of-type(1):checked ~ .themes-pick label:nth-child(1),
+.themes input:nth-of-type(2):checked ~ .themes-pick label:nth-child(2) { background: #141414; color: #fff; }
+.themes:has(input:focus-visible) .themes-pick { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-/* ---------------------------------------------------------------- wipe */
-.is-wipe { --pos: 50%; }
-.wipe-top { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
-.wipe-line { position: absolute; inset: 0 auto 0 var(--pos); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
-.wipe-line::after {
-  content: ""; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); transform: translate(-50%, -50%);
+.show .cs-foot { margin-top: var(--s-4); padding-top: var(--s-4); }
+
+@media (max-width: 899px) {
+  .show { --reel-h: clamp(22rem, 60svh, 36rem); }
+  .show .show-hero { grid-template-areas: "num title" "summary summary" "links links"; column-gap: var(--s-2); }
+  .show .cs-numeral { font-size: 6.5rem; }
+  .show .cs-title { padding-bottom: 0.9rem; }
+  .show .cs-summary { font-size: 1.125rem; line-height: 1.4; padding-bottom: 0; }
+  /* A spec sheet: icon, label, value on one row. */
+  .show-facts { grid-template-columns: 1fr; gap: 0.6rem; }
+  .show-facts > div { grid-template-columns: 20px 4rem minmax(0, 1fr); align-items: start; }
+  .show-facts svg { grid-row: auto; }
 }
-/* pan-y: a vertical swipe on the phone still scrolls the page. */
-.wipe-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-.is-wipe:has(.wipe-input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 4px; }
-
-/* ----------------------------------------------------- lesson and foot */
-.show-lesson { margin-top: var(--s-5); }
-.show-lesson p { font-size: var(--text-lead); line-height: 1.35; max-width: 34ch; text-wrap: pretty; }
-.show-foot { margin-top: var(--s-5); padding-top: var(--s-2); border-top: 1px solid var(--rule); }
-
-/* Scroll-driven, no JavaScript: each shot settles as it enters. Browsers
-   without scroll timelines just show it in place. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .show-group:not(.is-lead) .shot-media {
-      animation: shot-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
-    }
-    @keyframes shot-settle { from { transform: translateY(32px) scale(0.97); } }
-  }
-}
+@media (prefers-reduced-motion: reduce) { .themes img { transition: none; } }

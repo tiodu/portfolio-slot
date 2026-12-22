@@ -1,71 +1,140 @@
 /*
- * The show-first case page: an impact strip, then screens with one-line
- * captions. Runs at build time only (scripts/site/show.mjs).
+ * The show-first case page: number, business line, key facts, then one
+ * carousel of real screens. Rendered in the browser (home.html?show) and
+ * at build time (scripts/site/show.mjs), like every other view.
  *
- * Concept: one content model, two renderers. This file and toMarkdown()
- * in scripts/site/show.mjs both read content/<slug>.js, so the page and
- * the .md cannot say different things.
+ * Concept: the browser is the carousel. It is a row that scrolls
+ * sideways, with CSS scroll snapping: swipe, trackpad and touch come for
+ * free. JavaScript only adds the arrows, the progress line and playback.
  */
 const TODO = '[TODO]';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const rich = (s) => esc(s).replaceAll(TODO, `<span class="todo">${TODO}</span>`);
 const size = ({ width, height }) => `width="${width}" height="${height}"`;
 
-const shot = {
-  image: (it) => `<img src="${esc(it.src)}" alt="${esc(it.alt)}" ${size(it)} loading="lazy" decoding="async">`,
-  // The controls attribute is for readers without JavaScript: show-page.js removes it.
-  video: (it) => `<video src="${esc(it.src)}" poster="${esc(it.poster)}" aria-label="${esc(it.alt)}" ${size(it)} controls muted loop playsinline preload="none"></video>`,
-  placeholder: (it) => `<div class="shot-gap" role="img" aria-label="Missing: ${esc(it.alt)}"></div>`,
-  // A range input laid over two images: it moves one CSS variable, clip-path does the rest.
-  wipe: (it) => `<img src="${esc(it.before.src)}" alt="${esc(it.before.alt)}" ${size(it)} loading="lazy" decoding="async">
-        <img class="wipe-top" src="${esc(it.after.src)}" alt="${esc(it.after.alt)}" ${size(it)} loading="lazy" decoding="async">
-        <span class="wipe-line" aria-hidden="true"></span>
-        <input class="wipe-input" type="range" min="0" max="100" value="50" data-after="${esc(it.after.label)}"
-          aria-label="Compare the ${esc(it.before.label)} and ${esc(it.after.label)} themes" aria-valuetext="50% ${esc(it.after.label)}">`,
+const svg = (d, px = 20) => `<svg viewBox="0 0 20 20" width="${px}" height="${px}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const icon = {
+  goal: '<circle cx="8" cy="6.5" r="3"/><path d="M2.5 16.5c0-3 2.3-5 5.5-5 1.2 0 2.3.3 3.2.8M15 11.5v5M12.5 14h5"/>',
+  live: '<circle cx="10" cy="10" r="1.75"/><path d="M6.5 13.5a5 5 0 0 1 0-7M13.5 6.5a5 5 0 0 1 0 7M4 16A8.5 8.5 0 0 1 4 4M16 4a8.5 8.5 0 0 1 0 12"/>',
+  role: '<path d="m3.5 16.5.8-3.7L13.5 3.6a1.6 1.6 0 0 1 2.3 0l.6.6a1.6 1.6 0 0 1 0 2.3l-9.2 9.2zM11.75 5.35l2.9 2.9"/>',
+  brand: '<path d="M10 3 2.75 6.75 10 10.5l7.25-3.75zM2.75 10.25 10 14l7.25-3.75M2.75 13.5 10 17.25l7.25-3.75"/>',
+  result: '<path d="M3 16.5h14M5.5 13.5v-3M10 13.5V7M14.5 13.5v-10"/>',
 };
 
-const tile = (it) => `
-      <figure class="shot${it.frame ? ` is-${it.frame}` : ''}${it.white ? ' is-white' : ''}" style="--ratio:${it.width} / ${it.height}; --r:${(it.width / it.height).toFixed(4)}">
-        <div class="shot-stage"><div class="shot-media${it.kind === 'wipe' ? ' is-wipe' : ''}">
-        ${shot[it.kind](it)}
-        </div></div>
-        <figcaption>${rich(it.caption)}</figcaption>
-      </figure>`;
+const shot = {
+  image: (it) => `<img src="${esc(it.src)}" alt="${esc(it.alt)}" ${size(it)} loading="lazy" decoding="async">`,
+  video: (it) => `<video src="${esc(it.src)}" poster="${esc(it.poster)}" aria-label="${esc(it.alt)}" ${size(it)} muted loop playsinline preload="none"></video>`,
+  placeholder: (it) => `<div class="shot-gap" role="img" aria-label="Missing: ${esc(it.alt)}"></div>`,
+  // Native radios: arrow keys and screen reader names come for free, CSS does the swap.
+  themes: (it) => `<fieldset class="themes"><legend class="sr-only">Theme</legend>
+          ${it.options.map((o, i) => `<input class="sr-only" type="radio" name="show-theme" id="show-theme-${i}"${i ? '' : ' checked'}>`).join('')}
+          ${it.options.map((o) => `<img src="${esc(o.src)}" alt="${esc(o.alt)}" ${size(it)} loading="lazy" decoding="async">`).join('')}
+          <div class="themes-pick">${it.options.map((o, i) => `<label for="show-theme-${i}">${esc(o.label)}</label>`).join('')}</div>
+        </fieldset>`,
+};
 
-const group = (g, i) => `
-    <section class="show-group${g.heading ? '' : ' is-lead'}"${g.heading ? ` aria-labelledby="show-h-${i}"` : ' aria-label="Pick’em in motion"'}>
-      ${g.heading ? `<h2 id="show-h-${i}" class="show-h">${rich(g.heading)}</h2>` : ''}
-      ${g.rows.map((row) => `<div class="show-row" data-n="${row.length}">${row.map(tile).join('')}
-      </div>`).join('\n      ')}
-    </section>`;
+const slide = (it) => `
+        <figure class="shot${it.frame ? ` is-${it.frame}` : ' is-wide'}${it.white ? ' is-white' : ''}${it.fit === 'contain' ? ' is-whole' : ''}" style="--r:${(it.width / it.height).toFixed(4)}">
+          <div class="shot-stage"><div class="shot-media">${shot[it.kind](it)}</div></div>
+          <figcaption>${rich(it.caption)}</figcaption>
+        </figure>`;
 
-export function renderShow(s) {
+export function renderShow(d, studies, index) {
+  const s = studies[index];
+  const next = studies[(index + 1) % studies.length];
   return `
-  <article class="show" aria-labelledby="cs-title">
-    <header class="show-hero">
-      <h1 id="cs-title" class="show-title" tabindex="-1">${rich(s.title)}</h1>
-      <p class="show-summary">${rich(s.summary)}</p>
-      <ul class="show-actions">
-        <li><a href="${esc(s.link.href)}" rel="noopener" target="_blank">${rich(s.link.label)} <span aria-hidden="true">↗</span></a></li>
-        <li><a href="${esc(s.slug)}.md" download="eduardo-de-souza-${esc(s.original)}.md">Download case study (.md) <span aria-hidden="true">↓</span></a></li>
+  <article class="cs show" data-case="${esc(s.slug)}" aria-labelledby="cs-title">
+    <header class="cs-hero show-hero">
+      <span class="cs-numeral" data-flip aria-hidden="true">${s.n}</span>
+      <h1 id="cs-title" class="cs-title" tabindex="-1" data-reveal>${rich(d.title)}<span class="sr-only">, case study ${s.n} of 0${studies.length}</span></h1>
+      <p class="cs-summary" data-reveal>${rich(d.summary)}</p>
+      <ul class="show-links" data-reveal>
+        <li><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${rich(d.link.label)} <span aria-hidden="true">↗</span></a></li>
+        <li><a href="work/${esc(d.slug)}.md" download="eduardo-de-souza-${esc(d.original)}.md">Download case study (.md) <span aria-hidden="true">↓</span></a></li>
       </ul>
     </header>
 
-    <section aria-label="Impact">
-      <ul class="show-impact">
-        ${s.impact.map((it) => `<li><strong>${rich(it.value)}</strong> <span>${rich(it.label)}</span></li>`).join('\n        ')}
-      </ul>
-    </section>
-${s.groups.map(group).join('\n')}
+    <dl class="show-facts" data-reveal>
+      ${d.facts.map((it) => `<div>${svg(icon[it.icon])}<dt>${rich(it.label)}</dt><dd>${rich(it.value)}</dd></div>`).join('\n      ')}
+    </dl>
 
-    <section class="show-lesson" aria-labelledby="show-lesson">
-      <h2 id="show-lesson" class="show-h">${rich(s.lesson.heading)}</h2>
-      <p>${rich(s.lesson.text)}</p>
+    <section class="reel" aria-label="Screens" data-reveal>
+      <div class="reel-bar" hidden>
+        <div class="reel-progress" aria-hidden="true"><span></span></div>
+        <button type="button" class="reel-btn reel-play" data-clips>Pause</button>
+        <button type="button" class="reel-btn" data-step="-1" aria-label="Previous screen">${svg('<path d="M12 4.5 6.5 10l5.5 5.5"/>')}</button>
+        <button type="button" class="reel-btn" data-step="1" aria-label="Next screen">${svg('<path d="M8 4.5 13.5 10 8 15.5"/>')}</button>
+      </div>
+      <div class="reel-track" tabindex="0" role="group" aria-label="${d.shots.length} screens, scroll sideways">${d.shots.map(slide).join('')}
+      </div>
     </section>
 
-    <footer class="show-foot">
-      <a href="${esc(s.slug)}.md" download="eduardo-de-souza-${esc(s.original)}.md">Download case study (.md) <span aria-hidden="true">↓</span></a>
-      <a href="${esc(s.original)}.html">Read the long version <span aria-hidden="true">→</span></a>
+    <footer class="cs-foot">
+      <button type="button" class="pull-again" data-action="pull-again">
+        <span class="pa-label">Pull again</span>
+        <span class="pa-next mono">Lands ${next.n}, ${next.title}</span>
+      </button>
+      <a class="mono cs-all" href="#work" data-action="all-work">Or see all work</a>
     </footer>
   </article>`;
+}
+
+let io = null;
+export function wireShow(root) {
+  io?.disconnect();
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const track = root.querySelector('.reel-track');
+  const slides = [...track.children];
+  const steps = [...root.querySelectorAll('[data-step]')];
+  const line = root.querySelector('.reel-progress span');
+  root.querySelector('.reel-bar').hidden = false;
+
+  /* ---------------------------------------------------------- carousel */
+  const max = () => track.scrollWidth - track.clientWidth;
+  // Where each slide sits when it is snapped to the left edge of the grid.
+  const stops = () => slides.map((el) => Math.min(el.offsetLeft - slides[0].offsetLeft, max()));
+  function go(dir) {
+    const x = track.scrollLeft;
+    const all = stops();
+    const to = dir > 0 ? all.find((s) => s > x + 4) : all.findLast((s) => s < x - 4);
+    if (to !== undefined) track.scrollTo({ left: to, behavior: calm ? 'auto' : 'smooth' });
+  }
+  function sync() {
+    const m = max();
+    const x = track.scrollLeft;
+    line.style.transform = `scaleX(${m > 0 ? (track.clientWidth + x) / track.scrollWidth : 1})`;
+    steps.forEach((b) => b.setAttribute('aria-disabled', String(Number(b.dataset.step) < 0 ? x <= 4 : x >= m - 4)));
+  }
+  steps.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.step))));
+  track.addEventListener('scroll', sync, { passive: true });
+  track.addEventListener('keydown', (e) => {
+    if (e.target !== track || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    go(e.key === 'ArrowRight' ? 1 : -1);
+  });
+  new ResizeObserver(sync).observe(track);
+
+  /* -------------------------------------------------------------- clips
+     They play only while on screen. Under reduced motion they start
+     paused, and the button is the way to ask for them. */
+  const clips = [...track.querySelectorAll('video')];
+  const button = root.querySelector('[data-clips]');
+  const visible = new Set();
+  let playing = !calm;
+  /* Autoplay refused: hand over the controls. Any other rejection is only
+     a clip that left the screen before it had loaded. */
+  const start = (v) => v.play().catch((e) => { if (e.name === 'NotAllowedError') v.controls = true; });
+  function play() {
+    clips.forEach((v) => (playing && visible.has(v) ? start(v) : v.pause()));
+    button.textContent = playing ? 'Pause' : 'Play';
+    button.setAttribute('aria-label', `${button.textContent} all clips`);
+  }
+  clips.forEach((v) => { v.controls = false; });
+  io = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => visible[isIntersecting ? 'add' : 'delete'](target));
+    play();
+  }, { threshold: 0.35 });
+  clips.forEach((v) => io.observe(v));
+  button.addEventListener('click', () => { playing = !playing; play(); });
+  play();
 }

@@ -108,15 +108,16 @@ const template = readFileSync(resolve(import.meta.dirname, "case-page.html"), "u
 mkdirSync(resolve(dir, "work"), { recursive: true });
 for (const f of readdirSync(resolve(dir, "work"))) if (f.endsWith(".html")) rmSync(resolve(dir, "work", f));
 
-for (const p of work) {
-  const { index, next, styles, slug } = p.study;
-  const body = renderCase(index)
+/* The case view, as rendered for home.html, turned into a page of its own. */
+function plainPage(html, next) {
+  return html
     // This page sits one folder deeper than home.html.
     .replace(/\b(src|poster)="media\//g, '$1="../media/')
+    .replace(/href="work\//g, 'href="')
     // Hash routes become plain links.
     .replace(/href="#\/work\/([\w-]+)"/g, 'href="$1.html"')
     .replace('href="#work"', 'href="../home.html#work"')
-    // Clips need a play button until case-page.js takes over.
+    // Clips need a play button until the page's script takes over.
     .replaceAll("<video ", "<video controls ")
     // There is no machine on this page, so the last button is a link.
     .replace(/<button type="button" class="pull-again"[\s\S]*?<\/button>/,
@@ -124,6 +125,11 @@ for (const p of work) {
         <span class="pa-label">Next case study</span>
         <span class="pa-next mono">${next.n}, ${next.title}</span>
       </a>`);
+}
+
+for (const p of work) {
+  const { index, next, styles, slug } = p.study;
+  const body = plainPage(renderCase(index), next);
   const fill = {
     head: head(p, [caseNode(p), personNode]),
     styles: styles ? `<link rel="stylesheet" href="../${styles}">` : "",
@@ -133,7 +139,7 @@ for (const p of work) {
 }
 
 // Experiment: show-first variants, each with its .md. Not in the sitemap or llms.txt.
-const shown = writeShows({ dir, base: BASE, author: person, esc });
+const shown = writeShows({ dir, base: BASE, author: person, esc, plainPage });
 
 // --------------------------------------------------------- the root files
 const all = [...pages, ...work];
