@@ -27,6 +27,7 @@ import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
 import { initThemeToggle, onThemeChange, underTheme } from './icon-bar.js';
+import { initHints } from './hints.js';
 import { day } from './machine/day.js';
 import { night } from './machine/night.js';
 import { createLeverJump } from './game/lever-jump.js';
@@ -430,6 +431,13 @@ addEventListener('keydown', (e) => {
   if (!heroVisible || !(e.key === 'ArrowUp' || (!elsewhere && (e.key === ' ' || e.key === 'Enter')))) return;
   e.preventDefault();
   if (!e.repeat) jump?.hop();
+});
+initHints($('#hint'), { isIdle: () => fsm.is('idle') && body.dataset.view === 'home', onThemeChange });
+// The name links home. Already there, so it only rolls.
+$('.name-link').addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  window.nameReel?.rollName();
 });
 $('#work-list').addEventListener('click', (e) => {
   const a = e.target.closest('a[data-study]');

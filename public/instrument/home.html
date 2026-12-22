@@ -143,7 +143,7 @@
         <div class="intro-id">
           <img class="avatar" data-hero src="media/avatar.webp" alt="" width="128" height="128">
           <div class="intro-text">
-            <h1 class="name" data-hero data-reel>Eduardo de Souza</h1>
+            <h1 class="name" data-hero><a class="name-link" href="home.html" aria-current="page" data-reel>Eduardo de Souza</a></h1>
             <p class="role" data-hero data-reel>Product Designer</p>
           </div>
           <nav class="icon-bar" aria-label="Pages">
@@ -185,7 +185,8 @@
             <span class="spin-label">Pull the lever</span>
           </button>
           <button id="quit-game" class="quit-game" type="button">Quit game <kbd aria-hidden="true">Esc</kbd></button>
-          <p id="spin-note" class="caption">Every pull lands a case study.</p>
+          <p id="spin-note" class="sr-only">Every pull lands a case study.</p>
+          <p class="caption" aria-hidden="true"><span id="hint" class="hint">Every pull lands a case study.</span></p>
         </div>
       </section>
 
