@@ -17,7 +17,7 @@ export const person = {
   role: "Product Designer",
   employer: "Poligon",
   location: "Ireland / Remote Europe",
-  bio: "Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems. I serve 20+ operator brands across regulated markets and use AI agents to accelerate the workflow from design to production.",
+  bio: "Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems. I served 20+ operator brands across regulated markets and use AI agents to accelerate the workflow from design to production.",
   previously: "Product Design Manager at WA Technology and at FIM",
   profiles: [
     ["X", "https://x.com/tiodu"],
