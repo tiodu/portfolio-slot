@@ -774,8 +774,10 @@ const BODIES = {
 const WINDOWS = {
   flat: {
     reflect: 2, inset: 0.02,
-    pane: (c, { width, height }) => new THREE.PlaneGeometry(width + 0.04, height + 0.04).translate(0, c.winY, c.plateFront - 0.03),
-    sweep: (c, { width, height }) => new THREE.PlaneGeometry(width, height).translate(0, c.winY, c.plateFront - 0.028),
+    pane: (c, { width, height }) => new THREE.PlaneGeometry(width + 0.04, height + 0.04),
+    sweep: (c, { width, height }) => new THREE.PlaneGeometry(width, height),
+    // Placed by position, not baked into the geometry: transparent parts are drawn in order of position.
+    at: (c) => [0, c.winY, c.plateFront - 0.03],
     shade(renderer, c, { width, height }) {
       const mat = new THREE.MeshBasicMaterial({ color: '#000', alphaMap: verticalFade(renderer), transparent: true, depthWrite: false });
       const h = height * 0.36;
@@ -793,6 +795,7 @@ const WINDOWS = {
     reflect: 0.5, inset: 0.08,   // it curves away, where a strong reflection turns into a white rim
     pane: (c, win) => wrapped(c, win, 0.024),
     sweep: (c, win) => wrapped(c, win, 0.026),
+    at: () => [0, 0, 0],
     shade: (renderer, c, win) => [new THREE.Mesh(wrapped(c, win, 0.012),
       new THREE.MeshBasicMaterial({ map: shadeFade(renderer), transparent: true, depthWrite: false }))],
   },
@@ -872,11 +875,14 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
     pane.pane(c, win),
     new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.12, depthWrite: false, envMapIntensity: pane.reflect })
   );
+  glass.position.set(...pane.at(c));
   group.add(glass);
   const sweep = new THREE.Mesh(
     pane.sweep(c, win),
     new THREE.MeshBasicMaterial({ map: sweepBand(renderer), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
   );
+  sweep.position.copy(glass.position);
+  sweep.position.z += 0.002;
   group.add(sweep);
 
   // Contact shadow, sized to the body's footprint.
