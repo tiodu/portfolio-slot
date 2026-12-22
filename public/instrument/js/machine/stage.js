@@ -30,6 +30,7 @@ import { dur, easeFn } from '../tokens.js';
 
 const FOV = 26;
 const HOME_YAW = -0.3;    // three-quarter view, lever side towards you
+const FLOOR_ROOM = 0.25;  // below the slot, in slot heights: the floor glow and the landing rings
 
 /* canRebuild: the app can hold a theme rebuild back (say, while a landed
    case study is about to open). The stage also waits for its own idle. */
@@ -129,20 +130,27 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   let kick = 0, kickVel = 0;   // a small thunk when the lever bottoms out
   let frame = cabinet.frame;   // what the camera frames; eased from one cabinet's to the next in a flip
   const hop = { y: 0, turn: 0 };   // the cabinet swap: a jump and a turn (setCabinet)
-  let size = { w: 1, h: 1 };
+  let size = { w: 1, h: 1, drawH: 1 };   // the view (h, what the camera is framed for) and how far down it is drawn
   let slotRect = null;
   let pageScroll = 0;          // how far the page is scrolled under a fixed canvas (setPageScroll)
   let dirty = true;
 
   function measure() {
-    size = { w: mount.clientWidth || innerWidth, h: mount.clientHeight || innerHeight };
-    renderer.setSize(size.w, size.h, false);
+    size.w = mount.clientWidth || innerWidth;
+    size.h = mount.clientHeight || innerHeight;
     camera.aspect = size.w / size.h;
     const r = slot?.getBoundingClientRect();
     if (r && r.width > 0) {
       // Store the slot at scroll 0: the machine is fixed, the page scrolls over it.
       slotRect = { left: r.left, top: r.top + scrollY, width: r.width, height: r.height };
     }
+    // On a short window the slot runs past the bottom of the first screen, and
+    // a canvas one screen tall would slice the cabinet's base off. Draw down to
+    // the slot's bottom plus room for the floor. Only the drawing grows: the
+    // camera still frames size.h, so the picture is the same, just not cut.
+    size.drawH = slotRect ? Math.max(size.h, Math.ceil(slotRect.top + slotRect.height * (1 + FLOOR_ROOM))) : size.h;
+    canvas.style.height = `${size.drawH}px`;
+    renderer.setSize(size.w, size.drawH, false);
     dirty = true;
   }
 
@@ -197,7 +205,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     tmpDir.set(0, lift, 1).normalize();
     camera.position.copy(target).addScaledVector(tmpDir, dist);
     camera.lookAt(target);
-    camera.setViewOffset(size.w, size.h, offX, offY, size.w, size.h);
+    camera.setViewOffset(size.w, size.h, offX, offY, size.w, size.drawH);
     camera.updateProjectionMatrix();
 
     // Glass, payline and shading leave as the camera passes through them.
@@ -228,7 +236,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
   function screenY(v) {
     const p = v.clone().project(camera);
-    return (-p.y * 0.5 + 0.5) * size.h;
+    return (-p.y * 0.5 + 0.5) * size.drawH;
   }
 
   /* Touch the field: a tap on the body raises the barrier at that spot.
@@ -241,7 +249,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
 
   function nearLever(e) {
     const top = canvas.getBoundingClientRect();
-    const px = (v) => { v.project(camera); return new THREE.Vector2(top.left + (v.x * 0.5 + 0.5) * size.w, top.top + (-v.y * 0.5 + 0.5) * size.h); };
+    const px = (v) => { v.project(camera); return new THREE.Vector2(top.left + (v.x * 0.5 + 0.5) * size.w, top.top + (-v.y * 0.5 + 0.5) * size.drawH); };
     const a = px(lever.pivot.getWorldPosition(new THREE.Vector3())), ab = px(lever.knobWorld(0)).sub(a);
     const p = new THREE.Vector2(e.clientX, e.clientY).sub(a);
     const t = clamp(p.dot(ab) / ab.lengthSq());
@@ -598,7 +606,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
         const v = new THREE.Vector3(x, CORE.winY + R * Math.sin(a), CORE.reelZ + R * Math.cos(a));
         cabinet.group.localToWorld(v);
         v.project(camera);
-        return { x: (v.x * 0.5 + 0.5) * size.w, y: (-v.y * 0.5 + 0.5) * size.h };
+        return { x: (v.x * 0.5 + 0.5) * size.w, y: (-v.y * 0.5 + 0.5) * size.drawH };
       });
       return { left: pts[0].x, top: pts[0].y, width: pts[1].x - pts[0].x, height: pts[1].y - pts[0].y };
     },
