@@ -10,7 +10,7 @@ Previously Product Design Manager at WA Technology and at FIM.
 
 - [Pick’em](https://portfolio-slot.vercel.app/instrument/work/pickem.md): An acquisition tool for sportsbooks. People new to betting get an easy way in: one player, one number, More or Less.
 - [Sportsbook](https://portfolio-slot.vercel.app/instrument/work/sportsbook.md): A sportsbook template for betting operators, built around live betting: find a match, read the odds, place the bet, track it.
-- [Casino](https://portfolio-slot.vercel.app/instrument/work/casino.md): A casino lobby made of widgets, so operators can change the page without waiting for a developer.
+- [Casino](https://portfolio-slot.vercel.app/instrument/work/casino.md): A casino lobby made of widgets. Operators rearrange it in a back office our team built, without waiting for a developer.
 - [Belloa Design System](https://portfolio-slot.vercel.app/instrument/work/belloa-design-system.html): A multi-brand design system for WA Technology's sportsbook, casino and fantasy products. It started as an audit of a post-merger patchwork and now sits under white-label sites for 15+ operators.
 
 ## More work

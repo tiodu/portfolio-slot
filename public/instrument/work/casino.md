@@ -1,12 +1,12 @@
 # Casino: case study by Eduardo de Souza
 
-> A casino lobby made of widgets, so operators can change the page without waiting for a developer.
+> A casino lobby made of widgets. Operators rearrange it in a back office our team built, without waiting for a developer.
 
 ## Key facts
 
 - Goal: Let operators run their own lobby
 - Status: Working component demo, not launched
-- My role: Led two designers, then designed it hands-on
+- My role: Led two designers, designed it hands-on, reviewed the back office
 - Built as: One template, any operator’s brand
 - Title: Product Design Manager
 - Company: WA Technology
@@ -15,14 +15,14 @@
 
 ## Screens
 
-- **Every widget opens with the same header.** Two lobby widgets, one above the other: a video spotlight with three games beside it, then a numbered top 10 row. Both open with the same header, a title and two arrows. The game artwork is blurred.
+- **Every widget opens with the same header.** Two lobby widgets, one above the other: a video spotlight with three games beside it, then a numbered top 10 row. Both open with the same header, a title and two arrows.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/spotlight.webp
 - **Same lobby, any operator’s brand.** The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row. The same lobby in a yellow and purple theme.
   - Teal: https://portfolio-slot.vercel.app/instrument/media/casino/theme-teal.webp
   - Yellow: https://portfolio-slot.vercel.app/instrument/media/casino/theme-yellow.webp
-- **Game rows come in five shapes.** Two game rows on desktop: a single line of square tiles, then a double line. The design has five row shapes: single and double square, single and double wide, and vertical. The game artwork is blurred.
+- **Game rows come in five shapes.** Two game rows on desktop: a single line of square tiles, then a double line. The design has five row shapes: single and double square, single and double wide, and vertical.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/rows.webp
-- **Jackpots get a widget of their own.** The jackpots widget: a colour card for each game studio, with the top prize and three games on it. Logos and artwork are blurred.
+- **Jackpots get a widget of their own.** The jackpots widget: a colour card for each game studio, with the top prize and three games on it.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/jackpots.webp
 - **Two searches: “olym” finds games here.** Casino search on a phone. Typing “olym” shows a grid of games only, drawn as grey tiles. One search for the whole site would mix Gates of Olympus, a slot, with Olympique Marseille, a football club.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-casino.webp

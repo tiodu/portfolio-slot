@@ -45,10 +45,10 @@ export const studies = [
   {
     n: '03',
     slug: 'casino',
-    cover: 'media/covers/casino.webp',   // game artwork blurred: it belongs to the studios
+    cover: 'media/covers/casino.webp',
     title: 'Casino',
     reelLabel: 'CASINO',
-    summary: 'A casino lobby made of widgets, so operators can change the page without waiting for a developer.',
+    summary: 'A casino lobby made of widgets. Operators rearrange it in a back office our team built, without waiting for a developer.',
     role: 'Product Design Manager',
     year: '2026',
     team: '2 designers, 1 product owner, 1 developer',
