@@ -59,18 +59,18 @@ export const studies = [
   },
   {
     n: '04',
-    slug: 'road-ready',
-    cover: 'media/covers/road-ready.webp',   // from the live site; Eduardo can swap it
-    title: 'RoadReady',
-    reelLabel: 'ROADREADY',
-    summary: 'End-to-end brand identity and product design for a driving test preparation app, from naming and visual identity through to UX and launch.',
-    role: 'Branding and Product Design Lead',
-    year: '2024',
-    team: '1 designer, 1 engineer, 2 stakeholders, over 3 months',
-    platform: 'Brand and product',
-    scope: 'Brand identity, information architecture, a lean design system and handoff to a Vue.js build',
+    slug: 'casino',
+    cover: 'media/covers/casino.webp',   // game artwork blurred: it belongs to the studios
+    title: 'Casino',
+    reelLabel: 'CASINO',
+    summary: 'A casino lobby made of widgets, so operators can change the page without waiting for a developer.',
+    role: 'Product Design Manager',
+    year: '2026',
+    team: '2 designers, 1 product owner, 1 developer',
+    platform: 'Casino template',
+    scope: 'Lobby widgets, search and filters, themed for each operator’s brand',
     known: null,
-    images: ['RoadReady brand and logo', 'Brand guidelines, 17 pages', 'Search-to-book flow'],
+    images: ['Lobby widgets', 'The lobby in two brand themes', 'Casino and sportsbook search'],
   },
 ];
 
