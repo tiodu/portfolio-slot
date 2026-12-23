@@ -11,7 +11,7 @@ const C = 'media/casino/';
 
 const casino = {
   layout: 'show',
-  title: 'Casino',
+  title: 'Casino redesign',
   summary: 'A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.',
   role: 'Product Design Manager',
   team: '2 designers, 1 product owner, 1 developer',

@@ -9,10 +9,10 @@
 .more-row::-webkit-details-marker { display: none; }
 .more-row.is-static { cursor: default; }
 
-/* A real image in the reel-face frame, so it sits in the same rhythm as
-   the machine's studies above it. */
-.thumb-img { overflow: hidden; }
-.thumb-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; display: block; }
+/* A plain square image, the same as in the work list above it. */
+.thumb-img { overflow: hidden; padding: 0; background: none; }
+.thumb-img img { width: 100%; height: 100%; object-fit: cover; display: block; grid-area: 1 / 1; }
+.thumb-img::after { content: ""; grid-area: 1 / 1; align-self: stretch; justify-self: stretch; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--rule); }
 
 /* Plus turns into minus: two bars, one of them folds away. */
 .more-toggle { position: relative; width: 0.75rem; height: 0.75rem; justify-self: end; color: var(--ink-2); }

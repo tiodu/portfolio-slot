@@ -1,4 +1,4 @@
-# Sportsbook: case study by Eduardo de Souza
+# Sportsbook redesign: case study by Eduardo de Souza
 
 > A sportsbook template for betting operators, built around live betting: find a match, read the odds, place the bet, track it.
 
