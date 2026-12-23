@@ -24,9 +24,10 @@
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/betslip-multiple.webp
 - **Arrows show which way the odds moved.** Live tennis matches with odds for the current game, the next game and the server. One price is green with an up arrow, one is red with a down arrow, and one is selected.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/in-play-tennis.webp
-- **Same screen, any operator’s brand.** The sportsbook home page in the default green theme: search, a banner, sports, featured matches and live matches. The same home page in an operator’s yellow and purple theme.
-  - Default: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-default.webp
-  - Operator: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-brand.webp
+- **The default theme.** The sportsbook home page in the default green theme: search, a banner, sports, featured matches and live matches.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-default.webp
+- **The same screen in an operator’s brand.** The same home page in an operator’s yellow and purple theme.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-brand.webp
 - **Track a bet, or cash out in one tap.** A live match page with a My Bets tab. The open bet shows the pick, the score, the stake, the possible return and a cash-out button.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/my-bets.webp
 - **A suspended pick never just disappears.** A suspended pick, struck through but still in the betslip. The bet button is disabled and reads Remove suspended selections.

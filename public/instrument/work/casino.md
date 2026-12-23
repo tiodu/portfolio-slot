@@ -23,9 +23,10 @@
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/jackpots.webp
 - **A themed widget breaks up the rows.** A themed widget, with a large 3 Witches banner and smaller game tiles over a painted night forest, above a plain row of new games.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/themed.webp
-- **Same lobby, any operator’s brand.** The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row. The same lobby in a yellow and purple theme.
-  - Teal: https://portfolio-slot.vercel.app/instrument/media/casino/theme-teal.webp
-  - Yellow: https://portfolio-slot.vercel.app/instrument/media/casino/theme-yellow.webp
+- **The lobby in its default theme.** The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/theme-teal.webp
+- **The same lobby in another brand.** The same lobby in a yellow and purple theme.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/theme-yellow.webp
 - **Two searches: “olym” finds games here.** Casino search on a phone. Typing “olym” finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-casino.webp
 - **Sports search finds matches and leagues.** Sportsbook search on a phone. Typing “Galatasaray” shows their next match with its odds, then three competitions.

@@ -16,9 +16,10 @@
 
 ## Screens
 
-- **Same screen, another brand’s colours.** The account screen in the default theme, with teal buttons. The same account screen in an operator’s theme, with yellow buttons.
-  - Default: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/account-default.webp
-  - Another brand: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/account-brand.webp
+- **The account screen in the default theme.** The account screen in the default theme, with teal buttons.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/account-default.webp
+- **The same screen in another brand.** The same account screen in an operator’s theme, with yellow buttons.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/account-brand.webp
 - **One card, seven brands, 12 themes.** The same balance card and Deposit button in 12 themes, light and dark. Redrawn from the colour values in the design file, where four of the seven brands were still in progress.
   - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/themes.webp
 - **Every colour is named for its job.** The status colours: critical, success and warning, each with a foreground and a background, its purpose and its value in the dark theme.

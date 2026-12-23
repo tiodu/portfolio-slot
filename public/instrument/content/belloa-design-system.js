@@ -25,12 +25,12 @@ const belloa = {
 
   /* The carousel, in order. fit: 'contain' keeps a wide screen whole. */
   shots: [
-    { kind: 'themes', frame: 'phone', width: 720, height: 1264,
-      options: [
-        { src: `${B}account-default.webp`, label: 'Default', alt: 'The account screen in the default theme, with teal buttons.' },
-        { src: `${B}account-brand.webp`, label: 'Another brand', alt: 'The same account screen in an operator’s theme, with yellow buttons.' },
-      ],
-      caption: 'Same screen, another brand’s colours' },
+    { kind: 'image', src: `${B}account-default.webp`, width: 720, height: 1264,
+      alt: 'The account screen in the default theme, with teal buttons.',
+      caption: 'The account screen in the default theme' },
+    { kind: 'image', src: `${B}account-brand.webp`, width: 720, height: 1264,
+      alt: 'The same account screen in an operator’s theme, with yellow buttons.',
+      caption: 'The same screen in another brand' },
     // Redrawn from the Figma variables. Unlabelled: Eduardo to say if the brands can be named.
     { kind: 'image', src: `${B}themes.webp`, phone: { src: `${B}themes-phone.webp`, width: 1050, height: 1368 }, width: 1600, height: 723,
       alt: 'The same balance card and Deposit button in 12 themes, light and dark. Redrawn from the colour values in the design file, where four of the seven brands were still in progress.',
@@ -44,7 +44,7 @@ const belloa = {
     { kind: 'image', src: `${B}dialogs.webp`, width: 727, height: 1092,
       alt: 'The pop-up pattern in desktop and phone sizes: success, delete, information and warning.',
       caption: 'One pop-up pattern, many messages' },
-    { kind: 'placeholder', frame: 'phone', width: 720, height: 1264,
+    { kind: 'placeholder', width: 720, height: 1264,
       alt: 'Recording of one screen switching between brand themes',
       caption: 'One screen, switching brands [TODO]' },
     { kind: 'placeholder', width: 1280, height: 720,

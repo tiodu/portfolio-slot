@@ -3,10 +3,10 @@
  *
  * Concept: one height, many widths. Every slide shares --reel-h, and its
  * width follows from its own aspect ratio, so phones, desktops and photos
- * sit in one row without cropping the interface.
+ * sit in one row, always whole: nothing cropped, no panel around them.
  */
 .show {
-  --reel-h: clamp(22rem, 54svh, 34rem); --reel-pad: 1rem;
+  --reel-h: clamp(22rem, 54svh, 34rem);
   /* Half of what is left outside the home page's column, never less than
      its padding: everything lines up on this edge. */
   --edge: max(var(--col-pad), calc((100% - var(--column)) / 2));
@@ -81,44 +81,21 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
 .reel-track::-webkit-scrollbar { display: none; }
 .reel-track:focus-visible { outline-offset: -3px; }
 
-.shot { flex: none; display: grid; gap: var(--s-1); scroll-snap-align: start; }
-.shot figcaption { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; white-space: nowrap; }
-.shot-stage { height: var(--reel-h); overflow: hidden; border-radius: 10px; background: var(--paper-2); }
-.shot-media { position: relative; height: 100%; }
-.shot-media :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-/* Wide shots stay inside the window. On a phone they swap to their own
-   narrow version, or keep the part --focus points at. */
-.is-wide .shot-stage { width: min(calc(var(--reel-h) * var(--r)), calc(100vw - 2 * var(--col-pad))); }
-.is-wide .shot-media :is(img, video) { object-position: var(--focus, 50% 50%); }
+.shot {
+  /* As tall as the row, unless that would run past the window. */
+  --free: calc(100vw - max(var(--col-pad), (100vw - var(--column)) / 2) - var(--col-pad));
+  flex: none; width: min(calc(var(--reel-h) * var(--ratio, var(--r))), var(--free)); align-self: center; display: grid; gap: var(--s-1); scroll-snap-align: start;
+}
+.shot figcaption { min-height: 2.9em; color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; text-wrap: balance; }
+.shot-media { aspect-ratio: var(--ratio, var(--r)); overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px var(--rule); }
+.shot-media :is(img, video) { display: block; width: 100%; height: 100%; }
+.shot-stack { display: contents; }
 @media (max-width: 600px) {
-  .is-wide .shot-stage { width: min(calc(var(--reel-h) * var(--r-phone, var(--r))), calc(100vw - 2 * var(--col-pad))); }
+  .show { --reel-h: clamp(24rem, 66svh, 34rem); }
+  .shot { --ratio: var(--r-phone, var(--r)); }
+  .shot-stack { flex: none; display: flex; flex-direction: column; justify-content: center; gap: var(--s-1); scroll-snap-align: start; }
+  .shot-stack figcaption { min-height: 0; }
 }
-
-.is-phone .shot-stage { display: grid; place-items: center; padding: var(--reel-pad); }
-.is-phone .shot-media { overflow: hidden; aspect-ratio: var(--r); height: calc(var(--reel-h) - 2 * var(--reel-pad)); border-radius: 20px; background: var(--paper); box-shadow: 0 0 0 1px var(--rule); }
-
-/* -------------------------------------------------------- theme switch
-   The switch sits under the screen, so it never covers the interface. */
-.is-themes .shot-media {
-  --screen-h: calc(var(--reel-h) - 2 * var(--reel-pad) - 3.5rem);
-  aspect-ratio: auto; width: calc(var(--screen-h) * var(--r)); overflow: visible;
-  border-radius: 0; background: none; box-shadow: none;
-}
-.themes { height: 100%; margin: 0; padding: 0; border: 0; }
-.themes img { position: absolute; inset: 0; height: var(--screen-h); border-radius: 18px; box-shadow: 0 0 0 1px var(--rule); transition: opacity 240ms var(--ease-standard); }
-.themes input:nth-of-type(1):checked ~ img:nth-of-type(2),
-.themes input:nth-of-type(2):checked ~ img:nth-of-type(1) { opacity: 0; }
-.themes-pick {
-  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-  display: flex; padding: 3px; border-radius: 999px; background: #fff; color: #141414; box-shadow: 0 0 0 1px var(--rule);
-}
-.themes-pick label { display: grid; place-items: center; min-height: 38px; padding: 0 0.9rem; border-radius: 999px; font-size: 0.875rem; white-space: nowrap; cursor: pointer; }
-.themes input:nth-of-type(1):checked ~ .themes-pick label:nth-child(1),
-.themes input:nth-of-type(2):checked ~ .themes-pick label:nth-child(2) { background: #141414; color: #fff; }
-.themes:has(input:focus-visible) .themes-pick { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 .show .cs-foot { margin-top: var(--s-4); padding: var(--s-3) 0 var(--s-5); }
 .show .pa-label { font-size: 2.25rem; }
-
-@media (prefers-reduced-motion: reduce) { .themes img { transition: none; } }

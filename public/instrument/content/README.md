@@ -54,23 +54,20 @@ const study = {
   shots: [                                  // the carousel, in order, strongest first
     { kind: 'image', src, width, height, alt, caption },
     { kind: 'video', src, poster, width, height, alt, caption },
-    { kind: 'themes', frame: 'phone', width, height, options: [{ src, label, alt }, { ... }], caption },
-    { kind: 'placeholder', frame: 'phone', width, height, alt, caption },   // caption holds [TODO]
+    { kind: 'placeholder', width, height, alt, caption },   // caption holds [TODO]
   ],
   insights: [{ title, text }],              // optional, up to 5: why it went this way. No full stop on title
 };
 ```
 
-- `frame: 'phone'` puts a full phone screen on a panel with air around it.
-  Leave it out for everything else: the shot fills its panel, edge to edge.
+- Every shot is shown whole, at its own shape, with nothing around it. So
+  export the full screen: no margins, no half screens, no close-ups. Twice
+  the size it is shown, no placeholder text, and sums that add up.
 - `phone: { src, width, height }` on an `image` is a version composed for
-  narrow windows (1050 x 1368 fills the slide). Without it, a wide shot is
-  cropped on phones; `focus: '100% 50%'` says which part to keep.
-- No empty margins inside an image, and no placeholder text or sums that
-  do not add up. Export at twice the size it is shown.
+  narrow windows (about 3:4). Use it when a wide shot is too small to read.
+- `stack: true` puts a wide shot under the one before it on a phone.
 - Pages without a clip have no Pause button.
 - Captions: 42 characters at most, the build fails over that.
-- `themes` takes exactly two options, one per page.
 - `alt` says what is on screen in full: the .md uses it as the description.
 - `npm run site` writes `work/<slug>.html` and `work/<slug>.md`. Never
   edit those two by hand.

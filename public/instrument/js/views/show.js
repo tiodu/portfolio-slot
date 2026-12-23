@@ -30,21 +30,22 @@ const shot = {
     return it.phone ? `<picture><source media="(max-width: 600px)" srcset="${esc(it.phone.src)}" ${size(it.phone)}>${img}</picture>` : img;
   },
   video: (it) => `<video src="${esc(it.src)}" poster="${esc(it.poster)}" aria-label="${esc(it.alt)}" ${size(it)} muted loop playsinline preload="none"></video>`,
-  // Native radios: arrow keys and screen reader names come for free, CSS does the swap.
-  themes: (it) => `<fieldset class="themes"><legend class="sr-only">Theme</legend>
-          ${it.options.map((o, i) => `<input class="sr-only" type="radio" name="show-theme" id="show-theme-${i}"${i ? '' : ' checked'}>`).join('')}
-          ${it.options.map((o) => `<img src="${esc(o.src)}" alt="${esc(o.alt)}" ${size(it)} loading="lazy" decoding="async">`).join('')}
-          <div class="themes-pick">${it.options.map((o, i) => `<label for="show-theme-${i}">${esc(o.label)}</label>`).join('')}</div>
-        </fieldset>`,
 };
 
 const ratio = ({ width, height }) => (width / height).toFixed(4);
 
 const slide = (it) => `
-        <figure class="shot${it.frame ? ` is-${it.frame}` : ' is-wide'}${it.kind === 'themes' ? ' is-themes' : ''}" style="--r:${ratio(it)}${it.phone ? `;--r-phone:${ratio(it.phone)}` : ''}${it.focus ? `;--focus:${esc(it.focus)}` : ''}">
-          <div class="shot-stage"><div class="shot-media">${shot[it.kind](it)}</div></div>
+        <figure class="shot" style="--r:${ratio(it)}${it.phone ? `;--r-phone:${ratio(it.phone)}` : ''}">
+          <div class="shot-media">${shot[it.kind](it)}</div>
           <figcaption>${rich(it.caption)}</figcaption>
         </figure>`;
+
+/* `stack` puts a wide shot under the one before it on a phone, so two
+   landscape screens fill the height of one portrait screen. */
+const slides = (shots) => shots.map((it, i) => {
+  if (it.stack && i) return '';
+  return shots[i + 1]?.stack ? `<div class="shot-stack">${slide(it)}${slide(shots[i + 1])}</div>` : slide(it);
+}).join('');
 
 /* What "Copy for your AI" puts above the case study on the clipboard. */
 const PROMPT = 'Below is a case study from Eduardo de Souza’s design portfolio. In five short bullets, tell me what was built, who it was for, Eduardo’s role, what went live, and what I should ask about in an interview. Use only what is written here.';
@@ -75,7 +76,7 @@ export function renderShow(d, studies, index) {
         <button type="button" class="reel-btn" data-step="-1" aria-label="Previous screen">${svg('<path d="M12 4.5 6.5 10l5.5 5.5"/>')}</button>
         <button type="button" class="reel-btn" data-step="1" aria-label="Next screen">${svg('<path d="M8 4.5 13.5 10 8 15.5"/>')}</button>
       </div>
-      <div class="reel-track" tabindex="0" role="group" aria-label="${shots.length} screens, scroll sideways">${shots.map(slide).join('')}
+      <div class="reel-track" tabindex="0" role="group" aria-label="${shots.length} screens, scroll sideways">${slides(shots)}
       </div>
     </section>
 
@@ -111,7 +112,7 @@ export function wireShow(root) {
   io?.disconnect();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const track = root.querySelector('.reel-track');
-  const slides = [...track.children];
+  const slides = [...track.querySelectorAll('.shot')];
   const steps = [...root.querySelectorAll('[data-step]')];
   const line = root.querySelector('.reel-progress span');
   root.querySelector('.reel-bar').hidden = false;
