@@ -62,7 +62,7 @@
   width: 100%;
   max-width: calc(var(--column) + 2 * var(--col-pad));
   margin: 0 auto;
-  padding: clamp(2.5rem, 1.5rem + 5vw, 6rem) var(--col-pad) 0;
+  padding: clamp(2.5rem, 1.5rem + 5vw, 3.125rem) var(--col-pad) 0;
 }
 /* The canvas sits behind the column: let the pointer reach the lever
    through the machine slot, and nowhere else. */
