@@ -19,6 +19,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { decal } from './textures.js';
 import { drawMark } from './mark.js';
 import { roundedRect, extrudeBetween, outline, skin } from './shapes.js';
+import { smoothstep } from '../motion.js';
 
 const CREASE = 0.7;
 const smooth = (g) => toCreasedNormals(g, CREASE);
@@ -38,6 +39,25 @@ function slotShape(target, grow = 0) {
   pts.forEach(([x, y], i) => (i ? target.lineTo(x, y) : target.moveTo(x, y)));
   target.closePath();
   return target;
+}
+
+// The disk's face, drawn with the end that goes in first at the top.
+const DISK = { blue: '#1f4a73', paper: '#f1eee4', metal: '#b9bcc0' };
+function drawDisk(x, w, h) {
+  x.fillStyle = DISK.blue; x.fillRect(0, 0, w, h);
+  x.fillStyle = DISK.metal; x.fillRect(w * 0.24, 0, w * 0.46, h * 0.3);
+  x.fillStyle = '#16324d'; x.fillRect(w * 0.54, h * 0.04, w * 0.09, h * 0.21);
+  x.fillStyle = DISK.paper; x.fillRect(w * 0.17, h * 0.42, w * 0.66, h * 0.58);
+  x.fillStyle = '#9aa3a8';
+  for (const at of [0.56, 0.68, 0.8]) x.fillRect(w * 0.47, h * at, w * 0.3, h * 0.014);
+  x.drawImage(markCanvas(150), w * 0.2, h * 0.53);
+}
+// Its own canvas: the mark is painted with a blend that would clear the label.
+function markCanvas(size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  drawMark(c.getContext('2d'), size);
+  return c;
 }
 
 export function compactBody(ctx) {
@@ -87,18 +107,29 @@ export function compactBody(ctx) {
 
   // The disk slot: a shallow dish, a dark mouth, and a disk pushed half in.
   // The disk is the way into Lever jump: the stage slides it (cabinet.disk).
+  // It is a whole disk, so it can come out and show its face before it goes in.
   const s = SLOT, dish = front - 0.07;
   add(new THREE.PlaneGeometry(s.x1 - s.x0 + 0.3, s.notchH + 0.3).translate((s.x0 + s.x1) / 2, s.y, dish), shell);
   const mouth = add(new THREE.ShapeGeometry(slotShape(new THREE.Shape(), -0.018)), dark);
   mouth.position.z = dish + 0.002;
-  const disk = new THREE.Group(), dw = s.x1 - s.x0 - 0.1, long = 0.4, out = 0.17;   // out: how much shows
-  const diskPart = (w, h, d, z, color) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d).translate(0, 0, z), new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
-    disk.add(m);
+  const disk = new THREE.Group(), dw = s.x1 - s.x0 - 0.1, long = 1.2, out = 0.17;   // out: how much shows
+  const top = new THREE.MeshStandardMaterial({ map: decal(512, 488, drawDisk, renderer), color: '#8c8c8c', roughness: 0.9 });
+  const side = new THREE.MeshStandardMaterial({ color: DISK.blue, roughness: 0.5 });
+  disk.add(
+    new THREE.Mesh(new THREE.BoxGeometry(dw, 0.05, long), [side, side, top, side, side, side]),
+    // The paper label, folded over the front edge.
+    new THREE.Mesh(new THREE.PlaneGeometry(dw * 0.66, 0.05).translate(0, 0, long / 2 + 0.002), new THREE.MeshStandardMaterial({ color: DISK.paper, roughness: 0.6 })),
+  );
+  disk.userData.edge = [dw, 0.05, long / 2];      // the front edge: width, height, where
+  // d: how far it has slid out from where it rests, below 0 for pushed in.
+  // Once its far end is clear of the slot it tips up to face you.
+  const middle = dish + out - long / 2;
+  disk.userData.slide = (d) => {
+    const tip = smoothstep(0.8, 1.35, d);
+    disk.position.set((s.x0 + s.x1) / 2, s.y - tip * 0.04, middle + d);
+    disk.rotation.x = tip * 1.1;
   };
-  diskPart(dw, 0.05, long, out - long / 2, '#1f4a73');
-  diskPart(dw * 0.66, 0.053, long, out - long / 2 + 0.002, '#f1eee4');      // the paper label, folded over the edge
-  disk.position.set((s.x0 + s.x1) / 2, s.y, dish);
+  disk.userData.slide(0);
   group.add(disk);
   ctx.disk = disk;
 

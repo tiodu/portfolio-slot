@@ -421,7 +421,8 @@ for (const [type, on] of [['pointerenter', true], ['pointerleave', false], ['foc
   els.floppy.addEventListener(type, () => machine?.offerDisk(on));
 }
 els.quit.addEventListener('click', quitGame);
-new ResizeObserver(placeFloppy).observe(els.slot);
+// Observed after the stage's own observer, so it has measured the new size first.
+machineReady.then(() => new ResizeObserver(placeFloppy).observe(els.slot));
 onThemeChange(() => { quitGame(); placeFloppy(); });
 addEventListener('keydown', (e) => {
   if (!fsm.is('playing')) return;

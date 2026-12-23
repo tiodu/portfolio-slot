@@ -385,7 +385,25 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let clock = 0, nextSweep = dur.sweepEvery * 0.4, nextNudge = dur.nudgeEvery, nextHint = dur.hintEvery * 0.6;
   let sweepT = -1;
-  let diskOut = 0, diskGoal = 0;   // the floppy in the slot: 0 at rest, + eased out, - pushed in
+  // The floppy in the slot: 0 at rest, above 0 slid out, below 0 pushed in.
+  const DISK_IN = -0.13;
+  let diskOut = 0, diskVel = 0, diskGoal = 0;
+  let inserting = null;        // AbortController while the disk goes in: aborting skips it
+  function slideDisk(d) { diskOut = d; cabinet.disk?.userData.slide(d); dirty = true; }
+
+  /* Out of the slot, a look at its face, then in with a clunk. */
+  async function insertDisk(signal) {
+    inserting = new AbortController();
+    const stop = AbortSignal.any ? AbortSignal.any([signal, inserting.signal]) : inserting.signal;
+    const from = diskOut, FAR = 1.4;
+    diskVel = 0;
+    const out = await tween(dur.diskOut, (t) => 1 - (1 - t) ** 3, (e) => slideDisk(lerp(from, FAR, e)), stop);
+    if (out) await tween(dur.diskIn, (t) => t * t * (2.2 - 1.2 * t), (e) => slideDisk(lerp(FAR, DISK_IN, e)), stop);
+    inserting = null;
+    if (signal.aborted) return;          // leaveGame springs it back to rest from wherever it is
+    slideDisk(DISK_IN);
+    kickVel += 0.3;
+  }
 
   function tick(dt) {
     clock += dt * 1000;
@@ -413,10 +431,13 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     if (lever.update(dt)) moving = true;
     if (impact.update(dt)) moving = true;
     if (barrier.update(dt)) moving = true;
-    if (cabinet.disk && Math.abs(diskGoal - diskOut) > 1e-4) {
-      diskOut += (diskGoal - diskOut) * (1 - Math.exp(-dt * 14));
-      cabinet.disk.children.forEach((m) => { m.position.z = diskOut; });
-      moving = true;
+    // A spring, a little loose, so the disk pops out of the drive at the end.
+    if (cabinet.disk && !inserting && Math.abs(diskGoal - diskOut) + Math.abs(diskVel) > 1e-3) {
+      for (let i = 0, h = dt / 4; i < 4; i++) {
+        diskVel += (260 * (diskGoal - diskOut) - 20 * diskVel) * h;
+        diskOut += diskVel * h;
+      }
+      slideDisk(diskOut);
     }
     // The cabinet's own life (a bulb chase, say). Only redraws when it changes.
     if (cabinet.tick(dt, !reducedMotion.matches, lever.theta)) moving = true;
@@ -677,18 +698,20 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
        button that lies over it. Null when this cabinet has none. */
     diskRect() {
       if (!cabinet.disk) return null;
-      const was = { ...view };
+      const was = { ...view }, disk = cabinet.disk.userData;
+      disk.slide(0);
       Object.assign(view, { blend: 0, centred: 0, yaw: 0, pitch: 0, play: 0 });
       applyCamera();
       machine.updateMatrixWorld(true);
       camera.updateMatrixWorld();
-      const { min, max } = new THREE.Box3().setFromObject(cabinet.disk);
-      const xs = [], ys = [];
-      for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) {
-        const p = new THREE.Vector3(x, y, max.z).project(camera);
+      // Only its front edge: the rest is inside the machine.
+      const [w, h, z] = disk.edge, xs = [], ys = [];
+      for (const x of [-w / 2, w / 2]) for (const y of [-h / 2, h / 2]) {
+        const p = cabinet.disk.localToWorld(new THREE.Vector3(x, y, z)).project(camera);
         xs.push((p.x * 0.5 + 0.5) * size.w); ys.push((-p.y * 0.5 + 0.5) * size.drawH);
       }
       Object.assign(view, was);
+      disk.slide(diskOut);
       applyCamera();
       const left = Math.min(...xs), top = Math.min(...ys);
       return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
@@ -707,13 +730,17 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       gameTexture.needsUpdate = true;
       game = { onPull, led: cabinet.led };
       canvas.style.touchAction = 'manipulation';   // quick taps must not zoom the page
-      diskGoal = -0.13;
+      diskGoal = DISK_IN;
       cabinet.setLed(-1);
       tweenView('play', 1, 700, easeFn.standard, signal);
+      await insertDisk(signal);
+      if (signal.aborted) return false;
       // Stopped on the way in: do not wait for the reels, leaveGame turns them on.
       const stopped = new Promise((resolve) => signal.addEventListener('abort', () => resolve(false), { once: true }));
       return Promise.race([reels.rollToGame(gameTexture), stopped]);
     },
+    // A pull while the disk goes in: straight to the game. True if it did.
+    skipInsert() { inserting?.abort(); return !!inserting; },
     gameFrame() { if (game) { gameTexture.needsUpdate = true; dirty = true; } },
     gamePull() { if (!drag?.held) lever.pull(0); },
     // And back to the case studies. instant: the page has already moved on.

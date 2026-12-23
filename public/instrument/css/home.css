@@ -207,6 +207,12 @@
 [data-state="playing"] .quit-game { display: inline-flex; }
 [data-state="playing"] .machine-actions .caption { display: none; }
 [data-state="playing"] .lever-btn { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+/* The 2D machine's floppy: in the slot, and pushed in while you play. No slide. */
+:root:not([data-theme="dark"]) .column-home .fb-slot::after {
+  content: ""; position: absolute; inset: 38% 4% 38% 4%; border-radius: 1px;
+  background: linear-gradient(90deg, #1f4a73 17%, #f1eee4 0 83%, #1f4a73 0);
+}
+:root:not([data-theme="dark"]) .column-home .fb.playing .fb-slot::after { opacity: 0.45; }
 /* On the 2D machine the game covers its three reels. */
 .fb-game { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
 .fb-game[hidden] { display: none; }

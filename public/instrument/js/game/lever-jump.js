@@ -18,7 +18,7 @@ export function createLeverJump({ machine, lamps, beat }) {
 
   /** The lever, the button, a tap or a key: they all come here. */
   function hop() {
-    if (!run) return;
+    if (!run || machine.skipInsert?.()) return;
     if (run.phase === 'score') { if (run.t > 0.5) run.phase = 'over'; return; }   // seen enough
     if (run.hop()) machine.gamePull();
   }

@@ -36,6 +36,8 @@ export const dur = {
   reveal: 680,
   pageOut: 280,
   shortEntrance: 560,
+  diskOut: 300,        // Lever jump: the floppy comes out and shows its face...
+  diskIn: 340,         // ...and goes into the drive
   calm: 420,           // reduced-motion crossfade
   sweepEvery: 7400,    // idle: light across the glass
   sweep: 1800,
