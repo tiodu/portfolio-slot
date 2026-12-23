@@ -4,8 +4,10 @@
  * Source: Eduardo's live-site copy, 25 Nov 2026 (project doc case-study-content).
  * The machine has four studies: the reels are built from eight cells, the
  * four studies twice. Changing the count means changing the reel geometry.
- * cover: the work-list image (16:9, 1120 wide, webp). Optional: without
- * one the list shows the study's numeral instead.
+ * cover: the image in the grid view: whole screens on one flat colour
+ * (16:10, 1120 x 700, webp). square: one simple detail for the list view,
+ * shown at 44 px (176 x 176, webp). Optional: without them the list shows
+ * the study's numeral instead.
  */
 
 export const TODO = '[TODO]';
@@ -14,7 +16,8 @@ export const studies = [
   {
     n: '01',
     slug: 'pickem',
-    cover: 'media/covers/pickem.webp',   // from the live site; Eduardo can swap it
+    cover: 'media/covers/pickem.webp',
+    square: 'media/covers/pickem-square.webp',
     title: "WA Fantasy Pick'em",
     reelLabel: "PICK'EM",
     summary: 'Designed the end-to-end UX for a real-money fantasy sports platform serving B2B operators globally.',
@@ -31,6 +34,7 @@ export const studies = [
     n: '02',
     slug: 'sportsbook',
     cover: 'media/covers/sportsbook.webp',
+    square: 'media/covers/sportsbook-square.webp',
     title: 'Sportsbook',
     reelLabel: 'SPORTSBOOK',
     summary: 'A sportsbook template for betting operators, built around live betting on a phone.',
@@ -46,6 +50,7 @@ export const studies = [
     n: '03',
     slug: 'casino',
     cover: 'media/covers/casino.webp',
+    square: 'media/covers/casino-square.webp',
     title: 'Casino',
     reelLabel: 'CASINO',
     summary: 'A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.',
@@ -60,7 +65,8 @@ export const studies = [
   {
     n: '04',
     slug: 'belloa-design-system',
-    cover: 'media/covers/belloa-design-system.webp',   // from the live site; Eduardo can swap it
+    cover: 'media/covers/belloa-design-system.webp',
+    square: 'media/covers/belloa-design-system-square.webp',
     title: 'Belloa Design System',
     reelLabel: 'DESIGN SYSTEM',
     summary: 'One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator’s brand.',

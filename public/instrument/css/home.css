@@ -342,7 +342,11 @@
 }
 .selected-work .cover, .selected-work .work-row { transition: opacity 160ms var(--ease-standard); }
 
-/* List: the row grid from above, a square crop of the cover. */
+/* Each view has its own image, so neither is a crop of the other. */
+.selected-work[data-layout="grid"] .cover-square,
+.selected-work[data-layout="list"] .cover-wide { display: none; }
+
+/* List: the row grid from above, with the square. */
 .selected-work[data-layout="list"] .cover { aspect-ratio: 1; }
 .selected-work[data-layout="list"] .work-year-inline { display: none; }
 

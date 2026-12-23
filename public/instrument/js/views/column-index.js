@@ -1,6 +1,6 @@
 /* The column home's work list, in two views over the same data:
    - grid: large rounded covers, title and a one-line subtitle beneath;
-   - list: one line per study, small cover, title, what it is, year.
+   - list: one line per study, a small square, title, what it is, year.
 
    Concept: view state as one attribute. The toggle only flips
    data-layout on the section; CSS does the rest. The choice is kept in
@@ -13,7 +13,7 @@ const LAYOUTS = ['grid', 'list'];
 
 function thumb(s, cls) {
   return s.cover
-    ? `<span class="${cls}"><img src="${s.cover}" alt="" loading="lazy" decoding="async" width="1120" height="630"></span>`
+    ? `<span class="${cls}"><img class="cover-wide" src="${s.cover}" alt="" loading="lazy" decoding="async" width="1120" height="700"><img class="cover-square" src="${s.square}" alt="" loading="lazy" decoding="async" width="176" height="176"></span>`
     : `<span class="${cls} ${cls}--numeral"><span>${s.n}</span></span>`;
 }
 

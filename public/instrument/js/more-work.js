@@ -56,7 +56,7 @@ const all = [
     title: 'RoadReady',
     what: 'Brand and marketplace for learner drivers in Ireland',
     year: '2024',
-    thumb: 'media/covers/road-ready.webp',
+    thumb: 'media/covers/road-ready-square.webp',
     detail: {
       meta: ['Branding and Product Design Lead', '1 designer, 1 engineer, 2 stakeholders', '3 months'],
       lead: 'A trust-first marketplace for Irish learner drivers and their instructors. I led the brand and the product design, from the first logo sketch to a Vue.js build that went live in three months.',
