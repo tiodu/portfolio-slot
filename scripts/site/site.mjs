@@ -27,14 +27,15 @@ export const person = {
   topics: ["Product design", "iGaming", "Sportsbook UX", "Casino UX", "Fantasy sports", "Design systems"],
 };
 
-/* card: what the share image says. faces: what its reels show. */
+/* card: what the share image says, and which cabinet it shows (day or night).
+   Case studies get theirs from content.js: their title and their cover. */
 export const pages = [
   {
     id: "home",
     file: "home.html",
     title: `${person.name}, product designer`,
     description: "Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems.",
-    card: { title: "Turning fragmented interfaces into coded, API-driven design systems", note: "Every pull lands a case study.", faces: ["01", "02", "03"] },
+    card: { title: person.name, note: "Product designer in iGaming", look: "day" },
   },
   {
     id: "about",
@@ -42,20 +43,20 @@ export const pages = [
     schema: "AboutPage",
     title: `About ${person.name}, product designer`,
     description: "Product designer in iGaming across sportsbook, casino and fantasy. Now at Poligon, previously Product Design Manager at WA Technology.",
-    card: { title: "About me", note: "Product designer in iGaming, across sportsbook, casino and fantasy.", faces: ["E", "D", "S"] },
+    card: { title: "About me", note: "Product designer in iGaming, across sportsbook, casino and fantasy", look: "day" },
   },
   {
     id: "skills",
     file: "skills.html",
     title: `Skills, ${person.name}`,
     description: "Claude Code skills Eduardo de Souza has written, and the ones he uses: plain files that teach an agent how a project works.",
-    card: { title: "Skills", note: "Claude Code skills: plain files that teach an agent how a project works.", faces: ["/"] },
+    card: { title: "Skills", note: "Plain files that teach an agent how a project works", look: "night" },
   },
   {
     id: "resources",
     file: "resources.html",
     title: `Resources, ${person.name}`,
     description: "Links Eduardo de Souza keeps coming back to, in lists: agent skills, portfolios, tools and more.",
-    card: { title: "Resources", note: "Links I keep coming back to, in lists.", faces: ["↗"] },
+    card: { title: "Resources", note: "Links I keep coming back to", look: "night" },
   },
 ];
