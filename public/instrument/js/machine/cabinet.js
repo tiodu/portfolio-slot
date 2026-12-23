@@ -932,6 +932,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
     group,
     materials: { body: leverMat ?? bodyMat, fascia: leverMat ?? fasciaMat },
     glass, sweep, payline, marks, shades,
+    disk: ctx.disk ?? null,   // a body with a disk in its slot: the way into Lever jump
     lift: b.lift,          // the core's coordinates sit this far above the floor
     fits,
     frame: cabinetFrame(cabinetSpec),

@@ -30,6 +30,7 @@ import { initThemeToggle, onThemeChange, underTheme } from './icon-bar.js';
 import { initHints } from './hints.js';
 import { day } from './machine/day.js';
 import { night } from './machine/night.js';
+import { createLeverJump } from './game/lever-jump.js';
 
 const cabinetFor = (mode) => (mode === 'dark' ? night : day);
 
@@ -41,6 +42,7 @@ const els = {
   stage: $('#stage'), slot: $('#machine-slot'), hero: $('#machine-slot'),
   home: $('#home'), caseView: $('#case'), main: $('main'),
   spin: $('#spin'), spinLabel: $('#spin .spin-label'), back: $('#back'),
+  floppy: $('#floppy'), quit: $('#quit-game'),
   announcer: $('#announcer'), heroBits: [...document.querySelectorAll('[data-hero]')],
 };
 renderColumnIndex($('#work-list'));
@@ -122,9 +124,9 @@ function syncStage() {
 
 function syncSpinButton() {
   const s = fsm.state;
-  const busy = s !== 'idle';
+  const busy = s !== 'idle' && s !== 'playing';
   els.spin.setAttribute('aria-disabled', String(busy));
-  els.spinLabel.textContent = s === 'idle' ? 'Pull the lever' : s === 'landed' || s === 'transitioning' ? 'Opening' : 'Spinning';
+  els.spinLabel.textContent = s === 'idle' ? 'Pull the lever' : s === 'playing' ? 'Pull to hop' : s === 'landed' || s === 'transitioning' ? 'Opening' : 'Spinning';
 }
 
 function announce(text) {
@@ -210,6 +212,38 @@ async function spin({ manual = false } = {}) {
   const m = await machineReady;
   if (signal.aborted) return;
   await spinAndOpen(m, nextIndex(), { manual, signal });
+}
+
+/* Lever jump: the disk slot on the day cabinet starts a half-minute game
+   on the reels, where a pull hops instead of spinning. It is a journey like
+   the others, so anything that starts another one stops it cleanly. */
+let jump = null;
+async function playGame() {
+  if (!fsm.is('idle') || body.dataset.view !== 'home' || els.floppy.hidden) return;
+  const signal = begin();
+  const m = await machineReady;
+  if (signal.aborted || !fsm.send('PLAY')) return;
+  jump ??= createLeverJump({ machine: m, lamps: studies.length, beat: reduced });
+  els.spin.focus({ preventScroll: true });
+  announce('Lever jump. Pull the lever, or press Space, to hop the floppy disks. Escape quits.');
+  const score = (r) => announce(`You hopped ${r.hopped} of ${r.total} disks.`);
+  await jump.play({ signal, visible: () => heroVisible, onScore: score });
+  await m.leaveGame({ instant: !fsm.is('playing') });
+  if (!fsm.send('STOP')) return;                 // another journey took over
+  if (document.activeElement === els.spin || document.activeElement === els.quit || document.activeElement === body) els.floppy.focus({ preventScroll: true });
+}
+function quitGame() { if (fsm.is('playing')) run?.abort(); }
+
+/* The button over the disk slot: one control for mouse, touch and keyboard. */
+async function placeFloppy() {
+  const m = await machineReady;
+  await m.settled?.();
+  const r = body.dataset.view === 'home' ? m.diskRect() : null;
+  els.floppy.hidden = !r;
+  if (!r) return;
+  const s = els.slot.getBoundingClientRect();
+  const w = Math.max(44, r.width + 8), h = Math.max(44, r.height + 8);
+  els.floppy.style.cssText = `left:${r.left + r.width / 2 - w / 2 - s.left - scrollX}px;top:${r.top + r.height / 2 - h / 2 - s.top - scrollY}px;width:${w}px;height:${h}px`;
 }
 
 /* A work-list click: no trip through the machine, the page simply swaps
@@ -377,7 +411,28 @@ const router = createRouter((route) => {
   }
 });
 
-els.spin.addEventListener('click', () => spin());
+els.spin.addEventListener('click', (e) => {
+  if (!fsm.is('playing')) spin();
+  else if (e.detail === 0) jump?.hop();          // from a screen reader; a press already hopped
+});
+els.spin.addEventListener('pointerdown', (e) => { if (fsm.is('playing') && e.isPrimary && e.button === 0) jump?.hop(); });
+els.floppy.addEventListener('click', playGame);
+for (const [type, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) {
+  els.floppy.addEventListener(type, () => machine?.offerDisk(on));
+}
+els.quit.addEventListener('click', quitGame);
+// Observed after the stage's own observer, so it has measured the new size first.
+machineReady.then(() => new ResizeObserver(placeFloppy).observe(els.slot));
+onThemeChange(() => { quitGame(); placeFloppy(); });
+addEventListener('keydown', (e) => {
+  if (!fsm.is('playing')) return;
+  if (e.key === 'Escape') { quitGame(); return; }
+  const { target } = e;
+  const elsewhere = target !== els.spin && target.closest?.('a, button, input, summary');   // it keeps its own keys
+  if (!heroVisible || !(e.key === 'ArrowUp' || (!elsewhere && (e.key === ' ' || e.key === 'Enter')))) return;
+  e.preventDefault();
+  if (!e.repeat) jump?.hop();
+});
 initHints($('#hint'), { isIdle: () => fsm.is('idle') && body.dataset.view === 'home', onThemeChange });
 // The name links home. Already there, so it only rolls.
 $('.name-link').addEventListener('click', (e) => {
@@ -388,7 +443,7 @@ $('.name-link').addEventListener('click', (e) => {
 $('#work-list').addEventListener('click', (e) => {
   const a = e.target.closest('a[data-study]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-  if (body.dataset.view !== 'home' || !fsm.is('idle')) return;
+  if (body.dataset.view !== 'home' || !fsm.is('idle', 'playing')) return;
   e.preventDefault();
   openFromList(Number(a.dataset.study));
 });
@@ -419,4 +474,4 @@ if (firstIndex >= 0) {
 }
 
 // Exposed for testing and for curious readers in the console.
-window.__portfolio = { fsm, get machine() { return machine; }, goHome, pullAgain, spin };
+window.__portfolio = { fsm, get machine() { return machine; }, get game() { return jump; }, goHome, pullAgain, spin };

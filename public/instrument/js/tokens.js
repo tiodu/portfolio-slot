@@ -36,6 +36,9 @@ export const dur = {
   reveal: 680,
   pageOut: 280,
   shortEntrance: 560,
+  disk: 760,           // Lever jump: the floppy comes in from the side and into the drive
+  blinkEvery: 8200,    // idle: the empty disk slot blinks until first used
+  blink: 1400,
   calm: 420,           // reduced-motion crossfade
   sweepEvery: 7400,    // idle: light across the glass
   sweep: 1800,

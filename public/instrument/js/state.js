@@ -13,11 +13,14 @@
  *                       ▼    │
  *                     caseStudy
  *
+ *   idle ─PLAY→ playing ─STOP→ idle        (Lever jump, js/game)
+ *
  * NAVIGATE is allowed from every state: it is the interrupt.
  */
 
 const EDGES = {
-  idle:          { PULL: 'pulled', NAVIGATE: 'transitioning' },
+  idle:          { PULL: 'pulled', PLAY: 'playing', NAVIGATE: 'transitioning' },
+  playing:       { STOP: 'idle', NAVIGATE: 'transitioning' },
   pulled:        { SPIN: 'spinning', NAVIGATE: 'transitioning' },
   spinning:      { SETTLE: 'settling', NAVIGATE: 'transitioning' },
   settling:      { LAND: 'landed', NAVIGATE: 'transitioning' },

@@ -19,6 +19,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { decal } from './textures.js';
 import { drawMark } from './mark.js';
 import { roundedRect, extrudeBetween, outline, skin } from './shapes.js';
+import { clamp, smoothstep } from '../motion.js';
 
 const CREASE = 0.7;
 const smooth = (g) => toCreasedNormals(g, CREASE);
@@ -40,12 +41,65 @@ function slotShape(target, grow = 0) {
   return target;
 }
 
-export function compactBody({ group, spec, renderer, materials, CORE: c }) {
+// The disk's face, drawn with the end that goes in first at the top.
+const DISK = { blue: '#1f4a73', paper: '#f1eee4', metal: '#b9bcc0' };
+function drawDisk(x, w, h) {
+  x.fillStyle = DISK.blue; x.fillRect(0, 0, w, h);
+  x.fillStyle = DISK.metal; x.fillRect(w * 0.24, 0, w * 0.46, h * 0.3);
+  x.fillStyle = '#16324d'; x.fillRect(w * 0.54, h * 0.04, w * 0.09, h * 0.21);
+  x.fillStyle = DISK.paper; x.fillRect(w * 0.17, h * 0.42, w * 0.66, h * 0.58);
+  x.fillStyle = '#9aa3a8';
+  for (const at of [0.56, 0.68, 0.8]) x.fillRect(w * 0.47, h * at, w * 0.3, h * 0.014);
+  x.drawImage(markCanvas(150), w * 0.2, h * 0.53);
+}
+// Its own canvas: the mark is painted with a blend that would clear the label.
+function markCanvas(size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  drawMark(c.getContext('2d'), size);
+  return c;
+}
+
+/* The floppy that starts Lever jump. Out of sight until the stage moves it:
+   go(0) is away to the right and clear, go(1) is in the drive with only its
+   edge showing. One number for the whole trip, so the way out is the way in
+   played backwards, from wherever it happens to be. */
+function buildDisk({ group, renderer, mouth, dish }) {
+  const s = SLOT, w = s.x1 - s.x0 - 0.1, h = 0.05, long = 1.2;
+  const OUT = 1.44, SIDE = 1.25;     // how far in front of the drive, and to the side, it arrives from
+  const paint = (extra) => new THREE.MeshStandardMaterial({ roughness: 0.9, transparent: true, ...extra });
+  const top = paint({ map: decal(512, 488, drawDisk, renderer), color: '#8c8c8c' });
+  const side = paint({ color: DISK.blue, roughness: 0.5 }), label = paint({ color: DISK.paper, roughness: 0.6 });
+  const disk = new THREE.Group();
+  disk.add(
+    new THREE.Mesh(new THREE.BoxGeometry(w, h, long), [side, side, top, side, side, side]),
+    // The paper label, folded over the front edge.
+    new THREE.Mesh(new THREE.PlaneGeometry(w * 0.66, h).translate(0, 0, long / 2 + 0.002), label),
+  );
+  const x = (s.x0 + s.x1) / 2, home = dish + 0.04 - long / 2;
+  function go(t) {
+    const arrive = clamp(t / 0.5), enter = clamp((t - 0.4) / 0.6);
+    const out = OUT * (1 - enter * enter), aside = (1 - arrive) ** 1.5;
+    const tip = smoothstep(0.9, OUT, out);      // flat before its far end reaches the slot
+    disk.visible = t > 0;
+    disk.position.set(x + SIDE * aside, s.y - tip * 0.04, home + out);
+    disk.rotation.set(tip * 1.1, 0, -0.22 * aside);
+    for (const m of [top, side, label]) m.opacity = smoothstep(0, 0.4, t);
+  }
+  go(1);
+  disk.visible = false;
+  group.add(disk);
+  // Where to press: the slot's corners, in the cabinet's own coordinates.
+  const area = [[s.x0, -1], [s.x1, -1], [s.x0, 1], [s.x1, 1]].map(([px, k]) => new THREE.Vector3(px, s.y + (k * s.notchH) / 2, dish));
+  return { go, mouth, area };
+}
+
+export function compactBody(ctx) {
+  const { group, spec, renderer, materials, CORE: c } = ctx;
   const b = spec.body, w = spec.window;
   const y0 = spec.base.height, y1 = y0 + b.height;          // the front shell, bottom and top
   const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); group.add(m); return m; };
   const shell = materials.fascia, rear = materials.body;
-  const dark = new THREE.MeshStandardMaterial({ color: '#141311', roughness: 0.7 });
   const tube = new THREE.MeshPhysicalMaterial({ color: '#0d0d0e', roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.2 });
 
   // The opening, front to back: shell edge, slope, black tube surround, hole.
@@ -84,13 +138,13 @@ export function compactBody({ group, spec, renderer, materials, CORE: c }) {
   ring.computeVertexNormals();
   add(smooth(ring), rear);
 
-  // The disk slot: a shallow dish, a dark mouth, and the edge of a disk in it.
+  // The disk slot: a shallow dish and a dark, empty mouth. The mouth can glow
+  // (cabinet.disk.mouth), which is how it says you can press it.
   const s = SLOT, dish = front - 0.07;
   add(new THREE.PlaneGeometry(s.x1 - s.x0 + 0.3, s.notchH + 0.3).translate((s.x0 + s.x1) / 2, s.y, dish), shell);
-  const mouth = add(new THREE.ShapeGeometry(slotShape(new THREE.Shape(), -0.018)), dark);
-  mouth.position.z = dish + 0.002;
-  add(new THREE.BoxGeometry(s.x1 - s.x0 - 0.1, 0.022, 0.03).translate((s.x0 + s.x1) / 2, s.y, dish + 0.012),
-    new THREE.MeshStandardMaterial({ color: '#4a4945', roughness: 0.5 }));
+  const mouth = new THREE.MeshStandardMaterial({ color: '#141311', roughness: 0.7, emissive: '#ff7a2e', emissiveIntensity: 0 });
+  add(new THREE.ShapeGeometry(slotShape(new THREE.Shape(), -0.018)), mouth).position.z = dish + 0.002;
+  ctx.disk = buildDisk({ group, renderer, mouth, dish });
 
   // The mark, printed on a small plate set into the lower left corner.
   const d = BADGE, k = d.size / 2 + 0.03;

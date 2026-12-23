@@ -175,12 +175,16 @@
       </header>
 
       <section class="machine" aria-label="The machine">
-        <div id="machine-slot" class="machine-slot"></div>
+        <div id="machine-slot" class="machine-slot">
+          <!-- Lies over the cabinet's empty disk slot (placed by home.js). Light mode only. -->
+          <button id="floppy" class="floppy" type="button" aria-label="Insert disk: play Lever jump, a half-minute game" data-tip="Insert disk" hidden></button>
+        </div>
         <div class="machine-actions">
           <button id="spin" class="lever-btn" type="button" aria-describedby="spin-note">
             <span class="lever-knob" aria-hidden="true"></span>
             <span class="spin-label">Pull the lever</span>
           </button>
+          <button id="quit-game" class="quit-game" type="button">Quit game <kbd aria-hidden="true">Esc</kbd></button>
           <p id="spin-note" class="sr-only">Every pull lands a case study.</p>
           <p class="caption" aria-hidden="true"><span id="hint" class="hint">Every pull lands a case study.</span></p>
         </div>

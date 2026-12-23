@@ -151,6 +151,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     blend: 0,          // 0 home framing, 1 inside the middle reel
     centred: 0,        // 0 framed in the hero slot, 1 centred in the viewport
     yaw: 0, pitch: 0,  // pointer drift, smoothed
+    play: 0,           // 1 while Lever jump is on: the cabinet squares up to you
   };
   const pointer = { x: 0, y: 0 };
   let kick = 0, kickVel = 0;   // a small thunk when the lever bottoms out
@@ -223,7 +224,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const offY = lerp(offY0, c.offY, view.centred) * (1 - smoothstep(0, 0.85, b));
     const ins = insidePose();
 
-    machine.rotation.y = HOME_YAW * (1 - smoothstep(0, 0.8, b)) + view.yaw * 0.6 * (1 - b) + hop.turn;
+    machine.rotation.y = HOME_YAW * (1 - smoothstep(0, 0.8, b)) * (1 - 0.7 * view.play) + view.yaw * 0.6 * (1 - b) + hop.turn;
     machine.position.y = -kick + hop.y;
     const dist = Math.exp(lerp(Math.log(startDist), Math.log(ins.dist), b));
     const target = startTarget.lerp(ins.target, smoothstep(0, 1, b));
@@ -237,7 +238,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     // Glass, payline and shading leave as the camera passes through them.
     const through = 1 - smoothstep(0.55, 0.9, b);
     cabinet.glass.material.opacity = 0.12 * through;
-    cabinet.payline.material.opacity = through;
+    cabinet.payline.material.opacity = through * (1 - view.play);
     cabinet.shades.forEach((m) => { m.visible = through > 0.01; m.material.opacity = through; });
     cabinet.sweep.visible = through > 0.01;
   }
@@ -301,8 +302,36 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     lastFlare = performance.now();
   }
 
+  /* Lever jump: a press anywhere on the machine pulls at once, because
+     waiting for the release would make every hop late. Keep hold of the lever
+     and each new pull of it hops again. */
+  let game = null;             // { onPull, led } while a run is on the reels
+  let gameTexture = null;      // the game's canvas, on the GPU from the first run on
+  function gamePress(e) {
+    const s = slot.getBoundingClientRect(), onLever = hitLever(e);
+    const inside = e.clientX > s.left && e.clientX < s.right && e.clientY > s.top && e.clientY < s.bottom;
+    if (!e.isPrimary || e.button !== 0 || !(onLever || inside)) return;
+    if (onLever) {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, travel: screenY(lever.knobWorld(1)) - screenY(lever.knobWorld(0)), startY: e.clientY, game: true, held: false, low: false };
+      leverUsed = true;
+    }
+    game.onPull();
+  }
+  function gameDrag(e) {
+    if (!drag.held && Math.abs(e.clientY - drag.startY) < 8) return;
+    drag.held = true;
+    const t = clamp((e.clientY - drag.startY) / drag.travel, 0, 1.04);
+    lever.drag(t);
+    // The press was the first pull. After that: up again, then down.
+    if (t > 0.6 && !drag.low) { drag.low = true; if (drag.raised) game?.onPull(); }
+    else if (t < 0.3 && drag.low) { drag.low = false; drag.raised = true; }
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
     if (view.blend > 0.05 || swapping) return;
+    if (game) { gamePress(e); return; }
     if (!hitLever(e)) { press = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; return; }
     press = null;
     e.preventDefault();
@@ -317,6 +346,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       if (e.pointerType === 'mouse' && view.blend < 0.05) canvas.style.cursor = hitLever(e) ? 'grab' : '';
       return;
     }
+    if (drag.game) { gameDrag(e); return; }
     const t = clamp((e.clientY - drag.y0) / (drag.y1 - drag.y0), 0, 1.04);
     lever.drag(t);
     canvas.style.cursor = 'grabbing';
@@ -324,6 +354,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   });
   const endDrag = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
+    if (drag.game) { if (drag.held) lever.release(); drag = null; return; }
     const tap = Math.abs(e.clientY - drag.startY) < 8 && performance.now() - drag.t < 400;
     const fired = drag.fired;
     drag = null;
@@ -354,6 +385,27 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let clock = 0, nextSweep = dur.sweepEvery * 0.4, nextNudge = dur.nudgeEvery, nextHint = dur.hintEvery * 0.6;
   let sweepT = -1;
+  // Lever jump's floppy: 0 away and out of sight, 1 in the drive (compact.js).
+  let diskAt = 0;
+  let diskFound = false;       // played once: the slot stops blinking
+  let inserting = null;        // AbortController while the disk goes in: aborting skips it
+  let glow = 0, offered = false, blinkT = -1, nextBlink = dur.blinkEvery * 0.5;   // the empty slot's light
+  function moveDisk(t) { diskAt = t; cabinet.disk?.go(t); dirty = true; }
+  // Shorter if it is already part of the way there.
+  const slideDisk = (to, signal) => {
+    const from = diskAt;
+    return tween(dur.disk * Math.abs(to - from), (t) => t, (t) => moveDisk(lerp(from, to, t)), signal);
+  };
+  async function insertDisk(signal) {
+    inserting = new AbortController();
+    const skip = inserting.signal, stop = new AbortController();
+    for (const s of [signal, skip]) s.addEventListener('abort', () => stop.abort(), { once: true });
+    await slideDisk(1, stop.signal);
+    inserting = null;
+    if (signal.aborted) return;          // leaveGame takes it back out from wherever it is
+    moveDisk(1);
+    kickVel += 0.3;
+  }
 
   function tick(dt) {
     clock += dt * 1000;
@@ -361,8 +413,9 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const idle = view.blend < 0.001 && !reels.busy && !drag;
 
     // Pointer drift, smoothed. Settles to zero during transitions.
-    const ty = idle ? pointer.x * 0.1 + Math.sin(clock / 4000) * 0.012 : 0;
-    const tp = idle ? -pointer.y : 0;
+    const drift = idle && !game;     // a run needs a steady picture
+    const ty = drift ? pointer.x * 0.1 + Math.sin(clock / 4000) * 0.012 : 0;
+    const tp = drift ? -pointer.y : 0;
     const k = 1 - Math.exp(-dt * 3);
     const dy = (ty - view.yaw) * k, dp = (tp - view.pitch) * k;
     view.yaw += dy; view.pitch += dp;
@@ -380,12 +433,23 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     if (lever.update(dt)) moving = true;
     if (impact.update(dt)) moving = true;
     if (barrier.update(dt)) moving = true;
+    // The empty slot glows while pointed at, and blinks now and then (below).
+    if (cabinet.disk) {
+      if (blinkT >= 0) { blinkT += (dt * 1000) / dur.blink; if (blinkT >= 1) blinkT = -1; }
+      const want = game ? 0 : offered ? 1 : blinkT >= 0 ? 0.7 * Math.sin(blinkT * Math.PI) ** 2 : 0;
+      if (Math.abs(want - glow) > 1e-3) {
+        glow += (want - glow) * (1 - Math.exp(-dt * 16));
+        cabinet.disk.mouth.emissiveIntensity = glow * 0.22;
+        moving = true;
+      }
+    }
     // The cabinet's own life (a bulb chase, say). Only redraws when it changes.
     if (cabinet.tick(dt, !reducedMotion.matches, lever.theta)) moving = true;
 
     // Idle life: light across the glass, a shuffle, a nudge at the lever.
     if (idle && canAttract()) {
       if (clock > nextSweep && sweepT < 0) { sweepT = 0; nextSweep = clock + dur.sweepEvery; }
+      if (cabinet.disk && !diskFound && clock > nextBlink) { blinkT = 0; nextBlink = clock + dur.blinkEvery; }
       if (clock > nextNudge) { reels.nudge(); nextNudge = clock + dur.nudgeEvery; }
       if (!leverUsed && clock > nextHint && performance.now() - lastInput > 1500) { lever.hint(); nextHint = clock + dur.hintEvery; }
     }
@@ -633,6 +697,64 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     get theme() { return theme.name; },
     get fits() { return cabinet.fits; },
     setLed: (i) => { cabinet.setLed(i); dirty = true; },
+
+    // ---------------------------------------------------------- Lever jump
+    /* Where the disk slot is on the page with the cabinet at rest, for the
+       button that lies over it. Null when this cabinet has none. */
+    diskRect() {
+      if (!cabinet.disk) return null;
+      const was = { ...view };
+      Object.assign(view, { blend: 0, centred: 0, yaw: 0, pitch: 0, play: 0 });
+      applyCamera();
+      machine.updateMatrixWorld(true);
+      camera.updateMatrixWorld();
+      const pts = cabinet.disk.area.map((v) => cabinet.group.localToWorld(v.clone()).project(camera));
+      const xs = pts.map((p) => (p.x * 0.5 + 0.5) * size.w), ys = pts.map((p) => (-p.y * 0.5 + 0.5) * size.drawH);
+      Object.assign(view, was);
+      applyCamera();
+      const left = Math.min(...xs), top = Math.min(...ys);
+      return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+    },
+    // Pointed at, or focused: the slot lights up.
+    offerDisk(on) { offered = on; },
+
+    // The disk goes in and the reels roll round to the game.
+    async enterGame(source, { onPull, signal }) {
+      setActive(true);
+      if (!gameTexture) {
+        gameTexture = new THREE.CanvasTexture(source);
+        gameTexture.colorSpace = THREE.SRGBColorSpace;
+        gameTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      }
+      gameTexture.needsUpdate = true;
+      game = { onPull, led: cabinet.led };
+      canvas.style.touchAction = 'manipulation';   // quick taps must not zoom the page
+      diskFound = true;
+      cabinet.setLed(-1);
+      tweenView('play', 1, 700, easeFn.standard, signal);
+      await insertDisk(signal);
+      if (signal.aborted) return false;
+      // Stopped on the way in: do not wait for the reels, leaveGame turns them on.
+      const stopped = new Promise((resolve) => signal.addEventListener('abort', () => resolve(false), { once: true }));
+      return Promise.race([reels.rollToGame(gameTexture), stopped]);
+    },
+    // A pull while the disk goes in: straight to the game. True if it did.
+    skipInsert() { inserting?.abort(); return !!inserting; },
+    gameFrame() { if (game) { gameTexture.needsUpdate = true; dirty = true; } },
+    gamePull() { if (!drag?.held) lever.pull(0); },
+    // And back to the case studies. instant: the page has already moved on.
+    async leaveGame({ instant = false } = {}) {
+      if (!game) return;
+      const { led } = game;
+      game = null;
+      if (drag?.game) drag = null;
+      lever.release();
+      canvas.style.touchAction = '';
+      if (instant) { reels.hideGame(); view.play = 0; moveDisk(0); dirty = true; return; }
+      await Promise.all([slideDisk(0), reels.rollFromGame(), tweenView('play', 0, 700, easeFn.standard)]);
+      cabinet.setLed(led);
+      dirty = true;
+    },
 
     // Light or dark: re-read the page tokens so the canvas background
     // matches the paper behind it. The cabinet keeps its own finish.
