@@ -61,9 +61,14 @@ const study = {
 };
 ```
 
-- `frame`: `'phone'` or `'card'` puts the shot on a panel with air around it.
-  Leave it out for wide shots. `fit: 'contain'` keeps a wide screen whole on
-  phones. `white: true` for media recorded on white.
+- `frame: 'phone'` puts a full phone screen on a panel with air around it.
+  Leave it out for everything else: the shot fills its panel, edge to edge.
+- `phone: { src, width, height }` on an `image` is a version composed for
+  narrow windows (1050 x 1368 fills the slide). Without it, a wide shot is
+  cropped on phones; `focus: '100% 50%'` says which part to keep.
+- No empty margins inside an image, and no placeholder text or sums that
+  do not add up. Export at twice the size it is shown.
+- Pages without a clip have no Pause button.
 - Captions: 42 characters at most, the build fails over that.
 - `themes` takes exactly two options, one per page.
 - `alt` says what is on screen in full: the .md uses it as the description.

@@ -54,7 +54,7 @@ const freeToPlay = {
     },
     {
       type: 'video', size: 'column',
-      src: `${M}/reveal.webm`, poster: `${M}/reveal-poster.webp`, width: 720, height: 780,
+      src: `${M}/reveal.webm`, poster: `${M}/reveal-poster.webp`, width: 580, height: 780,
       alt: 'Athlete cards scrolling past one by one: Erling Haaland, Ollie Watkins, Evanilson, Jordan Henderson, Kaoru Mitoma.',
       caption: 'The athlete deck in motion. Each card carries a kit, a name, and the club, position and country.',
     },
@@ -93,7 +93,7 @@ const freeToPlay = {
       type: 'pair',
       items: [
         {
-          src: `${M}/predict6-entry.webp`, width: 510, height: 1011,
+          src: `${M}/predict6-entry.webp`, width: 454, height: 906,
           alt: 'Predict 6 entry screen on a phone: a round countdown and fixtures with plus and minus score pickers, and a "Save your predictions" button.',
           caption: 'Entry: a score for each fixture, before the round closes.',
         },

@@ -24,7 +24,11 @@ const icon = {
 };
 
 const shot = {
-  image: (it) => `<img src="${esc(it.src)}" alt="${esc(it.alt)}" ${size(it)} loading="lazy" decoding="async">`,
+  // `phone` is the same screen composed for a narrow window: the browser loads only one.
+  image: (it) => {
+    const img = `<img src="${esc(it.src)}" alt="${esc(it.alt)}" ${size(it)} loading="lazy" decoding="async">`;
+    return it.phone ? `<picture><source media="(max-width: 600px)" srcset="${esc(it.phone.src)}" ${size(it.phone)}>${img}</picture>` : img;
+  },
   video: (it) => `<video src="${esc(it.src)}" poster="${esc(it.poster)}" aria-label="${esc(it.alt)}" ${size(it)} muted loop playsinline preload="none"></video>`,
   // Native radios: arrow keys and screen reader names come for free, CSS does the swap.
   themes: (it) => `<fieldset class="themes"><legend class="sr-only">Theme</legend>
@@ -34,8 +38,10 @@ const shot = {
         </fieldset>`,
 };
 
+const ratio = ({ width, height }) => (width / height).toFixed(4);
+
 const slide = (it) => `
-        <figure class="shot${it.frame ? ` is-${it.frame}` : ' is-wide'}${it.white ? ' is-white' : ''}${it.fit === 'contain' ? ' is-whole' : ''}" style="--r:${(it.width / it.height).toFixed(4)}">
+        <figure class="shot${it.frame ? ` is-${it.frame}` : ' is-wide'}${it.kind === 'themes' ? ' is-themes' : ''}" style="--r:${ratio(it)}${it.phone ? `;--r-phone:${ratio(it.phone)}` : ''}${it.focus ? `;--focus:${esc(it.focus)}` : ''}">
           <div class="shot-stage"><div class="shot-media">${shot[it.kind](it)}</div></div>
           <figcaption>${rich(it.caption)}</figcaption>
         </figure>`;
@@ -65,7 +71,7 @@ export function renderShow(d, studies, index) {
     <section class="reel" aria-label="Screens" data-reveal>
       <div class="reel-bar" hidden>
         <div class="reel-progress" aria-hidden="true"><span></span></div>
-        <button type="button" class="reel-btn reel-play" data-clips>Pause</button>
+        ${shots.some((it) => it.kind === 'video') ? '<button type="button" class="reel-btn reel-play" data-clips>Pause</button>' : ''}
         <button type="button" class="reel-btn" data-step="-1" aria-label="Previous screen">${svg('<path d="M12 4.5 6.5 10l5.5 5.5"/>')}</button>
         <button type="button" class="reel-btn" data-step="1" aria-label="Next screen">${svg('<path d="M8 4.5 13.5 10 8 15.5"/>')}</button>
       </div>
@@ -152,6 +158,7 @@ export function wireShow(root) {
      They play only while on screen. Under reduced motion they start
      paused, and the button is the way to ask for them. */
   const clips = [...track.querySelectorAll('video')];
+  if (!clips.length) return;
   const button = root.querySelector('[data-clips]');
   const visible = new Set();
   let playing = !calm;

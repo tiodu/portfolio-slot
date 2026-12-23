@@ -16,7 +16,7 @@
 
 ## Screens
 
-- **One card, one player, one question.** Pick’em on a phone turning in 3D: player cards with More and Less buttons, then the lineup.
+- **One card, one player, one question.** Pick’em on a phone, seen close up at an angle. Each card shows a jersey, a player, a number and a More button.
   - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/promo.mp4
 - **Every pick raises the top payout.** Picking basketball players from the board. Each More or Less adds a pick, and the bar at the bottom goes from 12x to 20x to 40x.
   - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/player-select.mp4
@@ -25,14 +25,8 @@
 - **Same screen, any operator’s brand.** Pick’em in the default purple theme. The same Pick’em screen in the F12 green theme.
   - Default: https://portfolio-slot.vercel.app/instrument/media/pickem/theme-default.webp
   - F12: https://portfolio-slot.vercel.app/instrument/media/pickem/theme-f12.webp
-- **On desktop, the lineup docks to the right.** Pick’em on desktop: the board of player cards with the lineup docked on the right.
+- **On desktop, the lineup docks to the right.** Pick’em on desktop: the board of player cards with the lineup docked on the right, switching to Power Play and setting the stake.
   - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/desktop.mp4
-- **Open an entry to follow each player.** The list of open entries. One opens to show each player’s progress towards the number.
-  - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/open-entries.mp4
-- **Filter by match or team.** Opening the filters and choosing a match from a list grouped by competition.
-  - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/filters.mp4
-- **The component library behind it.** The Pick’em component library on a dark canvas: player cards, More and Less buttons, entry slips, Power Play and Flex Play panels.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/pickem/library.webp
 - **On the WA Technology booth at ICE.** The WA Technology booth at the ICE convention, seen from an escalator, with Pick’em on the screens.
   - Image: https://portfolio-slot.vercel.app/instrument/media/pickem/ice.webp
 - **Same system, free game: Player Reveals.** Player Reveals athlete cards scrolling past, each with a kit, a name, a club and a country.

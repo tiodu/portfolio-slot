@@ -116,41 +116,45 @@
     <section class="reel" aria-label="Screens" data-reveal>
       <div class="reel-bar" hidden>
         <div class="reel-progress" aria-hidden="true"><span></span></div>
-        <button type="button" class="reel-btn reel-play" data-clips>Pause</button>
+        
         <button type="button" class="reel-btn" data-step="-1" aria-label="Previous screen"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button>
         <button type="button" class="reel-btn" data-step="1" aria-label="Next screen"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5 13.5 10 8 15.5"/></svg></button>
       </div>
-      <div class="reel-track" tabindex="0" role="group" aria-label="7 screens, scroll sideways">
-        <figure class="shot is-wide is-whole" style="--r:1.3214">
-          <div class="shot-stage"><div class="shot-media"><img src="../media/casino/spotlight.webp" alt="Two lobby widgets, one above the other: a video spotlight with three games beside it, then a numbered top 10 row. Both open with the same header, a title and two arrows." width="1032" height="781" loading="lazy" decoding="async"></div></div>
+      <div class="reel-track" tabindex="0" role="group" aria-label="8 screens, scroll sideways">
+        <figure class="shot is-wide" style="--r:1.4358;--r-phone:0.7675">
+          <div class="shot-stage"><div class="shot-media"><picture><source media="(max-width: 600px)" srcset="../media/casino/spotlight-phone.webp" width="1050" height="1368"><img src="../media/casino/spotlight.webp" alt="Two lobby widgets, one above the other: a video spotlight with three games beside it, then a numbered top 10 row. Both open with the same header, a title and two arrows." width="2000" height="1393" loading="lazy" decoding="async"></picture></div></div>
           <figcaption>Every widget opens with the same header</figcaption>
         </figure>
-        <figure class="shot is-phone" style="--r:0.5085">
+        <figure class="shot is-wide" style="--r:1.5504;--r-phone:0.7675">
+          <div class="shot-stage"><div class="shot-media"><picture><source media="(max-width: 600px)" srcset="../media/casino/rows-phone.webp" width="1050" height="1368"><img src="../media/casino/rows.webp" alt="The five shapes a game row can take, each filled with game art: single square, double square, single wide, double wide and vertical." width="2200" height="1419" loading="lazy" decoding="async"></picture></div></div>
+          <figcaption>Game rows come in five shapes</figcaption>
+        </figure>
+        <figure class="shot is-wide" style="--r:0.8889;--r-phone:0.7675">
+          <div class="shot-stage"><div class="shot-media"><picture><source media="(max-width: 600px)" srcset="../media/casino/jackpots-phone.webp" width="1050" height="1368"><img src="../media/casino/jackpots.webp" alt="The jackpots widget: diamond, gold, silver and bronze cards, each with its prize and three games." width="1312" height="1476" loading="lazy" decoding="async"></picture></div></div>
+          <figcaption>Jackpots get a widget of their own</figcaption>
+        </figure>
+        <figure class="shot is-wide" style="--r:1.5924;--r-phone:0.7675">
+          <div class="shot-stage"><div class="shot-media"><picture><source media="(max-width: 600px)" srcset="../media/casino/themed-phone.webp" width="1050" height="1368"><img src="../media/casino/themed.webp" alt="A themed widget, with a large 3 Witches banner and smaller game tiles over a painted night forest, above a plain row of new games." width="2000" height="1256" loading="lazy" decoding="async"></picture></div></div>
+          <figcaption>A themed widget breaks up the rows</figcaption>
+        </figure>
+        <figure class="shot is-phone is-themes" style="--r:0.5085">
           <div class="shot-stage"><div class="shot-media"><fieldset class="themes"><legend class="sr-only">Theme</legend>
           <input class="sr-only" type="radio" name="show-theme" id="show-theme-0" checked><input class="sr-only" type="radio" name="show-theme" id="show-theme-1">
-          <img src="../media/casino/theme-teal.webp" alt="The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row." width="360" height="708" loading="lazy" decoding="async"><img src="../media/casino/theme-yellow.webp" alt="The same lobby in a yellow and purple theme." width="360" height="708" loading="lazy" decoding="async">
+          <img src="../media/casino/theme-teal.webp" alt="The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row." width="900" height="1770" loading="lazy" decoding="async"><img src="../media/casino/theme-yellow.webp" alt="The same lobby in a yellow and purple theme." width="900" height="1770" loading="lazy" decoding="async">
           <div class="themes-pick"><label for="show-theme-0">Teal</label><label for="show-theme-1">Yellow</label></div>
         </fieldset></div></div>
           <figcaption>Same lobby, any operator’s brand</figcaption>
         </figure>
-        <figure class="shot is-wide is-whole" style="--r:1.2981">
-          <div class="shot-stage"><div class="shot-media"><img src="../media/casino/rows.webp" alt="Two game rows on desktop: a single line of square tiles, then a double line. The design has five row shapes: single and double square, single and double wide, and vertical." width="1032" height="795" loading="lazy" decoding="async"></div></div>
-          <figcaption>Game rows come in five shapes</figcaption>
-        </figure>
-        <figure class="shot is-wide is-whole" style="--r:1.6667">
-          <div class="shot-stage"><div class="shot-media"><img src="../media/casino/jackpots.webp" alt="The jackpots widget: a colour card for each game studio, with the top prize and three games on it." width="780" height="468" loading="lazy" decoding="async"></div></div>
-          <figcaption>Jackpots get a widget of their own</figcaption>
-        </figure>
         <figure class="shot is-phone" style="--r:0.5085">
-          <div class="shot-stage"><div class="shot-media"><img src="../media/casino/search-casino.webp" alt="Casino search on a phone. Typing “olym” shows a grid of games only, drawn as grey tiles. One search for the whole site would mix Gates of Olympus, a slot, with Olympique Marseille, a football club." width="360" height="708" loading="lazy" decoding="async"></div></div>
+          <div class="shot-stage"><div class="shot-media"><img src="../media/casino/search-casino.webp" alt="Casino search on a phone. Typing “olym” finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club." width="900" height="1770" loading="lazy" decoding="async"></div></div>
           <figcaption>Two searches: “olym” finds games here</figcaption>
         </figure>
-        <figure class="shot is-phone" style="--r:0.5085">
-          <div class="shot-stage"><div class="shot-media"><img src="../media/casino/search-sports.webp" alt="Sportsbook search on a phone. Typing “Galatasaray” shows their next match with its odds, then three competitions." width="360" height="708" loading="lazy" decoding="async"></div></div>
+        <figure class="shot is-wide" style="--r:0.7660">
+          <div class="shot-stage"><div class="shot-media"><img src="../media/casino/search-sports.webp" alt="Sportsbook search on a phone. Typing “Galatasaray” shows their next match with its odds, then three competitions." width="1080" height="1410" loading="lazy" decoding="async"></div></div>
           <figcaption>Sports search finds matches and leagues</figcaption>
         </figure>
-        <figure class="shot is-phone" style="--r:0.5085">
-          <div class="shot-stage"><div class="shot-media"><img src="../media/casino/filter.webp" alt="The game filter on a phone, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts." width="360" height="708" loading="lazy" decoding="async"></div></div>
+        <figure class="shot is-wide" style="--r:0.6582">
+          <div class="shot-stage"><div class="shot-media"><img src="../media/casino/filter.webp" alt="The game filter on a phone, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts." width="930" height="1413" loading="lazy" decoding="async"></div></div>
           <figcaption>Filters explain volatility in plain words</figcaption>
         </figure>
       </div>
