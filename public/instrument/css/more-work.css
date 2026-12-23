@@ -39,12 +39,12 @@
 
 /* ---------------------------------------------------------- the write-up */
 .more-body {
-  display: grid; gap: var(--s-2);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2);
   padding: var(--s-1) 0 var(--s-4);
   border-bottom: 1px solid var(--rule);
 }
 .more-meta { color: var(--ink-2); }
-.more-meta span { white-space: nowrap; }
+@media (min-width: 601px) { .more-meta span { white-space: nowrap; } }
 .more-lead { font-size: 1.0625rem; line-height: 1.5; }
 .more-sub { margin: var(--s-2) 0 0; }
 .more-body figure { display: grid; gap: 0.5rem; margin: var(--s-1) 0; }

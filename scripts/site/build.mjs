@@ -114,7 +114,7 @@ for (const f of readdirSync(resolve(dir, "work"))) if (/\.(html|md)$/.test(f)) r
 function plainPage(html, next) {
   return html
     // This page sits one folder deeper than home.html.
-    .replace(/\b(src|poster)="media\//g, '$1="../media/')
+    .replace(/\b(src|srcset|poster)="media\//g, '$1="../media/')
     .replace(/href="work\//g, 'href="')
     // Hash routes become plain links.
     .replace(/href="#\/work\/([\w-]+)"/g, 'href="$1.html"')
