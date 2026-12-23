@@ -18,9 +18,7 @@ export function toMarkdown(s, { base, author }) {
     if (caption.length > CAPTION_MAX) throw new Error(`${s.slug}: caption over ${CAPTION_MAX} characters: "${caption}"`);
   }
   const url = (src) => `${base}/${src}`;
-  const shot = (it) => (it.kind === "themes"
-    ? [`- **${it.caption}.** ${it.options.map((o) => o.alt).join(" ")}`, ...it.options.map((o) => `  - ${o.label}: ${url(o.src)}`)]
-    : [`- **${it.caption}.** ${it.alt}`, `  - ${it.kind === "video" ? "Clip" : "Image"}: ${url(it.src)}`]).join("\n");
+  const shot = (it) => [`- **${it.caption}.** ${it.alt}`, `  - ${it.kind === "video" ? "Clip" : "Image"}: ${url(it.src)}`].join("\n");
   const parts = [
     `# ${s.title}: case study by ${author.name}`,
     ...(holds(s.summary) ? [] : [`> ${s.summary}`]),

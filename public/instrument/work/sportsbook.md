@@ -14,21 +14,26 @@
 
 ## Screens
 
-- **Every sport follows the same three lines.** The betslip with six picks in one multiple bet, from football, tennis and basketball. Each pick shows the selection, its odds, the market and the match.
+- **The betslip floats, the game stays in view.** Live football on a phone, with Arsenal at 2.05 selected. The betslip floats above the navigation as one slim bar, so the matches stay in view.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/live-betslip.webp
+- **If the odds move, the player decides.** A pick in the betslip marked Odds changed, with an up arrow beside the new price. The button reads Accept odds and place bet.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/odds-changed.webp
+- **On desktop, it stays fixed on the right.** Live football on desktop, with the betslip fixed on the right. Chelsea at 3.10 is selected in the list and sits first in the betslip.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/in-play-desktop.webp
+- **The same page in an operator’s brand.** The same desktop screen in an operator’s yellow and purple theme.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/in-play-desktop-brand.webp
+- **Every sport follows the same three lines.** The betslip with four picks in one multiple bet, from football, tennis and basketball. Each pick shows the selection, its odds, the market and the match.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/betslip-multiple.webp
 - **Arrows show which way the odds moved.** Live tennis matches with odds for the current game, the next game and the server. One price is green with an up arrow, one is red with a down arrow, and one is selected.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/in-play-tennis.webp
-- **Same screen, any operator’s brand.** Featured and live matches on the sportsbook home page, in the default green theme. The same home page in an operator’s yellow and purple theme.
-  - Default: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-default.webp
-  - Operator: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-brand.webp
-- **If the odds move, the player decides.** A pick in the betslip marked Odds changed, with an up arrow beside the new price. The button reads Accept odds and place bet.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/odds-changed.webp
+- **The default theme.** The sportsbook home page in the default green theme: search, a banner, sports, featured matches and live matches.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-default.webp
+- **The same screen in an operator’s brand.** The same home page in an operator’s yellow and purple theme.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-brand.webp
+- **Track a bet, or cash out in one tap.** A live match page with a My Bets tab. The first open bet shows the pick, the score, the stake, the possible return and a cash-out button.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/my-bets.webp
 - **A suspended pick never just disappears.** A suspended pick, struck through but still in the betslip. The bet button is disabled and reads Remove suspended selections.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/suspended.webp
-- **A built-in keypad for the stake.** The betslip with its own number pad open under the bet button, and quick stakes of 25, 50 and 100 lira.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/keypad.webp
-- **Track a bet, or cash out in one tap.** My Bets, with tabs for Open, Cash Out, Live and Settled. Two open bets each show the stake, the possible return and a cash-out button.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/my-bets.webp
 
 ## What shaped it
 

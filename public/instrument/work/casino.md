@@ -17,18 +17,21 @@
 
 - **Every widget opens with the same header.** Two lobby widgets, one above the other: a video spotlight with three games beside it, then a numbered top 10 row. Both open with the same header, a title and two arrows.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/spotlight.webp
-- **Same lobby, any operator’s brand.** The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row. The same lobby in a yellow and purple theme.
-  - Teal: https://portfolio-slot.vercel.app/instrument/media/casino/theme-teal.webp
-  - Yellow: https://portfolio-slot.vercel.app/instrument/media/casino/theme-yellow.webp
-- **Game rows come in five shapes.** Two game rows on desktop: a single line of square tiles, then a double line. The design has five row shapes: single and double square, single and double wide, and vertical.
+- **Game rows come in five shapes.** The five shapes a game row can take, each filled with game art: single square, double square, single wide, double wide and vertical.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/rows.webp
-- **Jackpots get a widget of their own.** The jackpots widget: a colour card for each game studio, with the top prize and three games on it.
+- **Jackpots get a widget of their own.** The jackpots widget: diamond, gold, silver and bronze cards, each with its prize and three games.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/jackpots.webp
-- **Two searches: “olym” finds games here.** Casino search on a phone. Typing “olym” shows a grid of games only, drawn as grey tiles. One search for the whole site would mix Gates of Olympus, a slot, with Olympique Marseille, a football club.
+- **A themed widget breaks up the rows.** A themed widget, with a large 3 Witches banner and smaller game tiles over a painted night forest, above a plain row of new games.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/themed.webp
+- **The lobby in its default theme.** The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/theme-teal.webp
+- **The same lobby in another brand.** The same lobby in a yellow and purple theme.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/casino/theme-yellow.webp
+- **Two searches: “olym” finds games here.** Casino search on a phone. Typing “olym” finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-casino.webp
-- **Sports search finds matches and leagues.** Sportsbook search on a phone. Typing “Galatasaray” shows their next match with its odds, then three competitions.
+- **Sports search finds matches and leagues.** Sportsbook search on a phone. Typing “Galatasaray” shows their next two matches with odds, then three competitions.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-sports.webp
-- **Filters explain volatility in plain words.** The game filter on a phone, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts.
+- **Filters explain volatility in plain words.** The game filter on a phone, open over the lobby, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/filter.webp
 
 ## What shaped it
