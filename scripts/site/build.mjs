@@ -12,7 +12,7 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { BASE, ORIGIN, pages, person } from "./site.mjs";
-import { cases, lists, more, prerendered, renderCase, sideProjects, writing } from "./content.mjs";
+import { cases, experience, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
 import { toMarkdown } from "./markdown.mjs";
 
 const pub = resolve(import.meta.dirname, "../../public");
@@ -82,7 +82,7 @@ const homeGraph = (p) => [
   { "@type": "ItemList", name: "Case studies", itemListElement: work.map((w, i) => ({ "@type": "ListItem", position: i + 1, name: w.study.title, url: `${BASE}/${w.file}` })) },
 ];
 const pageGraph = (p) => [
-  { "@type": "CollectionPage", url: `${BASE}/${p.file}`, name: p.title, description: p.description, inLanguage: "en-GB", author: { "@id": personId } },
+  { "@type": p.schema ?? "CollectionPage", url: `${BASE}/${p.file}`, name: p.title, description: p.description, inLanguage: "en-GB", author: { "@id": personId } },
   personNode,
 ];
 
@@ -163,11 +163,15 @@ Sitemap: ${ORIGIN}/sitemap.xml
 const line = (title, href, note) => `- [${title}](${href})${note ? `: ${note}` : ""}`;
 writeFileSync(resolve(pub, "llms.txt"), `# ${person.name}
 
-> ${person.role} at ${person.employer}. ${person.location}.
+> ${person.role}, now at ${person.employer}. ${person.location}.
 
 ${person.bio}
 
 Previously ${person.previously}.
+
+## Experience
+
+${experience.map((j) => `- ${j.role}, ${j.company} (${years(j)})`).join("\n")}
 
 ## Case studies
 

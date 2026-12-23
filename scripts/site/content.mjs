@@ -21,6 +21,8 @@ const { renderColumnIndex } = await js("js/views/column-index.js");
 const { renderMoreWork, renderWriting } = await js("js/views/more-work.js");
 const { renderSideProjects } = await js("js/views/side-projects.js");
 const { renderSkills } = await js("js/views/skills.js");
+const { experienceRows, experienceFull, years } = await js("js/views/experience.js");
+const { experience } = await js("js/experience.js");
 const { more, writing } = await js("js/more-work.js");
 const { sideProjects } = await js("js/side-projects.js");
 const { lists } = await js("js/resources.js");
@@ -42,7 +44,7 @@ const cases = await Promise.all(studies.map(async (s, i) => {
   };
 }));
 
-export { cases, more, writing, sideProjects, lists, renderCase };
+export { cases, experience, years, more, writing, sideProjects, lists, renderCase };
 
 export const prerendered = {
   // Without JavaScript the list links to the plain pages, not the hash routes.
@@ -50,5 +52,7 @@ export const prerendered = {
   "more-list": capture(renderMoreWork),
   "writing-list": capture(renderWriting),
   "side-list": capture(renderSideProjects),
+  "experience-rows": experienceRows(),
+  "experience-full": experienceFull(),
   "skills-list": capture(renderSkills),
 };
