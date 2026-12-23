@@ -39,7 +39,7 @@
 
 ## Author
 
-Eduardo de Souza, Product Designer at Poligon. Ireland / Remote Europe.
+Eduardo de Souza, Product Designer, now at Poligon. Ireland / Remote Europe.
 
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu

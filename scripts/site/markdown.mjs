@@ -34,7 +34,7 @@ export function toMarkdown(s, { base, author }) {
     s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
     ...(insights.length ? ["## What shaped it", insights.filter((it) => !holds(it.title, it.text)).map((it) => `- **${it.title}.** ${it.text}`).join("\n")] : []),
     "## Author",
-    [`${author.name}, ${author.role} at ${author.employer}. ${author.location}.`, "", ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
+    [`${author.name}, ${author.role}, now at ${author.employer}. ${author.location}.`, "", ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
   ];
   const md = `${parts.join("\n\n")}\n`;
   if (holds(md)) throw new Error(`${s.slug}.md: a ${TODO} got through`);

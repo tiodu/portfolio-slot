@@ -163,7 +163,7 @@ Sitemap: ${ORIGIN}/sitemap.xml
 const line = (title, href, note) => `- [${title}](${href})${note ? `: ${note}` : ""}`;
 writeFileSync(resolve(pub, "llms.txt"), `# ${person.name}
 
-> ${person.role} at ${person.employer}. ${person.location}.
+> ${person.role}, now at ${person.employer}. ${person.location}.
 
 ${person.bio}
 
