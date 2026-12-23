@@ -17,14 +17,14 @@ export const lists = [
     title: 'Agent skills',
     links: [
       { title: 'Matt Pocock skills', href: 'https://github.com/mattpocock/skills', note: 'Spec, tickets, TDD and handoff skills' },
-      { title: 'ibelick skills', href: 'https://github.com/ibelick/skills', note: 'Design engineering skills, extract-taste' },
+      { title: 'ibelick skills', href: 'https://github.com/ibelick/skills', note: 'Design engineering skills, including extract-taste' },
     ],
   },
   {
     slug: 'portfolios',
     title: 'Portfolios',
     links: [
-      { title: 'Charles Shin', href: 'https://ch.sh', note: 'Skills and resources pages' },
+      { title: 'Charles Shin', href: 'https://ch.sh', note: 'Inspiration for these skills and resources pages' },
       { title: 'Will Booth', href: 'https://willbooth.dev', note: 'Side projects as one quiet list' },
     ],
   },
@@ -32,7 +32,7 @@ export const lists = [
     slug: 'tools',
     title: 'Tools',
     links: [
-      { title: 'Claude Code', href: 'https://claude.com/claude-code', note: 'Built this site' },
+      { title: 'Claude Code', href: 'https://claude.com/claude-code', note: 'Used to build this site' },
       { title: 'three.js', href: 'https://threejs.org', note: 'The machine on the home page' },
       { title: 'Blender', href: 'https://www.blender.org', note: 'Cabinet modelling tests' },
     ],

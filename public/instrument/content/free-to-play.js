@@ -33,7 +33,7 @@ const freeToPlay = {
       heading: 'The problem', anchor: 'problem', toc: 'Problem',
       lead: 'Operators pay heavily to acquire players, then watch engagement fall away between big sporting events.',
       body: [
-        'Free-to-play games keep casual audiences coming back: low stakes, easy to share, no deposit needed. WA Technology had no game of its own to offer, so operators were stitching together third-party tools that didn’t match their brand and couldn’t be customised at scale.',
+        "Free-to-play games keep casual audiences coming back: low stakes, easy to share, no deposit needed. WA Technology had no game of its own to offer, so operators were stitching together third-party tools that didn't match their brand and couldn't be customised at scale.",
       ],
     },
     {
@@ -63,7 +63,7 @@ const freeToPlay = {
       heading: 'Design direction',
       body: [
         'Both games had to stand as products in their own right, not features bolted onto a sportsbook. The visual language rests on athlete photography, a strong type hierarchy and sport-coded colour.',
-        'The dark surface system from <a href="#/work/pickem">Pick’em</a> carried over. That kept the <a href="#/work/belloa-design-system">Belloa</a> token architecture intact while each operator put its own brand on top.',
+        'The dark surface system from <a href="#/work/pickem">Pick\'em</a> carried over. That kept the <a href="#/work/belloa-design-system">Belloa</a> token architecture intact while each operator put its own brand on top.',
       ],
     },
     {
@@ -141,7 +141,7 @@ const freeToPlay = {
     {
       type: 'text',
       heading: 'Looking back',
-      lead: 'Retention products don’t need to be complex. They need to be fast, familiar and fun.',
+      lead: "Retention products don't need to be complex. They need to be fast, familiar and fun.",
       body: [
         'Building on Belloa meant two finished games without reinventing the design system, and a set of parts the next format starts from.',
       ],

@@ -6,8 +6,8 @@
 
 - Goal: Let operators run their own lobby
 - Status: Working React demo, not launched
-- My role: Led two designers, designed it hands-on, reviewed the back office
-- Built as: One template, any operator’s brand
+- My role: Led two designers, designed core widgets, reviewed the back office
+- Built as: One template, any operator's brand
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 2 designers, 1 product owner, 1 developer
@@ -27,24 +27,24 @@
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/theme-teal.webp
 - **The same lobby in another brand.** The same lobby in a yellow and purple theme.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/theme-yellow.webp
-- **Two searches: “olym” finds games here.** Casino search on a phone. Typing “olym” finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club.
+- **Casino search: "olym" returns slots, not Olympique Marseille.** Casino search on a phone. Typing "olym" finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-casino.webp
-- **Sports search finds matches and leagues.** Sportsbook search on a phone. Typing “Galatasaray” shows their next two matches with odds, then three competitions.
+- **Sports search finds matches and leagues.** Sportsbook search on a phone. Typing "Galatasaray" shows their next two matches with odds, then three competitions.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-sports.webp
 - **Filters explain volatility in plain words.** The game filter on a phone, open over the lobby, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/filter.webp
 
 ## What shaped it
 
-- **Breaking up the wall of thumbnails.** Most casino lobbies are an endless grid of games. Widgets such as video, jackpots and a top 10 give the page rhythm.
+- **Breaking up the wall of thumbnails.** Most casino lobbies are an endless grid of games. Video spotlights, jackpot cards and top 10 rows let operators surface key games without burying them.
 - **Separate searches for casino and sports.** People look for a game and a match in different ways, so we split the search. It also helps results load faster.
-- **Desk research set the direction.** Testing with players was hard in this market, so we studied other casino products, chosen for the quality of their design.
+- **Desk research set the direction.** Direct player testing wasn't possible in this market, so we audited leading casino lobbies to benchmark navigation, search and filtering.
 - **One component at a time.** We worked in sprints, mostly in Figma, and a developer built every component in React with Claude Code.
 
 ## Author
 
-Eduardo de Souza, Product Designer, now at Poligon. Ireland / Remote Europe.
+Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
 
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu
-- LinkedIn: https://www.linkedin.com/in/eduardo-de-souza-74643231/
+- LinkedIn: https://www.linkedin.com/in/eduardo-freire-de-souza-74643231/

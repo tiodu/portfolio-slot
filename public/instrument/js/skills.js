@@ -21,7 +21,6 @@ export const skills = {
     { name: 'demo-script', what: 'The five-minute demo every change is checked against', href: sbb('demo-script') },
     { name: 'pub-identity', what: 'The pub, its landlord, the regulars and the club crests', href: sbb('pub-identity') },
     { name: 'pub-voice', what: 'The writing voice for every line in the pub', href: sbb('pub-voice') },
-    { name: '[TODO]', what: 'Banner automation skills [TODO]: waiting on the files and a public link' },
   ],
   installed: [
     { name: 'grill-me', what: 'Interviews me until a plan holds up', href: matt('productivity', 'grill-me') },
@@ -31,6 +30,6 @@ export const skills = {
     { name: 'tdd', what: 'Test first, red then green', href: matt('engineering', 'tdd') },
     { name: 'diagnosing-bugs', what: 'A loop for hard bugs and slow pages', href: matt('engineering', 'diagnosing-bugs') },
     { name: 'handoff', what: 'Packs a session up for the next agent', href: matt('productivity', 'handoff') },
-    { name: 'extract-taste', what: 'Turns a visual reference into a canvas of its taste', href: 'https://github.com/ibelick/skills/blob/main/skills/extract-taste/SKILL.md' },
+    { name: 'extract-taste', what: 'Extracts colour, type and spacing rules from a visual reference.', href: 'https://github.com/ibelick/skills/blob/main/skills/extract-taste/SKILL.md' },
   ],
 };

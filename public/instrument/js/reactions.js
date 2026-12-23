@@ -39,6 +39,7 @@ export function initReactions() {
   btn.classList.add('is-live');
   btn.setAttribute('aria-expanded', 'false');
   let last = -1;
+  let pinned = false;          // a click keeps the clip up when the pointer leaves
 
   function show() {
     let i;
@@ -54,13 +55,21 @@ export function initReactions() {
     box.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
   }
-  function hide() { box.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  function hide() { pinned = false; box.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
 
-  btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
-  btn.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
+  btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !pinned) show(); });
+  btn.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pinned) hide(); });
   btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) show(); });
   btn.addEventListener('blur', hide);
-  btn.addEventListener('click', () => (box.hidden ? show() : hide()));
+  /* Hover or focus has already shown the clip, so the first click pins that
+     same one instead of closing it. A second click lets it go. */
+  btn.addEventListener('click', () => {
+    if (pinned) { hide(); return; }
+    if (box.hidden) show();
+    pinned = true;
+  });
+  // Safari does not focus a clicked button, so blur alone would leave it up.
+  addEventListener('pointerdown', (e) => { if (pinned && !btn.contains(e.target)) hide(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) hide(); });
   addEventListener('scroll', hide, { passive: true });
 }

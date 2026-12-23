@@ -305,7 +305,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   /* Lever jump: a press anywhere on the machine pulls at once, because
      waiting for the release would make every hop late. Keep hold of the lever
      and each new pull of it hops again. */
-  let game = null;             // { onPull, led } while a run is on the reels
+  let game = null;             // { onPull, led, rolled } while a run is on the reels
   let gameTexture = null;      // the game's canvas, on the GPU from the first run on
   function gamePress(e) {
     const s = slot.getBoundingClientRect(), onLever = hitLever(e);
@@ -727,7 +727,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
         gameTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       }
       gameTexture.needsUpdate = true;
-      game = { onPull, led: cabinet.led };
+      game = { onPull, led: cabinet.led, rolled: false };
       canvas.style.touchAction = 'manipulation';   // quick taps must not zoom the page
       diskFound = true;
       cabinet.setLed(-1);
@@ -736,6 +736,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       if (signal.aborted) return false;
       // Stopped on the way in: do not wait for the reels, leaveGame turns them on.
       const stopped = new Promise((resolve) => signal.addEventListener('abort', () => resolve(false), { once: true }));
+      game.rolled = true;
       return Promise.race([reels.rollToGame(gameTexture), stopped]);
     },
     // A pull while the disk goes in: straight to the game. True if it did.
@@ -745,13 +746,14 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     // And back to the case studies. instant: the page has already moved on.
     async leaveGame({ instant = false } = {}) {
       if (!game) return;
-      const { led } = game;
+      const { led, rolled } = game;
       game = null;
       if (drag?.game) drag = null;
       lever.release();
       canvas.style.touchAction = '';
       if (instant) { reels.hideGame(); view.play = 0; moveDisk(0); dirty = true; return; }
-      await Promise.all([slideDisk(0), reels.rollFromGame(), tweenView('play', 0, 700, easeFn.standard)]);
+      // Quit while the disk was going in: the reels never turned, so they stay put.
+      await Promise.all([slideDisk(0), rolled && reels.rollFromGame(), tweenView('play', 0, 700, easeFn.standard)]);
       cabinet.setLed(led);
       dirty = true;
     },

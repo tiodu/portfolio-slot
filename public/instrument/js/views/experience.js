@@ -9,11 +9,11 @@ import { experience } from '../experience.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const known = (s) => Boolean(s) && !s.includes('[TODO]');
 
-/** "2018–2019", or "From 2027" for the current job. */
+/** "2018 to 2019", or "Starting 2027" for a job with no end year. */
 export function years({ from, to, when }) {
   if (when) return when;
-  if (known(from) && known(to)) return `${from}–${to}`;
-  return known(from) ? `From ${from}` : '';
+  if (known(from) && known(to)) return `${from} to ${to}`;
+  return known(from) ? `Starting ${from}` : '';
 }
 
 export const experienceRows = () => experience.map((job) => `

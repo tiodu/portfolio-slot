@@ -82,6 +82,10 @@
   text-underline-offset: 3px; text-decoration-thickness: 1px;
   transition: color 160ms var(--ease-standard);
 }
+/* Short words ("X") still get a 44px wide target. It only grows sideways into
+   the gap, so the row looks the same. */
+.intro-links a { position: relative; }
+.intro-links a::after { content: ""; position: absolute; inset-block: 0; left: 50%; width: max(100%, 44px); transform: translateX(-50%); }
 .intro-links a:hover { color: var(--ink); text-decoration-thickness: 2px; }
 .intro-links .loc { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; color: var(--ink-2); font-size: 0.9375rem; }
 .intro-links .loc svg { flex: none; }
@@ -117,6 +121,9 @@
 .column-home .fb-name span { visibility: hidden; }
 .column-home .fb-print { visibility: hidden; }
 .machine { margin: var(--s-3) 0 var(--s-4); }
+/* Desktop: 60px less air around the cabinet, so the impact strip shows above
+   the fold at 1440 x 900. The slot, and so the cabinet, keeps its size. */
+@media (min-width: 1024px) { .machine { margin-block: -0.75rem var(--s-2); } }
 .machine-slot {
   position: relative;
   width: 100%;
@@ -206,7 +213,9 @@
   border: 0; background: none; color: var(--ink); cursor: pointer;
   font: 500 0.8125rem / 1 var(--font-helvetica); letter-spacing: var(--body-tracking);
 }
-.quit-game:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* One tap quits: no wait for a double tap, no hover state to spend it on. */
+.quit-game { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) { .quit-game:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .quit-game kbd { padding: 0.2rem 0.35rem; border: 1px solid var(--rule); border-radius: 4px; font: 500 0.6875rem / 1 var(--font-helvetica); color: var(--ink-2); }
 @media (hover: none) { .quit-game kbd { display: none; } }
 [data-state="playing"] .quit-game { display: inline-flex; }
@@ -238,9 +247,10 @@
 .machine-actions .caption::before { content: "·"; margin-right: var(--s-1); }
 /* Too narrow for every hint to fit beside the button: all go below it, so
    a change of hint never moves the page. */
-@media (max-width: 343px) {
+@media (max-width: 413px) {
   .machine-actions .caption { flex-basis: 100%; }
   .machine-actions .caption::before { content: none; }
+  [data-state="playing"] .machine-actions .caption { display: block; visibility: hidden; }   /* keeps its line, so the page stays put */
 }
 
 /* -------------------------------------------------------------- impact

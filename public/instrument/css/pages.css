@@ -96,15 +96,19 @@
 .icon-bar { view-transition-name: icon-bar; }
 
 /* ------------------------------------------------------------ icon bar */
-.icon-bar { display: flex; gap: 2px; margin-left: auto; align-self: flex-start; }
+/* Each button is a 44px target around a 36px tile (::before). The margins pull
+   the spare 4px back out, so the bar keeps its place and the row its height. */
+.icon-bar { display: flex; margin: -4px -4px -4px auto; align-self: flex-start; }
 .icon-btn {
-  position: relative; display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
-  border-radius: 8px; color: var(--ink-2);
-  transition: background 160ms var(--ease-standard), color 160ms var(--ease-standard);
+  position: relative; display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: 12px; color: var(--ink-2);
+  transition: color 160ms var(--ease-standard);
 }
-.icon-btn:hover { color: var(--ink); background: var(--paper-2); }
-.icon-btn[aria-current="page"] { color: var(--ink); background: var(--paper-2); }
-.icon-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.icon-btn::before { content: ""; position: absolute; z-index: -1; inset: 4px; border-radius: 8px; transition: background 160ms var(--ease-standard); }
+.icon-btn { isolation: isolate; }
+.icon-btn:is(:hover, [aria-current="page"]) { color: var(--ink); }
+.icon-btn:is(:hover, [aria-current="page"])::before { background: var(--paper-2); }
+.icon-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 /* Tooltip from data-tip: on hover and on keyboard focus, never on touch. */
 .icon-btn::after, .avatar-link::after {
   content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%;
@@ -119,16 +123,17 @@
 
 /* The name block on sub-pages sits inside its link: same gap as at home. */
 .home-link { gap: 0.75rem; }
-/* Phones: four icons and the name share one line, so the bar closes up. */
+/* Phones: four 44px targets and the job title do not fit on one line, so the
+   bar moves up into the page's top margin, its last icon flush right. */
 @media (max-width: 479px) {
+  .intro-id { flex-wrap: wrap; }
   .intro-id, .home-link { gap: 0.5rem; }
-  .icon-bar { gap: 0; }
-  .icon-btn { width: 2rem; }
+  .icon-bar { order: -1; flex-basis: 100%; justify-content: flex-end; margin: -2rem -13px -0.25rem 0; }
+  .icon-btn::after { bottom: auto; top: 100%; }   /* no room for a tooltip above */
   .icon-btn:last-child::after { left: auto; right: 0; --tip-x: 0%; }   /* its tooltip must not widen the page */
 }
 @media (max-width: 374px) {
   .intro-id .avatar { width: 2.5rem; height: 2.5rem; }
-  .icon-btn { width: 1.75rem; }
 }
 
 /* --------------------------------------------------------- sub pages */
@@ -142,5 +147,5 @@
 @media (min-width: 900px) { .col-wide { max-width: calc(56rem + 2 * var(--col-pad)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .icon-btn, .icon-btn::after, .avatar-link::after { transition: none; }
+  .icon-btn, .icon-btn::before, .icon-btn::after, .avatar-link::after { transition: none; }
 }
