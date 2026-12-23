@@ -26,8 +26,10 @@
   - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/tokens.webp
 - **Shared parts, swapped into every screen.** The shared button in seven styles and three sizes, plus the disabled state. Shared parts like this one were swapped into every screen already designed.
   - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/buttons.webp
-- **One pop-up pattern, many messages.** The pop-up pattern in desktop and phone sizes: success, delete, information and warning.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/dialogs.webp
+- **Pop-ups share one pattern.** A pop-up over the account screen: a red bin icon, the title Delete account, a warning, then a red Delete button above Cancel.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/dialog-delete.webp
+- **Only the icon, words and colour change.** The same pop-up asking the player to set session limits, with a yellow warning icon and a green Confirm button.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/dialog-limits.webp
 
 ## What shaped it
 

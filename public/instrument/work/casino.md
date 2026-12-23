@@ -29,9 +29,9 @@
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/theme-yellow.webp
 - **Two searches: “olym” finds games here.** Casino search on a phone. Typing “olym” finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-casino.webp
-- **Sports search finds matches and leagues.** Sportsbook search on a phone. Typing “Galatasaray” shows their next match with its odds, then three competitions.
+- **Sports search finds matches and leagues.** Sportsbook search on a phone. Typing “Galatasaray” shows their next two matches with odds, then three competitions.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/search-sports.webp
-- **Filters explain volatility in plain words.** The game filter on a phone, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts.
+- **Filters explain volatility in plain words.** The game filter on a phone, open over the lobby, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts.
   - Image: https://portfolio-slot.vercel.app/instrument/media/casino/filter.webp
 
 ## What shaped it

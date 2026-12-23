@@ -20,6 +20,8 @@
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/odds-changed.webp
 - **On desktop, it stays fixed on the right.** Live football on desktop, with the betslip fixed on the right. Chelsea at 3.10 is selected in the list and sits first in the betslip.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/in-play-desktop.webp
+- **The same page in an operator’s brand.** The same desktop screen in an operator’s yellow and purple theme.
+  - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/in-play-desktop-brand.webp
 - **Every sport follows the same three lines.** The betslip with four picks in one multiple bet, from football, tennis and basketball. Each pick shows the selection, its odds, the market and the match.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/betslip-multiple.webp
 - **Arrows show which way the odds moved.** Live tennis matches with odds for the current game, the next game and the server. One price is green with an up arrow, one is red with a down arrow, and one is selected.
@@ -28,7 +30,7 @@
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-default.webp
 - **The same screen in an operator’s brand.** The same home page in an operator’s yellow and purple theme.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-brand.webp
-- **Track a bet, or cash out in one tap.** A live match page with a My Bets tab. The open bet shows the pick, the score, the stake, the possible return and a cash-out button.
+- **Track a bet, or cash out in one tap.** A live match page with a My Bets tab. The first open bet shows the pick, the score, the stake, the possible return and a cash-out button.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/my-bets.webp
 - **A suspended pick never just disappears.** A suspended pick, struck through but still in the betslip. The bet button is disabled and reads Remove suspended selections.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/suspended.webp
