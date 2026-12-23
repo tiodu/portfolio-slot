@@ -25,10 +25,12 @@ export function readColors() {
 }
 
 // The reels are core: the same faces in every theme. A page can set its own
-// numeral face with --reel-font, --reel-weight and --reel-tracking (the
+// numeral face with --reel-font, --reel-weight and --reel-tracking, and the
+// face of the small print under it with --reel-label-font (the
 // column home does, so the reel numeral matches its Helvetica case pages).
 const DISPLAY = '"Instrument Serif", "Times New Roman", serif';
 const MONO = '"IBM Plex Mono", ui-monospace, monospace';
+const labelFace = () => getComputedStyle(document.documentElement).getPropertyValue('--reel-label-font').trim() || MONO;
 function reelFace() {
   const cs = getComputedStyle(document.documentElement);
   return {
@@ -37,7 +39,7 @@ function reelFace() {
     tracking: parseFloat(cs.getPropertyValue('--reel-tracking')) || 0,   // in em
   };
 }
-export const reelFonts = () => { const f = reelFace(); return [`${f.weight} 1em ${f.font}`, `500 1em ${MONO}`]; };
+export const reelFonts = () => { const f = reelFace(); return [`${f.weight} 1em ${f.font}`, `500 1em ${labelFace()}`]; };
 
 function canvas(w, h) {
   const c = document.createElement('canvas');
@@ -101,8 +103,8 @@ export function drawCell(study, w, h, colors) {
   x.fillText(study.n, w / 2, baseline);
   const box = { x: (w / 2 - mt.width / 2) / w, y: boxTop / h, w: mt.width / w, h: size / h };
 
-  // Mono label.
-  x.font = `500 ${Math.round(h * 0.062)}px ${MONO}`;
+  // The small print under it.
+  x.font = `500 ${Math.round(h * 0.062)}px ${labelFace()}`;
   if ('letterSpacing' in x) x.letterSpacing = `${Math.round(h * 0.012)}px`;
   x.fillText(study.reelLabel, w / 2, h * 0.86);
   return { canvas: c, box };

@@ -1,7 +1,6 @@
 /* The column home's work list, in two views over the same data:
    - grid: large rounded covers, title and a one-line subtitle beneath;
    - list: one line per study, small cover, title, what it is, year.
-   The count in the header comes from content.js, never a number in HTML.
 
    Concept: view state as one attribute. The toggle only flips
    data-layout on the section; CSS does the rest. The choice is kept in
@@ -32,8 +31,6 @@ export function renderColumnIndex(list) {
     </li>`).join('');
 
   const section = list.closest('[data-layout]');
-  const count = section?.querySelector('[data-work-count]');
-  if (count) count.textContent = `All (${studies.length})`;
   const buttons = [...(section?.querySelectorAll('[data-set-layout]') ?? [])];
 
   const apply = (layout) => {

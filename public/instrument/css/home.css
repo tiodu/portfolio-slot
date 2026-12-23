@@ -16,6 +16,10 @@
   --font-display: var(--font-helvetica);
   --font-body: var(--font-helvetica);
   --font-lead: var(--font-helvetica);
+  --font-label: var(--font-helvetica);
+  --font-mono: var(--font-helvetica);
+  --label-case: none;            /* small labels are quiet: sentence case, no tracking */
+  --label-tracking: 0;
   --display-weight: 500;
   --display-tracking: -0.02em;   /* added to each heading's own negative tracking */
   --quote-style: normal;
@@ -23,6 +27,7 @@
   --reel-font: var(--font-helvetica);
   --reel-weight: 500;
   --reel-tracking: -0.04em;
+  --reel-label-font: var(--font-helvetica);
 
   --column: 35rem;               /* 560px */
   --col-pad: clamp(1.25rem, 0.8rem + 2vw, 2rem);
@@ -57,7 +62,7 @@
   width: 100%;
   max-width: calc(var(--column) + 2 * var(--col-pad));
   margin: 0 auto;
-  padding: clamp(2.5rem, 1.5rem + 5vw, 6rem) var(--col-pad) 0;
+  padding: clamp(2.5rem, 1.5rem + 5vw, 3.125rem) var(--col-pad) 0;
 }
 /* The canvas sits behind the column: let the pointer reach the lever
    through the machine slot, and nowhere else. */
@@ -246,14 +251,15 @@
   display: grid; gap: var(--s-2); margin-bottom: var(--s-4);
   padding: var(--s-2) 0; border-block: 1px solid var(--rule);
 }
-.stats { display: flex; justify-content: space-between; gap: var(--s-2); }
-.stat { display: flex; align-items: baseline; gap: 0.35em; font-size: 0.8125rem; line-height: 1.35; white-space: nowrap; }
-.stat-n { font: 500 1rem / 1.2 var(--font-helvetica); letter-spacing: var(--reel-tracking); color: var(--ink); }
+.stats { display: flex; justify-content: space-between; gap: 0.75rem; }
+.stat { display: flex; align-items: baseline; gap: 0.3em; font-size: 0.8125rem; line-height: 1.35; white-space: nowrap; }
+.stat-n { font: 500 0.875rem / 1.2 var(--font-helvetica); letter-spacing: var(--reel-tracking); color: var(--ink); }
 .stat-l { color: var(--ink-2); }
 /* Names, not numerals: set at label size so three facts fit one line. */
 .awards { gap: 0.5em; }
 .awards .stat-n { font-size: inherit; }
-.trophy { display: inline-block; vertical-align: -0.125em; }
+.stat-icon { display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: -0.125em; color: var(--ink); }
+.stat > .stat-icon { align-self: center; }
 .shipped { display: grid; gap: 0.25rem; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; text-wrap: pretty; }
 .places { display: flex; gap: 0.35em; }
 .places svg { flex: none; margin-top: 0.15em; }
@@ -261,7 +267,7 @@
 @media (max-width: 599px) {
   .stats { display: grid; grid-template-columns: auto 1fr 1fr; gap: var(--s-3); }
   .stat { display: block; white-space: normal; }
-  .stat-n, .stat-l { display: block; }
+  .stat-l { display: block; }
   /* Trophy in its own column, one award per line beside it. */
   .awards { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 0 0.4em; white-space: nowrap; }
   .awards > :first-child { grid-row: span 2; }
@@ -274,7 +280,7 @@
 /* ----------------------------------------------------------- sections */
 .work, .connect { margin-top: var(--s-5); }
 .label {
-  font: 500 var(--text-mono) / 1.4 var(--font-label);
+  font: 400 var(--text-mono) / 1.4 var(--font-label);
   letter-spacing: var(--label-tracking); text-transform: var(--label-case);
   color: var(--ink-2);
   margin-bottom: var(--s-2);

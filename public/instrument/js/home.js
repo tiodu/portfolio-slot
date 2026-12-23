@@ -71,12 +71,6 @@ function webglAvailable() {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
 }
 
-function fontsReady() {
-  // Helvetica is a system face: nothing to wait for but the mono labels.
-  const load = document.fonts.load('500 20px "IBM Plex Mono"');
-  return Promise.race([load, new Promise((r) => setTimeout(r, 2500))]);
-}
-
 // ---------------------------------------------------------- state + view
 const fsm = createMachine('transitioning');
 fsm.subscribe((state) => { body.dataset.state = state; syncSpinButton(); syncStage(); });
@@ -147,8 +141,10 @@ function heroIn(signal) {
 }
 
 /* Reduced motion and the 2D fallback swap views with a crossfade. The View
-   Transitions API does the snapshotting for free where it exists. */
-async function calmSwap(update) {
+   Transitions API does the snapshotting for free where it exists. A swap
+   that was interrupted before it happened leaves the page alone. */
+async function calmSwap(swap, signal) {
+  const update = () => { if (!signal?.aborted) swap(); };
   if (document.startViewTransition) {
     const vt = document.startViewTransition(update);
     try { await vt.finished; } catch { /* skipped by a newer transition */ }
@@ -159,6 +155,13 @@ async function calmSwap(update) {
   await animate(els.main, [{ opacity: 0 }, { opacity: 1 }], { duration: dur.calm / 2, easing: 'ease-in' });
 }
 
+/* Empty the case view. Leaving it from below the hero fades the whole view
+   out and holds it there; dropped here, or every later case opens invisible. */
+function clearCase() {
+  els.caseView.getAnimations().forEach((a) => a.cancel());
+  els.caseView.innerHTML = '';
+}
+
 function focusCaseTitle() { $('#cs-title')?.focus({ preventScroll: true }); }
 
 // ---------------------------------------------------------------- machine
@@ -166,7 +169,6 @@ let machine = null;
 const machineReady = (async () => {
   if (!reduced && !lowPower && webglAvailable()) {
     try {
-      await fontsReady();
       const { createStage } = await import('./machine/stage.js');
       const { readColors } = await import('./machine/textures.js');
       const palette = { light: underTheme('light', readColors), dark: underTheme('dark', readColors) };
@@ -193,7 +195,6 @@ const machineReady = (async () => {
       console.warn('3D machine unavailable, using the 2D one.', err);
     }
   }
-  await fontsReady();
   const { createFallback } = await import('./machine/fallback.js');
   machine = createFallback({ slot: els.slot, studies, reduced });
   els.slot.addEventListener('click', (e) => { if (e.target.closest('.fb')) spin(); });
@@ -289,9 +290,11 @@ async function openFromMachine(i, signal) {
    away to reveal the page, while the numeral flies to its hero spot. */
 async function showCase(i, { fromRect = null, mode, signal, overStage = false }) {
   current = i;
-  els.caseView.innerHTML = renderCase(i);
+  const fill = () => { clearCase(); els.caseView.innerHTML = renderCase(i); };
+  if (mode !== 'calm') fill();
   if (mode === 'calm') {
-    await calmSwap(() => { setView('case'); scrollTo(0, 0); });
+    // Filled inside the swap, or the old page's snapshot already shows the new one.
+    await calmSwap(() => { fill(); setView('case'); scrollTo(0, 0); }, signal);
   } else if (overStage) {
     setView('reveal');
     scrollTo(0, 0);
@@ -326,7 +329,7 @@ async function collapseToMachine(signal, { centred }) {
   if (signal.aborted) return false;
   setView('theatre');
   scrollTo(0, homeScroll);
-  els.caseView.innerHTML = '';
+  clearCase();
   return true;
 }
 
@@ -334,21 +337,20 @@ async function goHome({ fromHistory = false, anchor = null, focusSpin = true } =
   const signal = begin();
   fsm.send('NAVIGATE');
   if (!fromHistory) router.push(homeHref);
-  const m = await machineReady;
-  if (signal.aborted) return;
+  const m = machine;                 // may still be loading: then leave without it
   const view = body.dataset.view;
   const returnTo = listReturn;
   listReturn = null;
 
-  if (m.fallback || anchor || view === 'home' || returnTo !== null) {
+  if (!m || m.fallback || anchor || view === 'home' || returnTo !== null) {
     await calmSwap(() => {
       setView('home');
       heroShow();
-      els.caseView.innerHTML = '';
-      if (!m.fallback) m.jump({ blend: 0, centred: 0 });   // a short open left the camera inside the reel
+      clearCase();
+      if (m && !m.fallback) m.jump({ blend: 0, centred: 0 });   // a short open left the camera inside the reel
       if (anchor) document.getElementById(anchor)?.scrollIntoView();
       else if (view !== 'home') scrollTo(0, returnTo ?? homeScroll);
-    });
+    }, signal);
   } else {
     if (view === 'case') { if (!(await collapseToMachine(signal, { centred: false }))) return; }
     else setView('theatre');          // interrupted mid-move: carry on from here
@@ -370,10 +372,11 @@ async function pullAgain() {
   const signal = begin();
   fsm.send('NAVIGATE');
   listReturn = null;                 // this trip ends at the machine, not the list
-  const m = machine;
+  const m = await machineReady;      // a direct load can get here before the machine does
+  if (signal.aborted) return;
   const target = nextIndex();
   if (m.fallback) {
-    await calmSwap(() => { setView('home'); heroShow(); els.caseView.innerHTML = ''; scrollTo(0, 0); });
+    await calmSwap(() => { setView('home'); heroShow(); clearCase(); scrollTo(0, 0); }, signal);
   } else {
     if (!(await collapseToMachine(signal, { centred: true }))) return;
     if (!(await m.pullOut(signal, { centred: true }))) return;
@@ -395,7 +398,7 @@ async function openCaseShort(i, { direct = false } = {}) {
     if (signal.aborted) return;
   }
   await showCase(i, { mode: reduced || fromCase ? 'calm' : 'short', signal });
-  machineReady.then((m) => { if (current === i) m.jump({ blend: 1, centred: 0, study: i }); });
+  machineReady.then((m) => { if (!signal.aborted && current === i) m.jump({ blend: 1, centred: 0, study: i }); });
 }
 
 // ----------------------------------------------------------------- wiring
@@ -403,7 +406,7 @@ const router = createRouter((route) => {
   if (route.name === 'case') {
     const i = bySlug(route.slug);
     if (i < 0) return goHome({ fromHistory: true });
-    if (body.dataset.view === 'case' && current === i) return;
+    if (fsm.is('caseStudy') && current === i) return;   // in any other state that page is on its way out
     openCaseShort(i);
   } else if (body.dataset.view !== 'home' || !fsm.is('idle') || route.anchor) {
     if (body.dataset.view === 'home' && route.anchor && fsm.is('idle')) return; // plain in-page anchor

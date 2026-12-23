@@ -22,15 +22,20 @@ export const homeHref = '#/';
 export function createRouter(onRoute) {
   let expected = null;
   addEventListener('hashchange', () => {
-    if (expected !== null && location.hash === expected) { expected = null; return; }
+    // Kept, not cleared: two quick pushes send two events, both for the last one.
+    if (location.hash === expected) return;
     expected = null;
     onRoute(parse());
   });
+  addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
   return {
     current: () => parse(),
     push(hash) {
       if (location.hash === hash) return;
       expected = hash;
+      // The app places the scroll itself. Left on, Back would first jump the
+      // page that is still leaving. Handed back to the browser on the way out.
+      history.scrollRestoration = 'manual';
       location.hash = hash;
     },
   };
