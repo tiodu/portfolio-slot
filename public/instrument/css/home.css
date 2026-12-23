@@ -178,7 +178,7 @@
 .lever-knob { width: 9px; height: 9px; border-radius: 50%; background: var(--knob); }
 .lever-btn[aria-disabled="true"] .lever-knob { animation: knob 700ms var(--ease-standard) infinite alternate; }
 
-/* Lever jump (js/game). A clear button over the floppy in the disk slot,
+/* Lever jump (js/game). A clear button over the empty disk slot,
    and, while the game is on, a way out where the caption was. */
 .floppy {
   position: absolute; z-index: 1; padding: 0; border: 0; background: none;
@@ -207,12 +207,19 @@
 [data-state="playing"] .quit-game { display: inline-flex; }
 [data-state="playing"] .machine-actions .caption { display: none; }
 [data-state="playing"] .lever-btn { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-/* The 2D machine's floppy: in the slot, and pushed in while you play. No slide. */
+/* The 2D machine's floppy: comes in from the side when the game starts, and
+   leaves the same way. Under reduced motion it is simply there or not. */
 :root:not([data-theme="dark"]) .column-home .fb-slot::after {
   content: ""; position: absolute; inset: 38% 4% 38% 4%; border-radius: 1px;
   background: linear-gradient(90deg, #1f4a73 17%, #f1eee4 0 83%, #1f4a73 0);
+  opacity: 0;
 }
-:root:not([data-theme="dark"]) .column-home .fb.playing .fb-slot::after { opacity: 0.45; }
+:root:not([data-theme="dark"]) .column-home .fb.playing .fb-slot::after { opacity: 1; }
+.floppy:is(:hover, :focus-visible) ~ .fb .fb-slot { box-shadow: 0 0 0 1px var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-theme="dark"]) .column-home .fb-slot::after { transform: translateX(45%); transition: opacity 260ms var(--ease-standard), transform 420ms var(--ease-standard); }
+  :root:not([data-theme="dark"]) .column-home .fb.playing .fb-slot::after { transform: none; }
+}
 /* On the 2D machine the game covers its three reels. */
 .fb-game { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
 .fb-game[hidden] { display: none; }

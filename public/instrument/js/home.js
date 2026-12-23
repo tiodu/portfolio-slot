@@ -214,7 +214,7 @@ async function spin({ manual = false } = {}) {
   await spinAndOpen(m, nextIndex(), { manual, signal });
 }
 
-/* Lever jump: the floppy in the day cabinet's slot starts a half-minute game
+/* Lever jump: the disk slot on the day cabinet starts a half-minute game
    on the reels, where a pull hops instead of spinning. It is a journey like
    the others, so anything that starts another one stops it cleanly. */
 let jump = null;
@@ -234,7 +234,7 @@ async function playGame() {
 }
 function quitGame() { if (fsm.is('playing')) run?.abort(); }
 
-/* The button over the floppy: one control for mouse, touch and keyboard. */
+/* The button over the disk slot: one control for mouse, touch and keyboard. */
 async function placeFloppy() {
   const m = await machineReady;
   await m.settled?.();
