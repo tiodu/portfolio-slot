@@ -9,7 +9,7 @@ const S = 'media/sportsbook/';
 
 const sportsbook = {
   layout: 'show',
-  title: 'Sportsbook',
+  title: 'Sportsbook redesign',
   summary: 'A sportsbook template for betting operators, built around live betting: find a match, read the odds, place the bet, track it.',
   role: 'Product Design Manager',
   company: 'WA Technology',
