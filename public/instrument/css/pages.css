@@ -111,14 +111,28 @@
   padding: 0.2rem 0.45rem; border-radius: 5px; white-space: nowrap;
   font: 500 0.75rem / 1.2 var(--font-helvetica); letter-spacing: 0;
   background: var(--ink); color: var(--paper);
-  opacity: 0; transform: translate(-50%, 3px); pointer-events: none;
+  opacity: 0; transform: translate(var(--tip-x, -50%), 3px); pointer-events: none;
   transition: opacity 120ms var(--ease-standard), transform 120ms var(--ease-standard);
 }
-@media (hover: hover) { .icon-btn:hover::after, .avatar-link:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 300ms; } }
-.icon-btn:focus-visible::after, .avatar-link:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: hover) { .icon-btn:hover::after, .avatar-link:hover::after { opacity: 1; transform: translate(var(--tip-x, -50%), 0); transition-delay: 300ms; } }
+.icon-btn:focus-visible::after, .avatar-link:focus-visible::after { opacity: 1; transform: translate(var(--tip-x, -50%), 0); }
+
+/* The name block on sub-pages sits inside its link: same gap as at home. */
+.home-link { gap: 0.75rem; }
+/* Phones: four icons and the name share one line, so the bar closes up. */
+@media (max-width: 479px) {
+  .intro-id, .home-link { gap: 0.5rem; }
+  .icon-bar { gap: 0; }
+  .icon-btn { width: 2rem; }
+  .icon-btn:last-child::after { left: auto; right: 0; --tip-x: 0%; }   /* its tooltip must not widen the page */
+}
+@media (max-width: 374px) {
+  .intro-id .avatar { width: 2.5rem; height: 2.5rem; }
+  .icon-btn { width: 1.75rem; }
+}
 
 /* --------------------------------------------------------- sub pages */
-.sub-page .home-link { display: flex; align-items: center; gap: 0.75rem; color: inherit; text-decoration: none; }
+.sub-page .home-link { display: flex; align-items: center; color: inherit; text-decoration: none; }
 .sub-page .home-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
 .sub-page .page-main { margin-top: var(--s-4); outline: none; }
 .sub-page .foot { margin-top: var(--s-5); }
