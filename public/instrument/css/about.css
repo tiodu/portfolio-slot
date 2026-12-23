@@ -1,0 +1,49 @@
+/*
+ * The avatar as a link, the Experience section on the home page, and the
+ * about page. Tokens only.
+ *
+ * Concept: a sprite strip behind a window. The avatar is one tiny reel:
+ * a column of three pictures, and one translateY rolls it from the first
+ * to the last. It is a transition, not an animation, so leaving halfway
+ * rolls back from wherever it is.
+ */
+.avatar-link { position: relative; flex: none; display: block; border-radius: 50%; }
+.avatar-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.avatar-link .avatar { display: block; overflow: hidden; }
+.avatar-strip { display: block; transition: transform 520ms var(--ease-settle); }
+.avatar-strip img { display: block; width: 100%; height: auto; }
+@media (hover: hover) { .avatar-link:hover .avatar-strip { transform: translateY(-66.6667%); } }
+.avatar-link:focus-visible .avatar-strip { transform: translateY(-66.6667%); }
+.avatar-link:active .avatar { transform: scale(0.96); }
+
+/* ------------------------------------------------- home: Experience */
+.job-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-2);
+  padding: 0.75rem 0; border-bottom: 1px solid var(--rule);
+}
+.more-link {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; margin-top: 0.25rem;
+  color: var(--ink-2); font-size: 0.9375rem; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+.more-link:hover { color: var(--ink); text-decoration-thickness: 2px; }
+
+/* ------------------------------------------------------------- about */
+.about-bio { display: grid; gap: var(--s-2); max-width: 34rem; text-wrap: pretty; }
+.about-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1); margin-top: var(--s-4); }
+.about-photos > :first-child { grid-column: 1 / -1; }
+.about-photos img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--paper-2); }
+.job { padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
+.job-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); }
+.job-head .work-title { font: 500 1rem / 1.4 var(--font-helvetica); letter-spacing: var(--body-tracking); }
+.job-head .work-year { flex: none; }
+.job-text { margin-top: 0.5rem; max-width: 34rem; text-wrap: pretty; }
+
+@media (max-width: 479px) {
+  .job-row { grid-template-columns: 1fr; gap: 0.15rem; }
+  .job-head { flex-direction: column; gap: 0.15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The tooltip still shows; the picture stays put. */
+  .avatar-link .avatar-strip { transition: none; transform: none !important; }
+  .avatar-link:active .avatar { transform: none; }
+}

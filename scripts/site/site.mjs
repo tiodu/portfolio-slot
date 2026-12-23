@@ -37,6 +37,14 @@ export const pages = [
     card: { title: "Turning fragmented interfaces into coded, API-driven design systems", note: "Every pull lands a case study.", faces: ["01", "02", "03"] },
   },
   {
+    id: "about",
+    file: "about.html",
+    schema: "AboutPage",
+    title: `About ${person.name}, product designer`,
+    description: "Product designer in iGaming across sportsbook, casino and fantasy. Now at Poligon, previously Product Design Manager at WA Technology.",
+    card: { title: "About me", note: "Product designer in iGaming, across sportsbook, casino and fantasy.", faces: ["E", "D", "S"] },
+  },
+  {
     id: "skills",
     file: "skills.html",
     title: `Skills, ${person.name}`,

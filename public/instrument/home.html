@@ -116,6 +116,7 @@
   <link rel="stylesheet" href="css/more-work.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/name-reel.css">
+  <link rel="stylesheet" href="css/about.css">
   <!-- Three.js pinned, no build step. -->
   <script type="importmap">
   {
@@ -141,7 +142,12 @@
     <div id="home" class="col">
       <header class="intro">
         <div class="intro-id">
-          <img class="avatar" data-hero src="media/avatar.webp" alt="" width="128" height="128">
+          <a class="avatar-link" data-hero href="about.html" aria-label="About me" data-tip="About me">
+            <span class="avatar"><span class="avatar-strip">
+              <img src="media/avatar.webp" alt="" width="128" height="128">
+              <img src="media/avatar-reel.webp" alt="" width="128" height="256">
+            </span></span>
+          </a>
           <div class="intro-text">
             <h1 class="name" data-hero><a class="name-link" href="home.html" aria-current="page" data-reel>Eduardo de Souza</a></h1>
             <p class="role" data-hero data-reel>Product Designer</p>
@@ -273,6 +279,39 @@
         <span class="work-year">Ongoing</span>
       </a>
     </li><!-- /gen:work-list --></ol>
+      </section>
+
+      <section id="experience" class="work experience" aria-labelledby="experience-title">
+        <h2 id="experience-title" class="label">Experience</h2>
+        <ul class="work-list"><!-- gen:experience-rows --><li class="job-row">
+      <span class="write-text">
+        <span class="work-title">Poligon</span>
+        <span class="work-what">Product Designer</span>
+      </span>
+      <span class="work-year">Now</span>
+    </li>
+    <li class="job-row">
+      <span class="write-text">
+        <span class="work-title">WA Technology</span>
+        <span class="work-what">Product Design Manager</span>
+      </span>
+      <span class="work-year">From 2021</span>
+    </li>
+    <li class="job-row">
+      <span class="write-text">
+        <span class="work-title">Mansour</span>
+        <span class="work-what">Digital Designer</span>
+      </span>
+      <span class="work-year">2018–2019</span>
+    </li>
+    <li class="job-row">
+      <span class="write-text">
+        <span class="work-title">Fundação de Rotarianos de São Paulo</span>
+        <span class="work-what">Visual Designer</span>
+      </span>
+      <span class="work-year">2011–2015, 2017–2018</span>
+    </li><!-- /gen:experience-rows --></ul>
+        <a class="more-link" href="about.html">More about me <span aria-hidden="true">→</span></a>
       </section>
 
       <section id="more" class="work more-work" aria-labelledby="more-title">
