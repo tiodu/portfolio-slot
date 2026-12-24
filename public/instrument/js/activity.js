@@ -1,12 +1,6 @@
 /*
- * GitHub activity on the home page, in two shapes made from the same days:
- * - row: the last 30 days, one line of squares under the intro links;
- * - grid: the last year, a column per week, the way GitHub draws it.
- * The page shows the row. ?activity=grid or ?activity=both is there to
- * compare them, until one is picked.
- *
- * Concept: one source, two views. Neither view keeps numbers of its own,
- * so the totals always match the squares.
+ * GitHub activity on the home page: the last 30 days, one line of squares
+ * under the intro links.
  *
  * The days come from /activity.json (app/activity.json/route.ts). Without
  * them nothing shows. The row keeps its height either way, because the 3D
@@ -40,45 +34,11 @@ function drawRow(el, all) {
   readout(squares, caption, days, (d) => `${many(d.count)}, ${day(d.date, { day: 'numeric', month: 'short' })}`);
 }
 
-function drawGrid(el, days) {
-  const squares = el.querySelector('.activity-squares'), caption = el.querySelector('.activity-caption'), months = el.querySelector('.activity-months');
-  const first = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();      // 0 is Sunday, GitHub's top row
-  squares.append(...days.map(square));
-  squares.firstChild.style.gridRow = first + 1;
-  // A month is named over the first week that starts in it, if the next name leaves room.
-  const named = [];
-  days.forEach((d, i) => {
-    const week = Math.floor((i + first) / 7), month = d.date.slice(0, 7);
-    if ((i + first) % 7 && i) return;
-    if (named.at(-1)?.month !== month) named.push({ month, week, name: day(d.date, { month: 'short' }) });
-  });
-  const weeks = Math.ceil((days.length + first) / 7);
-  el.style.setProperty('--weeks', weeks);
-  named.forEach((m, i) => {
-    if ((named[i + 1]?.week ?? weeks) - m.week < 3) return;
-    const s = document.createElement('span');
-    s.textContent = m.name; s.style.gridColumn = m.week + 1;
-    months.append(s);
-  });
-  const total = `${many(sum(days))} in the last year`;
-  squares.setAttribute('aria-label', `GitHub activity: ${total}.`);
-  caption.textContent = total;
-  readout(squares, caption, days, (d) => `${many(d.count)}, ${day(d.date, { day: 'numeric', month: 'short', year: 'numeric' })}`);
-}
-
-/** Call before the machine is built: it decides which view takes up room. */
 export function initActivity() {
-  const row = document.querySelector('#activity-row'), grid = document.querySelector('#activity-grid');
-  const asked = new URLSearchParams(location.search).get('activity');
-  row.hidden = asked === 'grid';
-  grid.hidden = true;                    // below the machine, so it may appear late
   fetch('/activity.json').then((r) => (r.ok ? r.json() : null)).then((data) => {
     if (!data?.days?.length) return;
-    if (!row.hidden) { drawRow(row, data.days); row.dataset.ready = ''; }
-    if (asked !== 'grid' && asked !== 'both') return;
-    drawGrid(grid, data.days);
-    grid.hidden = false;
-    const scroller = grid.querySelector('.activity-scroll');
-    scroller.scrollLeft = scroller.scrollWidth;      // on a phone: start at today
+    const row = document.querySelector('#activity-row');
+    drawRow(row, data.days);
+    row.dataset.ready = '';
   }).catch(() => { /* static server or offline: no squares */ });
 }
