@@ -142,12 +142,20 @@
 /* In light mode it is the day cabinet, flat: beige case, black tube
    surround, lamps on the left, disk slot on the right, the mark below. */
 :root:not([data-theme="dark"]) .column-home .fb {
-  --case: #ece3cf; --case-deep: #cfc4a9; --case-edge: #b3a88c;
+  --case: #ebe2cd; --case-low: #d6cab0; --case-deep: #cbbfa5; --case-edge: #aca087; --socket: #3b352a;
 }
 :root:not([data-theme="dark"]) .column-home .fb-body {
-  aspect-ratio: 3.36 / 3.74; padding: 6% 7%; border-radius: 5cqw; background: var(--case);
-  box-shadow: inset 0 0 0 1px var(--case-edge), inset 0 -0.35rem 0 var(--case-deep), 0 30px 40px -28px rgba(58, 46, 26, 0.5);
+  aspect-ratio: 3.36 / 3.74; padding: 6% 7%; border-radius: 5cqw; background: linear-gradient(155deg, #f1e9d7, var(--case) 45%, var(--case-low));
+  box-shadow: inset 0 0 0 1px var(--case-edge), inset 0 -0.35rem 0 var(--case-deep), 0.5rem 0.4rem 0.6rem -0.35rem rgba(54, 44, 28, 0.45), 1.6rem 1.8rem 2.4rem -1.4rem rgba(54, 44, 28, 0.45);
 }
+/* The lever's housing: a round boss on the side, seen edge on. */
+:root:not([data-theme="dark"]) .column-home .fb-body::after {
+  content: ""; position: absolute; top: 47%; left: 100%; width: 1.35rem; height: 17%;
+  border-radius: 0 0.6rem 0.6rem 0; border-right: 3px solid var(--socket);
+  background: linear-gradient(#efe6d3, var(--case-low) 55%, var(--case-deep));
+}
+/* On a phone the lever sits against the case and covers it. */
+@media (max-width: 479px) { :root:not([data-theme="dark"]) .column-home .fb-body::after { content: none; } }
 :root:not([data-theme="dark"]) .column-home .fb-plate {
   position: relative; padding: 0; border-radius: 0; background: none; gap: 0; grid-template-rows: auto 1fr;
 }
@@ -162,13 +170,18 @@
 :root:not([data-theme="dark"]) .column-home .fb-leds {
   position: absolute; left: 0; bottom: 34%; gap: 1.1em; justify-content: start;
 }
+:root:not([data-theme="dark"]) .column-home .fb-leds i { box-shadow: 0 0 0 0.16em var(--socket), 0 0.24em 0 rgba(255, 255, 255, 0.7); }
+:root:not([data-theme="dark"]) .column-home .fb-leds span:not(.on) i { background: #5a3322; }
 :root:not([data-theme="dark"]) .column-home .fb-slot {
   display: block; position: absolute; right: 0; bottom: 34%; width: 42%; height: 7%;
-  background: linear-gradient(#1b1916 0 0) 0 50% / 100% 18% no-repeat, linear-gradient(#1b1916 0 0) 92% 50% / 32% 70% no-repeat, var(--case-deep);
-  border-radius: 3px;
+  /* The slit, over a scooped finger notch, over the dish they sit in. */
+  background: linear-gradient(#1b1916 0 0) 50% 50% / 92% 18% no-repeat,
+    linear-gradient(#a3977d, #6f654f 45%, #8d826a 55%, #e6dcc7) 92% 50% / 32% 72% no-repeat, #ddd2bb;
+  border-radius: 3px; box-shadow: inset 0 1px 2px rgba(54, 44, 28, 0.5), 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 :root:not([data-theme="dark"]) .column-home .fb-mark {
-  display: block; position: absolute; left: 0; bottom: 3%; width: 10%; height: auto;
+  display: block; position: absolute; left: 0; bottom: 3%; width: 13%; height: auto; padding: 1.4%;
+  border-radius: 4px; background: #efe6d3; box-shadow: 0 0 0 1px rgba(172, 160, 135, 0.4), 1px 2px 4px rgba(54, 44, 28, 0.45);
 }
 .machine-actions {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.25rem;
