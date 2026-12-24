@@ -23,7 +23,7 @@ const { renderSideProjects } = await js("js/views/side-projects.js");
 const { renderSkills } = await js("js/views/skills.js");
 const { experienceRows, experienceFull, years } = await js("js/views/experience.js");
 const { experience } = await js("js/experience.js");
-const { testimonialList } = await js("js/views/testimonials.js");
+const { testimonialList, testimonialDigits, testimonialCount } = await js("js/views/testimonials.js");
 const { more, writing } = await js("js/more-work.js");
 const { sideProjects } = await js("js/side-projects.js");
 const { lists } = await js("js/resources.js");
@@ -56,5 +56,7 @@ export const prerendered = {
   "experience-rows": experienceRows(),
   "experience-full": experienceFull(),
   "testimonials": testimonialList(),
+  "testimonial-digits": testimonialDigits(),
+  "testimonial-count": testimonialCount(),
   "skills-list": capture(renderSkills),
 };

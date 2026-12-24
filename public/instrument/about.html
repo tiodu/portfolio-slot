@@ -179,8 +179,17 @@
       </section>
 
       <section id="testimonials" class="work" aria-labelledby="testimonials-title">
-        <h2 id="testimonials-title" class="label">Testimonials</h2>
-        <ul class="said-list"><!-- gen:testimonials --><li>
+        <div class="said-head">
+          <h2 id="testimonials-title" class="label">Testimonials</h2>
+          <!-- Shown by js/said.js. Without it the row still scrolls. -->
+          <div class="said-nav" hidden>
+            <span class="said-count" aria-hidden="true"><span class="said-window"><span class="said-digits"><!-- gen:testimonial-digits --><span>1</span><span>2</span><span>3</span><!-- /gen:testimonial-digits --></span></span> / <!-- gen:testimonial-count -->3<!-- /gen:testimonial-count --></span>
+            <span class="sr-only" role="status"></span>
+            <button type="button" class="icon-btn" aria-label="Previous testimonial"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="icon-btn" aria-label="Next testimonial"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M8 4.5l5.5 5.5L8 15.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <ul class="said-list" tabindex="0" aria-labelledby="testimonials-title"><!-- gen:testimonials --><li>
       <figure class="said">
         <blockquote><p>I had the privilege of working alongside Eduardo for three years, and he is the kind of Product Design Manager who genuinely elevates everyone around him.</p><p>What stood out most during our time together was his constant stream of fresh, thoughtful ideas. Eduardo never settles for the obvious solution — he consistently brings creative perspectives to complex problems while keeping the real user front and center. Beyond his design instincts, he's an approachable, collaborative leader who bridges the gap between design and engineering effortlessly. Any team looking for strong creative direction and genuine partnership would be lucky to have him.</p></blockquote>
         <figcaption>
