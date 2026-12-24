@@ -128,7 +128,7 @@
 @media (max-width: 479px) {
   .intro-id, .home-link { gap: 0.5rem; flex-wrap: nowrap; }
   .icon-bar { gap: 2px; }
-  .icon-btn:last-child::after { left: auto; right: 0; --tip-x: 0%; }   /* its tooltip must not widen the page */
+  .icon-btn:nth-last-child(-n+2)::after { left: auto; right: 0; --tip-x: 0%; }   /* the last two tooltips must not widen the page */
 }
 @media (max-width: 374px) {
   .intro-id .avatar { width: 2.5rem; height: 2.5rem; }

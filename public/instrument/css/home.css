@@ -278,9 +278,15 @@
 .awards .stat-n { font-size: inherit; }
 .stat-icon { display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: -0.125em; color: var(--ink); }
 .stat > .stat-icon { align-self: center; }
-.shipped { display: grid; gap: 0.25rem; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; text-wrap: pretty; }
+.shipped { display: grid; gap: 0.75rem; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; text-wrap: pretty; }
 .places { display: flex; gap: 0.35em; }
 .places svg { flex: none; margin-top: 0.15em; }
+.operators { display: flex; gap: 0.35em; }
+.operators svg { flex: none; margin-top: 0.15em; }
+/* On a phone the role is one line, a notch smaller, and the icons keep their place. */
+@media (max-width: 479px) { .role { white-space: nowrap; font-size: 0.8125rem; } }
+/* Very narrow: the role may wrap rather than push the icons off the screen. */
+@media (max-width: 374px) { .role { white-space: normal; font-size: 0.75rem; } }
 /* No room for one sentence each on a phone: still one row, label under number. */
 @media (max-width: 599px) {
   .stats { display: grid; grid-template-columns: auto 1fr 1fr; gap: var(--s-3); }
