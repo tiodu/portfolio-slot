@@ -439,7 +439,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       const want = game ? 0 : offered ? 1 : blinkT >= 0 ? 0.7 * Math.sin(blinkT * Math.PI) ** 2 : 0;
       if (Math.abs(want - glow) > 1e-3) {
         glow += (want - glow) * (1 - Math.exp(-dt * 16));
-        cabinet.disk.mouth.emissiveIntensity = glow * 0.22;
+        cabinet.disk.glow(glow);
         moving = true;
       }
     }

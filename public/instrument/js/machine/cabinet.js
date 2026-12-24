@@ -19,6 +19,7 @@ import { STICKERS } from './stickers.js';
 import { roundedRect, extrudeBetween } from './shapes.js';
 import { compactBody, compactFoot } from './compact.js';
 import { armourPaint, litPaint, hardware, panelMap } from './armour.js';
+import { mouldedPlastic, leverBoss, castShadow } from './moulding.js';
 
 /* The cabinet as it was first built: the numbers the core was taken from.
    Frozen here, so the reel window never moves when a theme's body does. */
@@ -118,13 +119,14 @@ export const DEFAULT_CABINET = {
   // on the front panel. bolts and fins: small instanced hardware.
   detail: { panel: null, bolts: [], fins: null },
   base: { style: 'feet', height: FIRST.FEET },   // or 'plinth', with a tray, or 'compact'
-  indicators: { style: 'led', xs: CORE.indicators.xs, y: CORE.indicators.y },   // or 'bulbs'
-  shadow: { style: 'flat' },                      // or 'soft': a real contact shadow, for a light floor
+  indicators: { style: 'led', xs: CORE.indicators.xs, y: CORE.indicators.y, off: '#3a3836' },   // or 'bulbs'; off: an unlit lamp
+  shadow: { style: 'flat' },                      // for a light floor: 'soft', or 'cast', which falls to the right
   // Optional `finish` for the hub and mount. guard: 'none' or 'shoulder'
   // (an armour plate over the lever, hinged, that lifts as you pull).
+  // mount: 'block', or 'boss' (a round housing, moulding.js).
   // out: how much further from the body the lever stands. A body wider than
   // the first one needs it, or the knob runs into its side.
-  lever: { knob: 'ball', guard: 'none', color: 'accent', out: 0 },
+  lever: { knob: 'ball', guard: 'none', mount: 'block', color: 'accent', out: 0 },
   frame: { fit: 'shared' },                       // or 'optical': what the camera frames (FRAMES)
   stickers: { set: 'none', art: null },           // 'laptop': laptop-lid stickers on the fascia (art: loaded images)
 };
@@ -179,6 +181,8 @@ const FINISHES = {
   lit: litPaint,
   // Moulded plastic: matt, no metal, no clear coat.
   plastic: (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.6, metalness: 0 }),
+  // The same with a fine tooth to it.
+  moulded: mouldedPlastic,
   // Polished metal. Tinted, it is gold or anodised colour.
   chrome: (color) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness: 0.14 }),
 };
@@ -636,7 +640,7 @@ const INDICATORS = {
   // A small lamp per slot, lit in the accent colour.
   led({ group, spec, colors }) {
     const { xs, y } = spec.indicators, { z } = CORE.indicators, lit = tint(colors, spec.indicators.color ?? 'accent');
-    const off = new THREE.MeshStandardMaterial({ color: '#3a3836', roughness: 0.4 });
+    const off = new THREE.MeshStandardMaterial({ color: spec.indicators.off, roughness: 0.4 });
     const on = new THREE.MeshStandardMaterial({ color: lit, emissive: lit, emissiveIntensity: 1.6, roughness: 0.3, toneMapped: false });
     const geo = new THREE.CylinderGeometry(0.034, 0.034, 0.03, 20).rotateX(Math.PI / 2);
     const lamps = xs.map((x) => {
@@ -816,7 +820,7 @@ const WINDOWS = {
     pane: (c, win) => wrapped(c, win, 0.024),
     sweep: (c, win) => wrapped(c, win, 0.026),
     at: () => [0, 0, 0],
-    shade: (renderer, c, win) => [new THREE.Mesh(wrapped(c, win, 0.012),
+    shade: (renderer, c, win) => [new THREE.Mesh(wrapped(c, { ...win, height: win.height + 0.08 }, 0.012),
       new THREE.MeshBasicMaterial({ map: shadeFade(renderer), transparent: true, depthWrite: false }))],
   },
 };
@@ -873,6 +877,7 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   // Window interior: dark falloff top and bottom sells the curvature.
   const win = spec.window, pane = part(WINDOWS, win.style, 'window');
   const shades = pane.shade(renderer, c, win);
+  if (ctx.shine) shades.push(ctx.shine);      // a reflection on the glass leaves with it
   group.add(...shades);
 
   // Payline: the one accent stroke on the machine.
@@ -914,14 +919,25 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
     m.position.set(0, y - b.lift, bodyZ);
     return m;
   };
-  group.add(shadow(b.width * 2.1, b.depth * 2.6, 0.4, 0.002), shadow(b.width * 1.15, b.depth * 1.3, 0.85, 0.003));
+  if (spec.shadow.style === 'cast') {
+    const span = 8.4;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(span, span), new THREE.MeshBasicMaterial({
+      map: castShadow(renderer, { w: b.width - 0.2, d: b.depth, span }), transparent: true, depthWrite: false, toneMapped: false,
+    }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(0, 0.002 - b.lift, bodyZ);
+    group.add(m);
+  } else group.add(shadow(b.width * 2.1, b.depth * 2.6, 0.4, 0.002), shadow(b.width * 1.15, b.depth * 1.3, 0.85, 0.003));
 
   // Lever mount on the right side, at the core's lever pivot.
   // The lever's hub, collar and mount wear the lever finish if the theme gives one.
   const leverMat = spec.lever.finish ? finishOf(ctx, spec.lever.finish, 'lever.finish') : null;
-  const mount = new THREE.Mesh(new RoundedBoxGeometry(0.16 + spec.lever.out, 0.7, 0.7, 4, 0.05), leverMat ?? bodyMat);
-  mount.position.set(c.lever.mountX + spec.lever.out / 2, c.lever.y, 0);   // grows outwards, still rooted in the body
-  group.add(mount);
+  if (spec.lever.mount === 'boss') group.add(...leverBoss(ctx, leverMat ?? bodyMat));
+  else {
+    const mount = new THREE.Mesh(new RoundedBoxGeometry(0.16 + spec.lever.out, 0.7, 0.7, 4, 0.05), leverMat ?? bodyMat);
+    mount.position.set(c.lever.mountX + spec.lever.out / 2, c.lever.y, 0);   // grows outwards, still rooted in the body
+    group.add(mount);
+  }
 
   // Everything above is this build's own. The reels and lever join later
   // and dispose of themselves.
