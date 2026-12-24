@@ -27,10 +27,10 @@ const belloa = {
   shots: [
     { kind: 'image', src: `${B}account-default.webp`, width: 720, height: 1264,
       alt: 'The account screen in the default theme, with teal buttons.',
-      caption: 'The account screen in the default theme' },
+      caption: 'The account screen in the default theme', briefMd: true },
     { kind: 'image', src: `${B}account-brand.webp`, width: 720, height: 1264,
       alt: "The same account screen in an operator's theme, with yellow buttons.",
-      caption: 'The same screen in another brand' },
+      caption: 'The same screen in another brand', briefMd: true },
     // Redrawn from the Figma variables. Unlabelled: Eduardo to say if the brands can be named.
     { kind: 'image', src: `${B}themes.webp`, phone: { src: `${B}themes-phone.webp`, width: 1050, height: 1368 }, width: 1600, height: 723,
       alt: 'The same balance card and Deposit button in 12 themes, light and dark. Redrawn from the colour values in the design file, where four of the seven brands were still in progress.',

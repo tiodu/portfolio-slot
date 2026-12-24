@@ -44,7 +44,7 @@
 
 ## Author
 
-Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
+Eduardo de Souza, Senior Product Designer (joining Poligon in 2027). Ireland / Remote Europe.
 
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu

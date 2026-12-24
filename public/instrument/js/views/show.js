@@ -48,7 +48,7 @@ const slides = (shots) => shots.map((it, i) => {
 }).join('');
 
 /* What "Copy for your AI" puts above the case study on the clipboard. */
-const PROMPT = "Below is a case study from Eduardo de Souza's design portfolio. In five short bullets, tell me what was built, who it was for, Eduardo's role, what went live, and what I should ask about in an interview. Use only what is written here.";
+const PROMPT = "Below is a case study from Eduardo de Souza's design portfolio. In five short bullets, tell me what was built, who it was for, Eduardo's role, what shipped or was built, and what I should ask about in an interview. Use only what is written here.";
 
 export function renderShow(d, studies, index) {
   const s = studies[index];

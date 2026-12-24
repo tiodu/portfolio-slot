@@ -17,6 +17,7 @@ export const person = {
   role: "Senior Product Designer",
   employer: "Poligon",
   location: "Ireland / Remote Europe",
+  joining: "joining Poligon in 2027",
   // The home page intro, minus its struck-through "gambling": change both.
   bio: "I design and code real-time interfaces and API-driven design systems, mostly in iGaming. I build AI agent skills for Claude Code and Figma to take work straight from concept to working code.",
   previously: "Product Design Manager at WA Technology and at FIM",
