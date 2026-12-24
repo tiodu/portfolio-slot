@@ -96,7 +96,7 @@ function begin() { run?.abort(); run = new AbortController(); return run.signal;
 const homeTitle = document.title;
 function setView(name) {
   body.dataset.view = name;
-  // The dots behind the machine keep their place when the stage goes fixed.
+  // A paper texture behind the machine keeps its place when the stage goes fixed.
   els.stage.style.setProperty('--paper-shift', `${name === 'theatre' || name === 'reveal' ? -homeScroll : 0}px`);
   const s = name === 'case' || name === 'reveal' ? studies[current] : null;
   document.title = s ? `${s.title}, Eduardo de Souza` : homeTitle;

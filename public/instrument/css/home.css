@@ -50,7 +50,7 @@
 .column-home[data-view="theatre"] #stage,
 .column-home[data-view="reveal"] #stage { position: fixed; inset: 0; height: auto; }
 /* The canvas is clear on textured paper, so full screen the stage brings its
-   own sheet, lined up with the dots it covers. */
+   own sheet, lined up with the texture it covers. */
 .column-home[data-view="theatre"] #stage::before,
 .column-home[data-view="reveal"] #stage::before {
   content: ""; position: absolute; z-index: -1; inset: var(--paper-shift, 0px) 0 0; background: var(--surface-fill);
