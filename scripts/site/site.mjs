@@ -8,8 +8,8 @@
  */
 
 /* Where the site lives. Share images and canonical links must be absolute,
-   so this is the one line to change at launch (or set SITE_URL in Vercel). */
-export const ORIGIN = (process.env.SITE_URL ?? "https://portfolio-slot.vercel.app").replace(/\/$/, "");
+   so previews point at the real site too. SITE_URL overrides it. */
+export const ORIGIN = (process.env.SITE_URL ?? "https://www.eduardodesouza.me").replace(/\/$/, "");
 export const BASE = `${ORIGIN}/instrument`;
 
 export const person = {

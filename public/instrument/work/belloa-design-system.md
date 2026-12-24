@@ -12,24 +12,24 @@
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 3 designers, 2 product managers, 3 engineers
-- Page: https://portfolio-slot.vercel.app/instrument/work/belloa-design-system.html
+- Page: https://www.eduardodesouza.me/instrument/work/belloa-design-system.html
 
 ## Screens
 
 - **The account screen in the default theme.**
-  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/account-default.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/account-default.webp
 - **The same screen in another brand.**
-  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/account-brand.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/account-brand.webp
 - **One card, seven brands, 12 themes.** The same balance card and Deposit button in 12 themes, light and dark. Redrawn from the colour values in the design file, where four of the seven brands were still in progress.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/themes.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/themes.webp
 - **Every colour is named for its job.** The status colours: critical, success and warning, each with a foreground and a background, its purpose and its value in the dark theme.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/tokens.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/tokens.webp
 - **Shared parts, swapped into every screen.** The shared button in seven styles and three sizes, plus the disabled state. Shared parts like this one were swapped into every screen already designed.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/buttons.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/buttons.webp
 - **Pop-ups share one pattern.** A pop-up over the account screen: a red bin icon, the title Delete account, a warning, then a red Delete button above Cancel.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/dialog-delete.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/dialog-delete.webp
 - **Only the icon, words and colour change.** The same pop-up asking the player to set session limits, with a yellow warning icon and a green Confirm button.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/dialog-limits.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/dialog-limits.webp
 
 ## What shaped it
 

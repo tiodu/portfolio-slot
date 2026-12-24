@@ -12,28 +12,28 @@
 - Company: WA Technology
 - Team: 3 designers, 1 product manager, 6 engineers
 - Live product: https://f12.bet.br/modules/pickem/
-- Page: https://portfolio-slot.vercel.app/instrument/work/pickem.html
+- Page: https://www.eduardodesouza.me/instrument/work/pickem.html
 
 ## Screens
 
 - **Pick a player, then More or Less.** A tour of Pick'em on a 3D phone: choosing players, More or Less, Power Play or Flex Play, and past entries.
-  - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/promo.mp4
+  - Clip: https://www.eduardodesouza.me/instrument/media/pickem/promo.mp4
 - **On desktop, the lineup docks to the right.** Pick'em on desktop: the board of player cards with the lineup docked on the right, switching to Power Play and setting the stake.
-  - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/desktop.mp4
+  - Clip: https://www.eduardodesouza.me/instrument/media/pickem/desktop.mp4
 - **Every pick raises the top payout.** Picking basketball players from the board. Each More or Less adds a pick, and the bar at the bottom goes from 12x to 20x to 40x.
-  - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/player-select.mp4
+  - Clip: https://www.eduardodesouza.me/instrument/media/pickem/player-select.mp4
 - **Flex Play forgives a miss.** The lineup screen, switching between Power Play, where all three picks must be correct, and Flex Play, where two of three is enough.
-  - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/bet-option.mp4
+  - Clip: https://www.eduardodesouza.me/instrument/media/pickem/bet-option.mp4
 - **Pick'em in its default theme.**
-  - Image: https://portfolio-slot.vercel.app/instrument/media/pickem/theme-default.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/pickem/theme-default.webp
 - **The same screen in F12's brand.**
-  - Image: https://portfolio-slot.vercel.app/instrument/media/pickem/theme-f12.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/pickem/theme-f12.webp
 - **On the WA Technology booth at ICE.** The WA Technology booth at the ICE convention, seen from an escalator, with Pick'em on the screens.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/pickem/ice.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/pickem/ice.webp
 - **Same system, free game: Player Reveals.** Player Reveals athlete cards scrolling past, each with a kit, a name, a club and a country.
-  - Clip: https://portfolio-slot.vercel.app/instrument/media/free-to-play/reveal.webm
+  - Clip: https://www.eduardodesouza.me/instrument/media/free-to-play/reveal.webm
 - **Same system, free game: Predict 6.** Predict 6 on a phone: a countdown, then a score picker for each match.
-  - Image: https://portfolio-slot.vercel.app/instrument/media/free-to-play/predict6-entry.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/free-to-play/predict6-entry.webp
 
 ## What shaped it
 

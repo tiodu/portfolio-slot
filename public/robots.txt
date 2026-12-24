@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portfolio-slot.vercel.app/sitemap.xml
+Sitemap: https://www.eduardodesouza.me/sitemap.xml
