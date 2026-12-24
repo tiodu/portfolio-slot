@@ -16,9 +16,9 @@
 
 ## Screens
 
-- **The account screen in the default theme.** The account screen in the default theme, with teal buttons.
+- **The account screen in the default theme.**
   - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/account-default.webp
-- **The same screen in another brand.** The same account screen in an operator's theme, with yellow buttons.
+- **The same screen in another brand.**
   - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/account-brand.webp
 - **One card, seven brands, 12 themes.** The same balance card and Deposit button in 12 themes, light and dark. Redrawn from the colour values in the design file, where four of the seven brands were still in progress.
   - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/themes.webp
@@ -40,7 +40,7 @@
 
 ## Author
 
-Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
+Eduardo de Souza, Senior Product Designer (joining Poligon in 2027). Ireland / Remote Europe.
 
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu

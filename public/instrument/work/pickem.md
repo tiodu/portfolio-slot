@@ -24,9 +24,9 @@
   - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/player-select.mp4
 - **Flex Play forgives a miss.** The lineup screen, switching between Power Play, where all three picks must be correct, and Flex Play, where two of three is enough.
   - Clip: https://portfolio-slot.vercel.app/instrument/media/pickem/bet-option.mp4
-- **Pick'em in its default theme.** Pick'em in the default purple theme.
+- **Pick'em in its default theme.**
   - Image: https://portfolio-slot.vercel.app/instrument/media/pickem/theme-default.webp
-- **The same screen in F12's brand.** The same Pick'em screen in the F12 green theme.
+- **The same screen in F12's brand.**
   - Image: https://portfolio-slot.vercel.app/instrument/media/pickem/theme-f12.webp
 - **On the WA Technology booth at ICE.** The WA Technology booth at the ICE convention, seen from an escalator, with Pick'em on the screens.
   - Image: https://portfolio-slot.vercel.app/instrument/media/pickem/ice.webp
@@ -45,7 +45,7 @@
 
 ## Author
 
-Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
+Eduardo de Souza, Senior Product Designer (joining Poligon in 2027). Ireland / Remote Europe.
 
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu
