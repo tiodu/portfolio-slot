@@ -72,7 +72,8 @@
 /* Intro, after willbooth.dev: who (avatar, name, role), then one short
    paragraph on its own line, then a quiet row of links. */
 .intro { display: grid; gap: var(--s-2); position: relative; }
-.intro-id { display: flex; align-items: center; gap: 0.75rem; }
+.intro-id { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.75rem; }
+.intro-text { min-width: 0; }
 .summary { color: var(--ink); max-width: 34rem; text-wrap: pretty; }
 /* 44px hit areas, pulled back so the row sits as close as a line of text. */
 .intro-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: -0.6rem 0; }
@@ -177,13 +178,15 @@
    A text button with a small knob, ink-2 until hover. The hit area keeps
    44px; only the visible part is small. */
 .lever-btn {
-  display: inline-flex; align-items: center; gap: 0.45rem;
-  min-height: 44px; padding: 0; margin-right: 0.25rem;
+  position: relative; display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0; margin-right: 0.25rem;
   border: 0; background: none; color: var(--ink-2);
   font: 500 0.8125rem / 1 var(--font-helvetica); letter-spacing: var(--body-tracking);
   cursor: pointer;
   transition: color 160ms var(--ease-standard);
 }
+/* The 44px tap height lives in an invisible layer, so the row keeps its line. */
+.lever-btn::after { content: ""; position: absolute; inset: -14px -6px; }
 .lever-btn:hover { color: var(--ink); }
 .lever-btn:hover .spin-label { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .lever-btn[aria-disabled="true"] { cursor: progress; }
@@ -248,9 +251,14 @@
 /* Too narrow for every hint to fit beside the button: all go below it, so
    a change of hint never moves the page. */
 @media (max-width: 413px) {
+  .machine-actions { gap: 0 0.125rem; }
+  .lever-btn, .machine-actions .caption { font-size: 0.75rem; }
+  .lever-btn { gap: 0.35rem; }
+  .machine-actions .caption::before { margin-right: 0.35rem; }
+}
+@media (max-width: 343px) {
   .machine-actions .caption { flex-basis: 100%; }
   .machine-actions .caption::before { content: none; }
-  [data-state="playing"] .machine-actions .caption { display: block; visibility: hidden; }   /* keeps its line, so the page stays put */
 }
 
 /* -------------------------------------------------------------- impact

@@ -15,7 +15,7 @@ const ROUNDS = 2;
 
 const hints = [
   () => 'Every pull lands a case study.',
-  () => 'Not in the mood to pull? Scroll to the work.',
+  () => 'Prefer to browse? Scroll down.',
   (theme) => (theme === 'dark' ? 'Too dark? Try light mode.' : 'Too bright? Try dark mode.'),
 ];
 const THEME_HINT = 2;

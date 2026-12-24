@@ -38,7 +38,7 @@ Previously Product Design Manager at WA Technology and at FIM.
 ## Pages
 
 - [Eduardo de Souza, senior product designer](https://portfolio-slot.vercel.app/instrument/home.html): I design and code real-time interfaces and API-driven design systems, mostly in iGaming. I build AI agent skills for Claude Code and Figma to take work straight from concept to working code.
-- [About Eduardo de Souza, product designer](https://portfolio-slot.vercel.app/instrument/about.html): Product designer in iGaming across sportsbook, casino and fantasy. Now at Poligon, previously Product Design Manager at WA Technology.
+- [About Eduardo de Souza, Senior Product Designer](https://portfolio-slot.vercel.app/instrument/about.html): Product designer in iGaming across sportsbook, casino and fantasy. Now at Poligon, previously Product Design Manager at WA Technology.
 - [Skills, Eduardo de Souza](https://portfolio-slot.vercel.app/instrument/skills.html): Claude Code skills written and used by Eduardo de Souza. Plain files that teach an agent how a project works.
 - [Resources, Eduardo de Souza](https://portfolio-slot.vercel.app/instrument/resources.html): Links Eduardo de Souza keeps coming back to: agent skills, portfolios and tools.
 

@@ -20,7 +20,7 @@ const dir = resolve(pub, "instrument");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // ------------------------------------------------------------------ head
-function head({ id, file, title, description, card, type = "website" }, graph) {
+function head({ id, file, title, description, card, imageAlt, type = "website" }, graph) {
   const up = file.includes("/") ? "../" : "";
   const url = `${BASE}/${file}`;
   const image = `${BASE}/media/share/${id}.png`;
@@ -43,7 +43,7 @@ function head({ id, file, title, description, card, type = "website" }, graph) {
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${esc(`${card.title}. ${person.name}, ${person.role}.`)}">
+  <meta property="og:image:alt" content="${esc(imageAlt ?? `${card.title}. ${person.name}, ${person.role}.`)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@tiodu">
   <meta name="twitter:title" content="${esc(title)}">
