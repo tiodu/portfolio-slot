@@ -5,5 +5,6 @@
   var saved = null;
   try { saved = localStorage.getItem('site.theme'); } catch { /* private mode */ }
   var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  if (new URLSearchParams(location.search).has('bg')) dark = false;   // the backgrounds to compare are for light mode
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 })();
