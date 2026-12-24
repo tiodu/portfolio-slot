@@ -16,8 +16,14 @@ export function years({ from, to, when }) {
   return known(from) ? `Starting ${from}` : '';
 }
 
+/** The company's mark, or its first letter. Decoration: the name is right beside it. */
+const tile = ({ logo, company }) => `<span class="job-logo" aria-hidden="true">${logo
+  ? `<img src="media/employers/${esc(logo)}" alt="" width="144" height="144" loading="lazy" decoding="async">`
+  : esc(company[0])}</span>`;
+
 export const experienceRows = () => experience.map((job) => `
     <li class="job-row">
+      ${tile(job)}
       <span class="write-text">
         <span class="work-title">${esc(job.company)}</span>
         <span class="work-what">${esc(job.role)}</span>
@@ -27,10 +33,13 @@ export const experienceRows = () => experience.map((job) => `
 
 export const experienceFull = () => experience.map((job) => `
     <li class="job">
-      <div class="job-head">
-        <h3 class="work-title">${esc(job.company)}</h3>
-        <span class="work-year">${esc(years(job))}</span>
+      ${tile(job)}
+      <div class="job-id">
+        <div class="job-head">
+          <h3 class="work-title">${esc(job.company)}</h3>
+          <span class="work-year">${esc(years(job))}</span>
+        </div>
+        <p class="work-what">${[job.role, job.place, job.note].filter(known).map(esc).join(' · ')}</p>
       </div>
-      <p class="work-what">${[job.role, job.place, job.note].filter(known).map(esc).join(' · ')}</p>
       ${known(job.text) ? `<p class="job-text">${esc(job.text)}</p>` : ''}
     </li>`).join('').trim();
