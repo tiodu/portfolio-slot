@@ -28,6 +28,7 @@ import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
 import { initThemeToggle, onThemeChange, underTheme } from './icon-bar.js';
 import { initHints } from './hints.js';
+import { initActivity } from './activity.js';
 import { day } from './machine/day.js';
 import { night } from './machine/night.js';
 import { createLeverJump } from './game/lever-jump.js';
@@ -50,6 +51,7 @@ renderMoreWork($('#more-list'));
 renderWriting($('#writing-list'));
 renderSideProjects($('#side-list'));
 initReactions();
+initActivity();
 initThemeToggle();
 
 // The build hash, written at build time (app/build.json). Unlinked: the repo is private.
