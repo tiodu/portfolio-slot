@@ -1,13 +1,13 @@
 # Sportsbook redesign: case study by Eduardo de Souza
 
-> A sportsbook template for betting operators, built around live betting: find a match, read the odds, place the bet, track it.
+> A white-label sportsbook template built around live betting: find a match, read the odds, place the bet, track it.
 
 ## Key facts
 
 - Goal: Make live betting clear on a phone
 - Status: Working React demo, not launched
 - My role: Design lead, in Figma and Claude Code
-- Built as: White label, any operator’s brand
+- Built as: White label, any operator's brand
 - Title: Product Design Manager
 - Company: WA Technology
 - Page: https://portfolio-slot.vercel.app/instrument/work/sportsbook.html
@@ -20,7 +20,7 @@
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/odds-changed.webp
 - **On desktop, it stays fixed on the right.** Live football on desktop, with the betslip fixed on the right. Chelsea at 3.10 is selected in the list and sits first in the betslip.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/in-play-desktop.webp
-- **The same page in an operator’s brand.** The same desktop screen in an operator’s yellow and purple theme.
+- **The same page in an operator's brand.** The same desktop screen in an operator's yellow and purple theme.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/in-play-desktop-brand.webp
 - **Every sport follows the same three lines.** The betslip with four picks in one multiple bet, from football, tennis and basketball. Each pick shows the selection, its odds, the market and the match.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/betslip-multiple.webp
@@ -28,24 +28,24 @@
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/in-play-tennis.webp
 - **The default theme.** The sportsbook home page in the default green theme: search, a banner, sports, featured matches and live matches.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-default.webp
-- **The same screen in an operator’s brand.** The same home page in an operator’s yellow and purple theme.
+- **The same screen in an operator's brand.** The same home page in an operator's yellow and purple theme.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/home-brand.webp
 - **Track a bet, or cash out in one tap.** A live match page with a My Bets tab. The first open bet shows the pick, the score, the stake, the possible return and a cash-out button.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/my-bets.webp
-- **A suspended pick never just disappears.** A suspended pick, struck through but still in the betslip. The bet button is disabled and reads Remove suspended selections.
+- **A suspended pick never disappears.** A suspended pick, struck through but still in the betslip. The bet button is disabled and reads Remove suspended selections.
   - Image: https://portfolio-slot.vercel.app/instrument/media/sportsbook/suspended.webp
 
 ## What shaped it
 
-- **Live betting led the design.** Players in our market bet while the match is on, so the live screens mattered most.
+- **Live betting led the design.** Most players bet while the match is on, so the in-play screens came first.
 - **A betslip that keeps the match in view.** It floats on a phone and docks to the right on desktop, so players can build a multiple while they follow the live game.
-- **One structure for every bet type.** I documented the bet types with Claude as a shared reference, so each pick reads the same way in every sport.
+- **One structure for every bet type.** I documented every market format with Claude as a shared reference, so picks read the same way across football, tennis and basketball.
 - **Design and code in parallel.** We prototyped flows in Claude Code to test them, and used Figma to explore and refine the interface.
 
 ## Author
 
-Eduardo de Souza, Product Designer, now at Poligon. Ireland / Remote Europe.
+Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
 
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu
-- LinkedIn: https://www.linkedin.com/in/eduardo-de-souza-74643231/
+- LinkedIn: https://www.linkedin.com/in/eduardo-freire-de-souza-74643231/

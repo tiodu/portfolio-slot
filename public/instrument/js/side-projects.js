@@ -15,13 +15,13 @@
 export const sideProjects = [
   {
     title: 'SportsbookBar',
-    blurb: 'A sportsbook as a place, not a list: an Irish pub game with a zodiac football league on the telly. Play money only.',
+    blurb: 'An Irish pub sportsbook game with a zodiac football league on the telly. Play money only.',
     year: '2026',
     href: 'https://github.com/tiodu/sportsbookbar',
   },
   {
     title: 'Gym card',
-    blurb: 'My workout card for the gym, on my phone. Each set logs its weight, shows the last one with a trend arrow and keeps a history.',
+    blurb: 'A phone workout tracker. Each set logs weight, compares against the last session with a trend arrow, and saves history.',
     year: '2026',
     href: 'https://github.com/tiodu/Gym-card',
   },

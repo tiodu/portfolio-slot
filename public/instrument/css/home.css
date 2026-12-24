@@ -72,7 +72,8 @@
 /* Intro, after willbooth.dev: who (avatar, name, role), then one short
    paragraph on its own line, then a quiet row of links. */
 .intro { display: grid; gap: var(--s-2); position: relative; }
-.intro-id { display: flex; align-items: center; gap: 0.75rem; }
+.intro-id { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.75rem; }
+.intro-text { min-width: 0; }
 .summary { color: var(--ink); max-width: 34rem; text-wrap: pretty; }
 /* 44px hit areas, pulled back so the row sits as close as a line of text. */
 .intro-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: -0.6rem 0; }
@@ -82,6 +83,10 @@
   text-underline-offset: 3px; text-decoration-thickness: 1px;
   transition: color 160ms var(--ease-standard);
 }
+/* Short words ("X") still get a 44px wide target. It only grows sideways into
+   the gap, so the row looks the same. */
+.intro-links a { position: relative; }
+.intro-links a::after { content: ""; position: absolute; inset-block: 0; left: 50%; width: max(100%, 44px); transform: translateX(-50%); }
 .intro-links a:hover { color: var(--ink); text-decoration-thickness: 2px; }
 .intro-links .loc { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; color: var(--ink-2); font-size: 0.9375rem; }
 .intro-links .loc svg { flex: none; }
@@ -117,6 +122,9 @@
 .column-home .fb-name span { visibility: hidden; }
 .column-home .fb-print { visibility: hidden; }
 .machine { margin: var(--s-3) 0 var(--s-4); }
+/* Desktop: 60px less air around the cabinet, so the impact strip shows above
+   the fold at 1440 x 900. The slot, and so the cabinet, keeps its size. */
+@media (min-width: 1024px) { .machine { margin-block: -0.75rem var(--s-2); } }
 .machine-slot {
   position: relative;
   width: 100%;
@@ -170,13 +178,15 @@
    A text button with a small knob, ink-2 until hover. The hit area keeps
    44px; only the visible part is small. */
 .lever-btn {
-  display: inline-flex; align-items: center; gap: 0.45rem;
-  min-height: 44px; padding: 0; margin-right: 0.25rem;
+  position: relative; display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0; margin-right: 0.25rem;
   border: 0; background: none; color: var(--ink-2);
   font: 500 0.8125rem / 1 var(--font-helvetica); letter-spacing: var(--body-tracking);
   cursor: pointer;
   transition: color 160ms var(--ease-standard);
 }
+/* The 44px tap height lives in an invisible layer, so the row keeps its line. */
+.lever-btn::after { content: ""; position: absolute; inset: -14px -6px; }
 .lever-btn:hover { color: var(--ink); }
 .lever-btn:hover .spin-label { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .lever-btn[aria-disabled="true"] { cursor: progress; }
@@ -206,7 +216,9 @@
   border: 0; background: none; color: var(--ink); cursor: pointer;
   font: 500 0.8125rem / 1 var(--font-helvetica); letter-spacing: var(--body-tracking);
 }
-.quit-game:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* One tap quits: no wait for a double tap, no hover state to spend it on. */
+.quit-game { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) { .quit-game:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .quit-game kbd { padding: 0.2rem 0.35rem; border: 1px solid var(--rule); border-radius: 4px; font: 500 0.6875rem / 1 var(--font-helvetica); color: var(--ink-2); }
 @media (hover: none) { .quit-game kbd { display: none; } }
 [data-state="playing"] .quit-game { display: inline-flex; }
@@ -238,6 +250,12 @@
 .machine-actions .caption::before { content: "·"; margin-right: var(--s-1); }
 /* Too narrow for every hint to fit beside the button: all go below it, so
    a change of hint never moves the page. */
+@media (max-width: 413px) {
+  .machine-actions { gap: 0 0.125rem; }
+  .lever-btn, .machine-actions .caption { font-size: 0.75rem; }
+  .lever-btn { gap: 0.35rem; }
+  .machine-actions .caption::before { margin-right: 0.35rem; }
+}
 @media (max-width: 343px) {
   .machine-actions .caption { flex-basis: 100%; }
   .machine-actions .caption::before { content: none; }
@@ -260,9 +278,15 @@
 .awards .stat-n { font-size: inherit; }
 .stat-icon { display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: -0.125em; color: var(--ink); }
 .stat > .stat-icon { align-self: center; }
-.shipped { display: grid; gap: 0.25rem; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; text-wrap: pretty; }
+.shipped { display: grid; gap: 0.75rem; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; text-wrap: pretty; }
 .places { display: flex; gap: 0.35em; }
 .places svg { flex: none; margin-top: 0.15em; }
+.operators { display: flex; gap: 0.35em; }
+.operators svg { flex: none; margin-top: 0.15em; }
+/* On a phone the role is one line, a notch smaller, and the icons keep their place. */
+@media (max-width: 479px) { .role { white-space: nowrap; font-size: 0.8125rem; } }
+/* Very narrow: the role may wrap rather than push the icons off the screen. */
+@media (max-width: 374px) { .role { white-space: normal; font-size: 0.75rem; } }
 /* No room for one sentence each on a phone: still one row, label under number. */
 @media (max-width: 599px) {
   .stats { display: grid; grid-template-columns: auto 1fr 1fr; gap: var(--s-3); }

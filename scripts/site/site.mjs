@@ -14,15 +14,16 @@ export const BASE = `${ORIGIN}/instrument`;
 
 export const person = {
   name: "Eduardo de Souza",
-  role: "Product Designer",
+  role: "Senior Product Designer",
   employer: "Poligon",
   location: "Ireland / Remote Europe",
-  bio: "Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems. I served 20+ operator brands across regulated markets and use AI agents to accelerate the workflow from design to production.",
+  // The home page intro, minus its struck-through "gambling": change both.
+  bio: "I design and code real-time interfaces and API-driven design systems, mostly in iGaming. I build AI agent skills for Claude Code and Figma to take work straight from concept to working code.",
   previously: "Product Design Manager at WA Technology and at FIM",
   profiles: [
     ["X", "https://x.com/tiodu"],
     ["GitHub", "https://github.com/tiodu"],
-    ["LinkedIn", "https://www.linkedin.com/in/eduardo-de-souza-74643231/"],
+    ["LinkedIn", "https://www.linkedin.com/in/eduardo-freire-de-souza-74643231/"],
   ],
   topics: ["Product design", "iGaming", "Sportsbook UX", "Casino UX", "Fantasy sports", "Design systems"],
 };
@@ -33,15 +34,15 @@ export const pages = [
   {
     id: "home",
     file: "home.html",
-    title: `${person.name}, product designer`,
-    description: "Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems.",
+    title: `${person.name}, senior product designer`,
+    description: person.bio,
     card: { title: person.name, note: "Product designer in iGaming", look: "day" },
   },
   {
     id: "about",
     file: "about.html",
     schema: "AboutPage",
-    title: `About ${person.name}, product designer`,
+    title: `About ${person.name}, Senior Product Designer`,
     description: "Product designer in iGaming across sportsbook, casino and fantasy. Now at Poligon, previously Product Design Manager at WA Technology.",
     card: { title: "About me", note: "Product designer in iGaming, across sportsbook, casino and fantasy", look: "day" },
   },
@@ -49,14 +50,14 @@ export const pages = [
     id: "skills",
     file: "skills.html",
     title: `Skills, ${person.name}`,
-    description: "Claude Code skills Eduardo de Souza has written, and the ones he uses: plain files that teach an agent how a project works.",
+    description: "Claude Code skills written and used by Eduardo de Souza. Plain files that teach an agent how a project works.",
     card: { title: "Skills", note: "Plain files that teach an agent how a project works", look: "night" },
   },
   {
     id: "resources",
     file: "resources.html",
     title: `Resources, ${person.name}`,
-    description: "Links Eduardo de Souza keeps coming back to, in lists: agent skills, portfolios, tools and more.",
+    description: "Links Eduardo de Souza keeps coming back to: agent skills, portfolios and tools.",
     card: { title: "Resources", note: "Links I keep coming back to", look: "night" },
   },
 ];

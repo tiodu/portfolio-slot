@@ -1,6 +1,6 @@
 # Belloa Design System: case study by Eduardo de Souza
 
-> One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator’s brand.
+> One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.
 
 ## Key facts
 
@@ -18,7 +18,7 @@
 
 - **The account screen in the default theme.** The account screen in the default theme, with teal buttons.
   - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/account-default.webp
-- **The same screen in another brand.** The same account screen in an operator’s theme, with yellow buttons.
+- **The same screen in another brand.** The same account screen in an operator's theme, with yellow buttons.
   - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/account-brand.webp
 - **One card, seven brands, 12 themes.** The same balance card and Deposit button in 12 themes, light and dark. Redrawn from the colour values in the design file, where four of the seven brands were still in progress.
   - Image: https://portfolio-slot.vercel.app/instrument/media/belloa-design-system/themes.webp
@@ -34,14 +34,14 @@
 ## What shaped it
 
 - **It started with a merger.** Fantasy, sportsbook and casino each had their own tech stack, so I had to make the case for one system first.
-- **Fewer colour tokens.** We began with too many. Two rounds of cuts brought them down to 44.
-- **Shared colours weren’t enough.** Fields and buttons still drifted from screen to screen, so we defined shared patterns for them.
-- **Agents did the repetitive part.** Figma agents swapped the shared patterns into every finished screen, in a couple of sprints.
+- **Fewer colour tokens.** Merging three products left us with overlapping palettes. Two rounds of cuts brought the system down to 44 semantic tokens.
+- **Shared colours weren't enough.** Fields and buttons still drifted from screen to screen, so we defined shared patterns for them.
+- **Agents handled the migration.** Figma agents swapped shared components into existing screens across a few sprints.
 
 ## Author
 
-Eduardo de Souza, Product Designer, now at Poligon. Ireland / Remote Europe.
+Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
 
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu
-- LinkedIn: https://www.linkedin.com/in/eduardo-de-souza-74643231/
+- LinkedIn: https://www.linkedin.com/in/eduardo-freire-de-souza-74643231/

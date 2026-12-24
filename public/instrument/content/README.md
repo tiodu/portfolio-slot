@@ -67,7 +67,7 @@ const study = {
   narrow windows (about 3:4). Use it when a wide shot is too small to read.
 - `stack: true` puts a wide shot under the one before it on a phone.
 - Pages without a clip have no Pause button.
-- Captions: 42 characters at most, the build fails over that.
+- Captions: 60 characters at most (two lines under a phone screen), the build fails over that.
 - `alt` says what is on screen in full: the .md uses it as the description.
 - `npm run site` writes `work/<slug>.html` and `work/<slug>.md`. Never
   edit those two by hand.

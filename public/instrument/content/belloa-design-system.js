@@ -9,7 +9,7 @@ const B = 'media/belloa-design-system/';
 const belloa = {
   layout: 'show',
   title: 'Belloa Design System',
-  summary: 'One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator’s brand.',
+  summary: "One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.",
   role: 'Product Design Manager',
   team: '3 designers, 2 product managers, 3 engineers',
   company: 'WA Technology',
@@ -29,7 +29,7 @@ const belloa = {
       alt: 'The account screen in the default theme, with teal buttons.',
       caption: 'The account screen in the default theme' },
     { kind: 'image', src: `${B}account-brand.webp`, width: 720, height: 1264,
-      alt: 'The same account screen in an operator’s theme, with yellow buttons.',
+      alt: "The same account screen in an operator's theme, with yellow buttons.",
       caption: 'The same screen in another brand' },
     // Redrawn from the Figma variables. Unlabelled: Eduardo to say if the brands can be named.
     { kind: 'image', src: `${B}themes.webp`, phone: { src: `${B}themes-phone.webp`, width: 1050, height: 1368 }, width: 1600, height: 723,
@@ -58,9 +58,9 @@ const belloa = {
   /* What shaped it: up to 5, below the carousel. The why, not the what. */
   insights: [
     { title: 'It started with a merger', text: 'Fantasy, sportsbook and casino each had their own tech stack, so I had to make the case for one system first.' },
-    { title: 'Fewer colour tokens', text: 'We began with too many. Two rounds of cuts brought them down to 44.' },
-    { title: 'Shared colours weren’t enough', text: 'Fields and buttons still drifted from screen to screen, so we defined shared patterns for them.' },
-    { title: 'Agents did the repetitive part', text: 'Figma agents swapped the shared patterns into every finished screen, in a couple of sprints.' },
+    { title: 'Fewer colour tokens', text: 'Merging three products left us with overlapping palettes. Two rounds of cuts brought the system down to 44 semantic tokens.' },
+    { title: "Shared colours weren't enough", text: 'Fields and buttons still drifted from screen to screen, so we defined shared patterns for them.' },
+    { title: 'Agents handled the migration', text: 'Figma agents swapped shared components into existing screens across a few sprints.' },
   ],
 };
 

@@ -68,7 +68,7 @@ const roadReady = {
       toc: 'Brand',
       lead: 'The first logo had to go.',
       body: [
-        'My first concept was a Roundabout R. It had energy and it fitted the subject, but it sat too close to Revolut\u2019s redesigned mark. For a product whose whole pitch is trust, looking like someone else was a risk we could not take, so I went back to research.',
+        "My first concept was a Roundabout R. It had energy and it fitted the subject, but it sat too close to Revolut's redesigned mark. For a product whose whole pitch is trust, looking like someone else was a risk we could not take, so I went back to research.",
         'The answer came from abstraction. I studied European road infrastructure and satnav interfaces, then turned the geometry of road mesh grids into a modular brand system. The mark, the patterns and the red, yellow and teal palette all come from the same pieces. Clean, distinctive and entirely ownable.',
         '[TODO] A sketch or two of the Roundabout R next to the final mark would make this section land.',
       ],
@@ -76,7 +76,7 @@ const roadReady = {
     {
       type: 'pair',
       items: [
-        { src: `${M}guide-wordmark.webp`, width: 1400, height: 787, alt: 'The roadReady wordmark set in Anro, with the font\u2019s alphabet below.', caption: 'Wordmark, set in Anro.' },
+        { src: `${M}guide-wordmark.webp`, width: 1400, height: 787, alt: "The roadReady wordmark set in Anro, with the font's alphabet below.", caption: 'Wordmark, set in Anro.' },
         { src: `${M}guide-logo-colours.webp`, width: 1400, height: 787, alt: 'The logo in primary and secondary colour variations: red, yellow and teal, on light backgrounds.', caption: 'Logo colour variations.' },
       ],
     },
@@ -102,9 +102,9 @@ const roadReady = {
         { src: `${M}guide-primary-font.webp`, width: 1400, height: 787, alt: 'Gilroy, the primary typeface, with a sample alphabet.', caption: 'Primary font, Gilroy' },
         { src: `${M}guide-primary-colours.webp`, width: 1400, height: 787, alt: 'Three primary colour swatches: tomato red, sunflower yellow and verdigris teal.', caption: 'Primary colours' },
         { src: `${M}guide-support-colours.webp`, width: 1400, height: 787, alt: 'Support colours: two gradients from red and teal to yellow, plus off-white, charcoal and white.', caption: 'Support colours' },
-        { src: `${M}guide-billboard.webp`, width: 1400, height: 787, alt: 'A street billboard reading \u201cThe safest way to get road Ready\u201d with the large R pattern.', caption: 'Billboard' },
+        { src: `${M}guide-billboard.webp`, width: 1400, height: 787, alt: 'A street billboard reading "The safest way to get road Ready" with the large R pattern.', caption: 'Billboard' },
         { src: `${M}guide-app-icon.webp`, width: 1400, height: 787, alt: 'Posters on a wall and the RoadReady app icon on a phone home screen.', caption: 'Posters and app icon' },
-        { src: `${M}guide-social-phones.webp`, width: 1400, height: 787, alt: 'Two phones held in open hands showing social posts reading \u201cyou, ready for the road\u201d.', caption: 'Social' },
+        { src: `${M}guide-social-phones.webp`, width: 1400, height: 787, alt: 'Two phones held in open hands showing social posts reading "you, ready for the road".', caption: 'Social' },
         { src: `${M}guide-merchandise.webp`, width: 1400, height: 787, alt: 'A T-shirt, notebook, cup, business cards and a folder in the RoadReady brand.', caption: 'Merchandise and stationery' },
       ],
     },
@@ -143,7 +143,7 @@ const roadReady = {
       anchor: 'handoff',
       toc: 'Handoff',
       body: [
-        'I built a lean Figma component library shaped around the engineer\u2019s Vue.js build. Handoff fidelity came first: every component had a clear state, documented behaviour and a named token.',
+        "I built a lean Figma component library shaped around the engineer's Vue.js build. Handoff fidelity came first: every component had a clear state, documented behaviour and a named token.",
         'Happy paths were annotated in high fidelity, covering the main actions and the key edge cases. Weekly sessions with the stakeholders kept the build honest, and the launch matched the spec.',
       ],
     },

@@ -1,34 +1,34 @@
 # Eduardo de Souza
 
-> Product Designer, now at Poligon. Ireland / Remote Europe.
+> Senior Product Designer, now at Poligon. Ireland / Remote Europe.
 
-Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems. I served 20+ operator brands across regulated markets and use AI agents to accelerate the workflow from design to production.
+I design and code real-time interfaces and API-driven design systems, mostly in iGaming. I build AI agent skills for Claude Code and Figma to take work straight from concept to working code.
 
 Previously Product Design Manager at WA Technology and at FIM.
 
 ## Experience
 
-- AI Marketing Designer, Poligon (From 2027)
-- Product Design Manager, WA Technology (2021–2026)
-- Digital Designer, Mansour (2018–2019)
-- Visual Designer, Fundação de Rotarianos de São Paulo (2011–2015, 2017–2018)
+- AI Marketing Designer, Poligon (Starting 2027)
+- Product Design Manager, WA Technology (2021 to 2026)
+- Digital Designer, Mansour (2018 to 2019)
+- Visual Designer, Fundação de Rotarianos de São Paulo (2011 to 2015, 2017 to 2018)
 
 ## Case studies
 
-- [Pick’em](https://portfolio-slot.vercel.app/instrument/work/pickem.md): An acquisition tool for sportsbooks. People new to betting get an easy way in: one player, one number, More or Less.
-- [Sportsbook redesign](https://portfolio-slot.vercel.app/instrument/work/sportsbook.md): A sportsbook template for betting operators, built around live betting: find a match, read the odds, place the bet, track it.
+- [Pick'em](https://portfolio-slot.vercel.app/instrument/work/pickem.md): An acquisition tool for sportsbooks. People new to betting get an easy way in: one player, one number, More or Less.
+- [Sportsbook redesign](https://portfolio-slot.vercel.app/instrument/work/sportsbook.md): A white-label sportsbook template built around live betting: find a match, read the odds, place the bet, track it.
 - [Casino redesign](https://portfolio-slot.vercel.app/instrument/work/casino.md): A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.
-- [Belloa Design System](https://portfolio-slot.vercel.app/instrument/work/belloa-design-system.md): One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator’s brand.
+- [Belloa Design System](https://portfolio-slot.vercel.app/instrument/work/belloa-design-system.md): One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.
 
 ## More work
 
-- [Belloa Back Office Redesign](https://portfolio-slot.vercel.app/instrument/home.html#more): Back office for staff and operators, 2024–2025
+- [Belloa back office redesign](https://portfolio-slot.vercel.app/instrument/home.html#more): Back office for staff and operators, 2024 to 2025
 - [RoadReady](https://portfolio-slot.vercel.app/instrument/home.html#more): Brand and marketplace for learner drivers in Ireland, 2024
 
 ## Side projects
 
-- [SportsbookBar](https://github.com/tiodu/sportsbookbar): A sportsbook as a place, not a list: an Irish pub game with a zodiac football league on the telly. Play money only.
-- [Gym card](https://github.com/tiodu/Gym-card): My workout card for the gym, on my phone. Each set logs its weight, shows the last one with a trend arrow and keeps a history.
+- [SportsbookBar](https://github.com/tiodu/sportsbookbar): An Irish pub sportsbook game with a zodiac football league on the telly. Play money only.
+- [Gym card](https://github.com/tiodu/Gym-card): A phone workout tracker. Each set logs weight, compares against the last session with a trend arrow, and saves history.
 
 ## Writing
 
@@ -37,14 +37,14 @@ Previously Product Design Manager at WA Technology and at FIM.
 
 ## Pages
 
-- [Eduardo de Souza, product designer](https://portfolio-slot.vercel.app/instrument/home.html): Product designer in iGaming turning fragmented interfaces into coded, API-driven design systems.
-- [About Eduardo de Souza, product designer](https://portfolio-slot.vercel.app/instrument/about.html): Product designer in iGaming across sportsbook, casino and fantasy. Now at Poligon, previously Product Design Manager at WA Technology.
-- [Skills, Eduardo de Souza](https://portfolio-slot.vercel.app/instrument/skills.html): Claude Code skills Eduardo de Souza has written, and the ones he uses: plain files that teach an agent how a project works.
-- [Resources, Eduardo de Souza](https://portfolio-slot.vercel.app/instrument/resources.html): Links Eduardo de Souza keeps coming back to, in lists: agent skills, portfolios, tools and more.
+- [Eduardo de Souza, senior product designer](https://portfolio-slot.vercel.app/instrument/home.html): I design and code real-time interfaces and API-driven design systems, mostly in iGaming. I build AI agent skills for Claude Code and Figma to take work straight from concept to working code.
+- [About Eduardo de Souza, Senior Product Designer](https://portfolio-slot.vercel.app/instrument/about.html): Product designer in iGaming across sportsbook, casino and fantasy. Now at Poligon, previously Product Design Manager at WA Technology.
+- [Skills, Eduardo de Souza](https://portfolio-slot.vercel.app/instrument/skills.html): Claude Code skills written and used by Eduardo de Souza. Plain files that teach an agent how a project works.
+- [Resources, Eduardo de Souza](https://portfolio-slot.vercel.app/instrument/resources.html): Links Eduardo de Souza keeps coming back to: agent skills, portfolios and tools.
 
 ## Contact
 
 - [Contact links](https://portfolio-slot.vercel.app/instrument/home.html): on the home page
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu
-- LinkedIn: https://www.linkedin.com/in/eduardo-de-souza-74643231/
+- LinkedIn: https://www.linkedin.com/in/eduardo-freire-de-souza-74643231/

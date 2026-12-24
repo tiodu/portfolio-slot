@@ -5,7 +5,7 @@
 const TODO = "[TODO]";
 const FACTS_MAX = 5;
 const INSIGHTS_MAX = 5;
-const CAPTION_MAX = 42;   // one line under the narrowest slide
+const CAPTION_MAX = 60;   // two lines under a phone-width slide
 
 const holds = (...text) => text.some((t) => String(t).includes(TODO));
 
