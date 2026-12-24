@@ -24,7 +24,7 @@ export function renderColumnIndex(list) {
         ${thumb(s, 'cover')}
         <span class="work-text">
           <span class="work-title">${s.title}</span>
-          <span class="work-what">${s.platform}<span class="work-year-inline">, ${s.year}</span></span>
+          <span class="work-what">${s.platform}<span class="work-year-inline">, ${s.year.toLowerCase()}</span></span>
         </span>
         <span class="work-year">${s.year}</span>
       </a>

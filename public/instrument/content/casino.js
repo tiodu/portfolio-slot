@@ -21,8 +21,8 @@ const casino = {
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Let operators run their own lobby' },
     { icon: 'live', label: 'Status', value: 'Working React demo, not launched' },
-    { icon: 'role', label: 'My role', value: 'Led two designers, designed it hands-on, reviewed the back office' },
-    { icon: 'brand', label: 'Built as', value: 'One template, any operator’s brand' },
+    { icon: 'role', label: 'My role', value: 'Led two designers, designed core widgets, reviewed the back office' },
+    { icon: 'brand', label: 'Built as', value: "One template, any operator's brand" },
   ],
 
   /* The carousel, in order. */
@@ -47,10 +47,10 @@ const casino = {
       alt: 'The same lobby in a yellow and purple theme.',
       caption: 'The same lobby in another brand' },
     { kind: 'image', src: `${C}search-casino.webp`, width: 900, height: 1770,
-      alt: 'Casino search on a phone. Typing “olym” finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club.',
-      caption: 'Two searches: “olym” finds games here' },
+      alt: 'Casino search on a phone. Typing "olym" finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club.',
+      caption: 'Casino search: "olym" returns slots, not Olympique Marseille' },
     { kind: 'image', src: `${C}search-sports.webp`, width: 900, height: 1770,
-      alt: 'Sportsbook search on a phone. Typing “Galatasaray” shows their next two matches with odds, then three competitions.',
+      alt: 'Sportsbook search on a phone. Typing "Galatasaray" shows their next two matches with odds, then three competitions.',
       caption: 'Sports search finds matches and leagues' },
     { kind: 'image', src: `${C}filter.webp`, width: 900, height: 1770,
       alt: 'The game filter on a phone, open over the lobby, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts.',
@@ -65,9 +65,9 @@ const casino = {
 
   /* What shaped it: up to 5, below the carousel. The why, not the what. */
   insights: [
-    { title: 'Breaking up the wall of thumbnails', text: 'Most casino lobbies are an endless grid of games. Widgets such as video, jackpots and a top 10 give the page rhythm.' },
+    { title: 'Breaking up the wall of thumbnails', text: 'Most casino lobbies are an endless grid of games. Video spotlights, jackpot cards and top 10 rows let operators surface key games without burying them.' },
     { title: 'Separate searches for casino and sports', text: 'People look for a game and a match in different ways, so we split the search. It also helps results load faster.' },
-    { title: 'Desk research set the direction', text: 'Testing with players was hard in this market, so we studied other casino products, chosen for the quality of their design.' },
+    { title: 'Desk research set the direction', text: "Direct player testing wasn't possible in this market, so we audited leading casino lobbies to benchmark navigation, search and filtering." },
     { title: 'One component at a time', text: 'We worked in sprints, mostly in Figma, and a developer built every component in React with Claude Code.' },
   ],
 };

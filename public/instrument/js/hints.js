@@ -8,12 +8,14 @@
  * motion it never leaves the first one.
  * Screen readers get one fixed description of the lever instead (#spin-note).
  */
-const HOLD = 5000;   // ms to read a sentence
+const FIRST_HOLD = 8000;   // ms the first sentence stands still after the page opens
+const HOLD = 5000;         // ms to read a sentence
+const STEP = 250;
 const ROUNDS = 2;
 
 const hints = [
   () => 'Every pull lands a case study.',
-  () => 'Don’t like gambling? Just scroll.',
+  () => 'Prefer to browse? Scroll down.',
   (theme) => (theme === 'dark' ? 'Too dark? Try light mode.' : 'Too bright? Try dark mode.'),
 ];
 const THEME_HINT = 2;
@@ -26,16 +28,24 @@ export function initHints(el, { isIdle, onThemeChange }) {
   let turn = 0;
   let onScreen = false;
   let timer = 0;
+  let left = FIRST_HOLD;     // reading time to go; only a sentence in view uses it up
 
   const waits = () => document.hidden || !onScreen || !isIdle() || row.matches(':hover') || row.querySelector(':focus-visible');
   function next() {
     turn += 1;
+    left = HOLD;
     roll(el, hints[turn % hints.length](document.documentElement.dataset.theme));
     if (turn >= hints.length * ROUNDS) clearInterval(timer);
   }
 
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(el);
-  timer = setInterval(() => { if (!waits()) next(); }, HOLD);
+  /* Any wait starts the sentence again, so it never rolls the moment you
+     come back to it. */
+  timer = setInterval(() => {
+    if (waits()) { left = Math.max(left, HOLD); return; }
+    left -= STEP;
+    if (left <= 0) next();
+  }, STEP);
   // The switch was used, so "Too bright?" is answered: move on.
   onThemeChange(() => { if (turn % hints.length === THEME_HINT) next(); });
 }

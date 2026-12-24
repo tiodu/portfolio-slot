@@ -90,15 +90,19 @@
 .icon-bar { view-transition-name: icon-bar; }
 
 /* ------------------------------------------------------------ icon bar */
-.icon-bar { display: flex; gap: 2px; margin-left: auto; align-self: flex-start; }
+/* Each button is a 44px target around a 36px tile (::before). The margins pull
+   the spare 4px back out, so the bar keeps its place and the row its height. */
+/* The bar is one row on every width. Each button is a 32px tile; its 44px
+   tap area is an invisible ::before, so the layout stays 32px. */
+.icon-bar { display: flex; flex-wrap: nowrap; gap: 2px; margin-left: auto; align-self: center; flex: none; }
 .icon-btn {
-  position: relative; display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+  position: relative; display: grid; place-items: center; width: 32px; height: 32px;
   border-radius: 8px; color: var(--ink-2);
   transition: background 160ms var(--ease-standard), color 160ms var(--ease-standard);
 }
-.icon-btn:hover { color: var(--ink); background: var(--paper-2); }
-.icon-btn[aria-current="page"] { color: var(--ink); background: var(--paper-2); }
-.icon-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.icon-btn::before { content: ""; position: absolute; inset: -6px; }
+.icon-btn:is(:hover, [aria-current="page"]) { color: var(--ink); background: var(--paper-2); }
+.icon-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 /* Tooltip from data-tip: on hover and on keyboard focus, never on touch. */
 .icon-btn::after, .avatar-link::after {
   content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%;
@@ -113,16 +117,15 @@
 
 /* The name block on sub-pages sits inside its link: same gap as at home. */
 .home-link { gap: 0.75rem; }
-/* Phones: four icons and the name share one line, so the bar closes up. */
+/* Phones: the name and role give way to the icons, not the other way round.
+   The role wraps inside its column; the header stays one row. */
 @media (max-width: 479px) {
-  .intro-id, .home-link { gap: 0.5rem; }
-  .icon-bar { gap: 0; }
-  .icon-btn { width: 2rem; }
-  .icon-btn:last-child::after { left: auto; right: 0; --tip-x: 0%; }   /* its tooltip must not widen the page */
+  .intro-id, .home-link { gap: 0.5rem; flex-wrap: nowrap; }
+  .icon-bar { gap: 2px; }
+  .icon-btn:nth-last-child(-n+2)::after { left: auto; right: 0; --tip-x: 0%; }   /* the last two tooltips must not widen the page */
 }
 @media (max-width: 374px) {
   .intro-id .avatar { width: 2.5rem; height: 2.5rem; }
-  .icon-btn { width: 1.75rem; }
 }
 
 /* --------------------------------------------------------- sub pages */
@@ -136,5 +139,5 @@
 @media (min-width: 900px) { .col-wide { max-width: calc(56rem + 2 * var(--col-pad)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .icon-btn, .icon-btn::after, .avatar-link::after { transition: none; }
+  .icon-btn, .icon-btn::before, .icon-btn::after, .avatar-link::after { transition: none; }
 }

@@ -17,13 +17,13 @@ const media = (slug, file) => `media/more/${slug}/${file}`;
 const all = [
   {
     slug: 'belloa-back-office',
-    title: 'Belloa Back Office Redesign',
+    title: 'Belloa back office redesign',
     what: 'Back office for staff and operators',
-    year: '2024–2025',
+    year: '2024 to 2025',
     thumb: media('belloa-back-office', 'thumb.webp'),
     detail: {
       meta: ['Product Design Manager', '2 designers, 1 PM', '6 months'],
-      lead: "The back office is WA Technology's admin hub, used every day by internal teams and operator clients. It was never designed. It grew on a legacy admin framework: dense forms, 11px Arial, a dark sidebar and no shared visual language. I led a three-phase redesign, grounded in user research and aligned with the Belloa Design System.",
+      lead: "The back office is WA Technology's admin hub, used every day by internal teams and operator clients. It was never designed. It grew on a legacy admin framework: dense forms, 11px Arial, a dark sidebar and no shared visual language. I led a three-phase redesign based on six user interviews, bringing every module onto the Belloa Design System.",
       compare: {
         before: { src: media('belloa-back-office', 'before.webp'), alt: 'The legacy back office: dark sidebar with small unlabelled icons and dense dashboard panels', label: 'Before' },
         after: { src: media('belloa-back-office', 'phase-1.webp'), alt: 'Phase 1: a light, Belloa-aligned header and sidebar with menu search', label: 'Phase 1' },
@@ -48,7 +48,6 @@ const all = [
         },
       ],
       outcome: 'Operators gave positive feedback on the new look, and internal staff reported faster navigation and more confidence in the interface. Phase 2 was the first structured research the back office had ever had, and its findings now shape the wider roadmap.',
-      todo: '[TODO] A measured result (onboarding time, support tickets, task time), if one exists.',
     },
   },
   {
@@ -59,11 +58,11 @@ const all = [
     thumb: 'media/covers/road-ready-square.webp',
     detail: {
       meta: ['Branding and Product Design Lead', '1 designer, 1 engineer, 2 stakeholders', '3 months'],
-      lead: 'A trust-first marketplace for Irish learner drivers and their instructors. I led the brand and the product design, from the first logo sketch to a Vue.js build that went live in three months.',
+      lead: 'A marketplace for Irish learner drivers and driving instructors. I designed the brand and product, and shipped the live Vue.js site in three months.',
       phases: [
         {
           name: 'Brand',
-          text: 'My first logo sat too close to Revolut’s, so I went back to research. The final mark, patterns and colours all come from the geometry of European roads, set out in 17 pages of guidelines.',
+          text: "My first logo sat too close to Revolut's, so I went back to research. The final mark, patterns and colours all come from the geometry of European roads, set out in 17 pages of guidelines.",
           figure: { src: 'media/road-ready/guide-brand-patterns.webp', width: 1400, height: 787, alt: 'Brand patterns: rounded road segments, a stacked R, stripes and a dotted grid, in teal, red and yellow', caption: 'Patterns cut from the same road geometry as the mark' },
         },
         {

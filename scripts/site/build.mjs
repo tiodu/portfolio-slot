@@ -23,7 +23,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 function head({ id, file, title, description, card, type = "website" }, graph) {
   const up = file.includes("/") ? "../" : "";
   const url = `${BASE}/${file}`;
-  const image = `${BASE}/media/share/${id}.png`;
+  const image = `${BASE}/media/share/${id}.jpg`;
   // "<" is escaped so no string can close the script tag.
   const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 1).replaceAll("<", "\\u003c");
   return `
@@ -40,10 +40,10 @@ function head({ id, file, title, description, card, type = "website" }, graph) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:image" content="${image}">
-  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${esc(`${card.title}. ${person.name}, ${person.role}.`)}">
+  <meta property="og:image:alt" content="${esc(`${card.title === person.name ? "" : `${card.title}. `}${person.name}, ${person.role}.`)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@tiodu">
   <meta name="twitter:title" content="${esc(title)}">
@@ -68,11 +68,11 @@ const personNode = {
 const work = cases.map((c) => ({
   id: c.slug, file: `work/${c.slug}.html`, type: "article",
   title: `${c.title}, ${person.name}`, description: c.description,
-  card: { title: c.title, note: c.platform, faces: [c.n] }, study: c,
+  card: { title: c.title, note: "Case study", cover: c.cover }, study: c,
 }));
 const caseNode = (p) => ({
   "@type": "CreativeWork", "@id": `${BASE}/${p.file}#work`, name: p.study.title, description: p.description,
-  url: `${BASE}/${p.file}`, image: `${BASE}/media/share/${p.id}.png`, genre: "Case study", inLanguage: "en-GB",
+  url: `${BASE}/${p.file}`, image: `${BASE}/media/share/${p.id}.jpg`, genre: "Case study", inLanguage: "en-GB",
   about: p.study.platform, ...(/^\d{4}$/.test(p.study.year) && { dateCreated: p.study.year }),
   author: { "@id": personId },
 });
@@ -201,4 +201,4 @@ ${person.profiles.map(([name, href]) => `- ${name}: ${href}`).join("\n")}
 
 console.log(`site: ${pages.length} pages, ${work.length} case pages, for ${ORIGIN}`);
 
-if (process.argv.includes("--images")) await (await import("./images.mjs")).renderImages(all);
+if (process.argv.includes("--images")) await (await import("./images.mjs")).renderImages(all, person.name);

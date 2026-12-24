@@ -120,7 +120,7 @@ function syncSpinButton() {
   const s = fsm.state;
   const busy = s !== 'idle' && s !== 'playing';
   els.spin.setAttribute('aria-disabled', String(busy));
-  els.spinLabel.textContent = s === 'idle' ? 'Pull the lever' : s === 'playing' ? 'Pull to hop' : s === 'landed' || s === 'transitioning' ? 'Opening' : 'Spinning';
+  els.spinLabel.textContent = s === 'idle' || s === 'leaving' ? 'Pull the lever' : s === 'playing' ? 'Pull to hop' : s === 'landed' || s === 'transitioning' ? 'Opening' : 'Spinning';
 }
 
 function announce(text) {
@@ -229,11 +229,19 @@ async function playGame() {
   announce('Lever jump. Pull the lever, or press Space, to hop the floppy disks. Escape quits.');
   const score = (r) => announce(`You hopped ${r.hopped} of ${r.total} disks.`);
   await jump.play({ signal, visible: () => heroVisible, onScore: score });
-  await m.leaveGame({ instant: !fsm.is('playing') });
-  if (!fsm.send('STOP')) return;                 // another journey took over
+  fsm.send('STOP');                              // the run ended by itself; a quit has already said so
+  await m.leaveGame({ instant: !fsm.is('leaving') });
+  if (!fsm.is('leaving')) return;                // another journey took over
+  fsm.send('ARRIVE_HOME');
   if (document.activeElement === els.spin || document.activeElement === els.quit || document.activeElement === body) els.floppy.focus({ preventScroll: true });
 }
-function quitGame() { if (fsm.is('playing')) run?.abort(); }
+/* Out of the game at once, at any point, the disk going in included: the page
+   leaves on this very tap or key, and the cabinet catches up behind it. */
+function quitGame() {
+  if (!fsm.is('playing')) return;
+  run?.abort();
+  fsm.send('STOP');
+}
 
 /* The button over the disk slot: one control for mouse, touch and keyboard. */
 async function placeFloppy() {
@@ -446,7 +454,7 @@ $('.name-link').addEventListener('click', (e) => {
 $('#work-list').addEventListener('click', (e) => {
   const a = e.target.closest('a[data-study]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-  if (body.dataset.view !== 'home' || !fsm.is('idle', 'playing')) return;
+  if (body.dataset.view !== 'home' || !fsm.is('idle', 'playing', 'leaving')) return;
   e.preventDefault();
   openFromList(Number(a.dataset.study));
 });

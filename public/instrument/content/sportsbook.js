@@ -10,7 +10,7 @@ const S = 'media/sportsbook/';
 const sportsbook = {
   layout: 'show',
   title: 'Sportsbook redesign',
-  summary: 'A sportsbook template for betting operators, built around live betting: find a match, read the odds, place the bet, track it.',
+  summary: 'A white-label sportsbook template built around live betting: find a match, read the odds, place the bet, track it.',
   role: 'Product Design Manager',
   company: 'WA Technology',
 
@@ -18,7 +18,7 @@ const sportsbook = {
     { icon: 'goal', label: 'Goal', value: 'Make live betting clear on a phone' },
     { icon: 'live', label: 'Status', value: 'Working React demo, not launched' },
     { icon: 'role', label: 'My role', value: 'Design lead, in Figma and Claude Code' },
-    { icon: 'brand', label: 'Built as', value: 'White label, any operator’s brand' },
+    { icon: 'brand', label: 'Built as', value: "White label, any operator's brand" },
   ],
 
   shots: [
@@ -33,8 +33,8 @@ const sportsbook = {
       alt: 'Live football on desktop, with the betslip fixed on the right. Chelsea at 3.10 is selected in the list and sits first in the betslip.',
       caption: 'On desktop, it stays fixed on the right' },
     { kind: 'image', src: `${S}in-play-desktop-brand.webp`, stack: true, width: 2096, height: 1320,
-      alt: 'The same desktop screen in an operator’s yellow and purple theme.',
-      caption: 'The same page in an operator’s brand' },
+      alt: "The same desktop screen in an operator's yellow and purple theme.",
+      caption: "The same page in an operator's brand" },
     { kind: 'image', src: `${S}betslip-multiple.webp`, width: 900, height: 1882,
       alt: 'The betslip with four picks in one multiple bet, from football, tennis and basketball. Each pick shows the selection, its odds, the market and the match.',
       caption: 'Every sport follows the same three lines' },
@@ -45,14 +45,14 @@ const sportsbook = {
       alt: 'The sportsbook home page in the default green theme: search, a banner, sports, featured matches and live matches.',
       caption: 'The default theme' },
     { kind: 'image', src: `${S}home-brand.webp`, width: 900, height: 1855,
-      alt: 'The same home page in an operator’s yellow and purple theme.',
-      caption: 'The same screen in an operator’s brand' },
+      alt: "The same home page in an operator's yellow and purple theme.",
+      caption: "The same screen in an operator's brand" },
     { kind: 'image', src: `${S}my-bets.webp`, width: 900, height: 1882,
       alt: 'A live match page with a My Bets tab. The first open bet shows the pick, the score, the stake, the possible return and a cash-out button.',
       caption: 'Track a bet, or cash out in one tap' },
     { kind: 'image', src: `${S}suspended.webp`, width: 900, height: 1882,
       alt: 'A suspended pick, struck through but still in the betslip. The bet button is disabled and reads Remove suspended selections.',
-      caption: 'A suspended pick never just disappears' },
+      caption: 'A suspended pick never disappears' },
     { kind: 'placeholder', width: 540, height: 1062,
       alt: 'Recording of the working demo, from home page to placed bet',
       caption: 'The working demo, recorded [TODO]' },
@@ -60,9 +60,9 @@ const sportsbook = {
 
   /* What shaped it: up to 5, below the carousel. The why, not the what. */
   insights: [
-    { title: 'Live betting led the design', text: 'Players in our market bet while the match is on, so the live screens mattered most.' },
+    { title: 'Live betting led the design', text: 'Most players bet while the match is on, so the in-play screens came first.' },
     { title: 'A betslip that keeps the match in view', text: 'It floats on a phone and docks to the right on desktop, so players can build a multiple while they follow the live game.' },
-    { title: 'One structure for every bet type', text: 'I documented the bet types with Claude as a shared reference, so each pick reads the same way in every sport.' },
+    { title: 'One structure for every bet type', text: 'I documented every market format with Claude as a shared reference, so picks read the same way across football, tennis and basketball.' },
     { title: 'Design and code in parallel', text: 'We prototyped flows in Claude Code to test them, and used Figma to explore and refine the interface.' },
   ],
 };
