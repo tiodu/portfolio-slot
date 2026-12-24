@@ -18,7 +18,8 @@ export function toMarkdown(s, { base, author }) {
     if (caption.length > CAPTION_MAX) throw new Error(`${s.slug}: caption over ${CAPTION_MAX} characters: "${caption}"`);
   }
   const url = (src) => `${base}/${src}`;
-  const shot = (it) => [`- **${it.caption}.** ${it.alt}`, `  - ${it.kind === "video" ? "Clip" : "Image"}: ${url(it.src)}`].join("\n");
+  // briefMd: the alt only repeats the caption, so the .md leaves it out.
+  const shot = (it) => [`- **${it.caption}.**${it.briefMd ? "" : ` ${it.alt}`}`, `  - ${it.kind === "video" ? "Clip" : "Image"}: ${url(it.src)}`].join("\n");
   const parts = [
     `# ${s.title}: case study by ${author.name}`,
     ...(holds(s.summary) ? [] : [`> ${s.summary}`]),
@@ -32,7 +33,7 @@ export function toMarkdown(s, { base, author }) {
     s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
     ...(insights.length ? ["## What shaped it", insights.filter((it) => !holds(it.title, it.text)).map((it) => `- **${it.title}.** ${it.text}`).join("\n")] : []),
     "## Author",
-    [`${author.name}, ${author.role}, now at ${author.employer}. ${author.location}.`, "", ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
+    [`${author.name}, ${author.role} (${author.joining}). ${author.location}.`, "", ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
   ];
   const md = `${parts.join("\n\n")}\n`;
   if (holds(md)) throw new Error(`${s.slug}.md: a ${TODO} got through`);
