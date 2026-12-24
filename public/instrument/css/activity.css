@@ -1,0 +1,41 @@
+/*
+ * GitHub activity (js/activity.js). Five tokens, one per level, mixed
+ * from the page's own ink.
+ */
+:root {
+  --activity-0: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  --activity-1: color-mix(in srgb, var(--ink) 28%, var(--paper));
+  --activity-2: color-mix(in srgb, var(--ink) 48%, var(--paper));
+  --activity-3: color-mix(in srgb, var(--ink) 70%, var(--paper));
+  --activity-4: var(--ink);
+}
+
+.activity-squares i { display: block; border-radius: 2px; background: var(--activity-0); }
+[data-level="1"] { --activity-0: var(--activity-1); }
+[data-level="2"] { --activity-0: var(--activity-2); }
+[data-level="3"] { --activity-0: var(--activity-3); }
+[data-level="4"] { --activity-0: var(--activity-4); }
+.activity-caption { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.25rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.activity-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 1.25rem; visibility: hidden; }
+.activity-row[data-ready] { visibility: visible; }
+.activity-row .activity-squares { display: grid; grid-template-columns: repeat(30, 9px); gap: 3px; }
+.activity-row i { aspect-ratio: 1; }
+/* No dead gaps between squares: each one answers for the space around it. */
+.activity-squares i { position: relative; }
+.activity-squares i::after { content: ""; position: absolute; inset: -1.5px; }
+.activity-row i::after { inset-block: -8px; }
+@media (max-width: 599px) {
+  .activity-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; min-height: 2.25rem; }
+  .activity-row .activity-squares { grid-template-columns: repeat(30, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .activity-row[data-ready] { animation: activity-in 320ms var(--ease-standard) both; }
+  @keyframes activity-in { from { opacity: 0; } }
+}
+
+/* On desktop the flat machine (reduced motion) fills its box to the top and
+   would touch the row. A little smaller and lower, and it clears it. */
+@media (min-width: 1024px) {
+  .column-home:has(#activity-row) .fb { top: 1.5rem; --fb-w: min(92cqw, 34rem, 81cqh); }
+}
