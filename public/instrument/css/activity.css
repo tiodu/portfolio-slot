@@ -37,6 +37,12 @@
   @keyframes activity-in { from { opacity: 0; } }
 }
 
+/* On desktop the flat machine (reduced motion) fills its box to the top and
+   would touch the row. A little smaller and lower, and it clears it. */
+@media (min-width: 1024px) {
+  .column-home:has(#activity-row:not([hidden])) .fb { top: 1.5rem; --fb-w: min(92cqw, 34rem, 81cqh); }
+}
+
 /* ----------------------------------------------------------------- grid */
 .activity-grid { --cell: 8px; --gap: 2px; margin-bottom: var(--s-4); }
 .activity-frame { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem; margin-top: var(--s-1); }
