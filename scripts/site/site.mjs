@@ -36,7 +36,7 @@ export const pages = [
     file: "home.html",
     title: `${person.name}, senior product designer`,
     description: person.bio,
-    card: { title: person.name, note: "Product designer in iGaming", look: "day" },
+    card: { title: person.name, note: "Senior Product Designer in iGaming", look: "day" },
   },
   {
     id: "about",
@@ -44,7 +44,7 @@ export const pages = [
     schema: "AboutPage",
     title: `About ${person.name}, Senior Product Designer`,
     description: "Product designer in iGaming across sportsbook, casino and fantasy. Now at Poligon, previously Product Design Manager at WA Technology.",
-    card: { title: "About me", note: "Product designer in iGaming, across sportsbook, casino and fantasy", look: "day" },
+    card: { title: "About me", note: "Senior Product Designer in iGaming, across sportsbook, casino and fantasy", look: "day" },
   },
   {
     id: "skills",
