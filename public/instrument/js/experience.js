@@ -6,6 +6,7 @@
  * here as [TODO] and the pages leave it out until it is filled.
  *
  *   company  name as it should read
+ *   logo     file in media/employers/, their own mark; without one the tile shows the first letter
  *   note     a former name, on the about page only
  *   role     job title
  *   from/to  years only (no `to` while it is the current job), or `when` where the dates do not make one range
@@ -23,6 +24,7 @@ export const experience = [
   },
   {
     company: 'WA Technology',
+    logo: 'wa-technology.webp',
     note: 'formerly First International Media',
     role: 'Product Design Manager',
     from: '2021', to: '2026',
@@ -31,6 +33,7 @@ export const experience = [
   },
   {
     company: 'Mansour',
+    logo: 'mansour.webp',
     role: 'Digital Designer',
     from: '2018', to: '2019',
     place: 'Los Angeles, freelance',
@@ -38,6 +41,7 @@ export const experience = [
   },
   {
     company: 'Fundação de Rotarianos de São Paulo',
+    logo: 'rotarianos.webp',
     role: 'Visual Designer',
     when: '2011 to 2015, 2017 to 2018',
     place: 'São Paulo, Brazil',
