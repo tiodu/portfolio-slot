@@ -29,7 +29,7 @@ Titles, descriptions, share images, JSON-LD, `llms.txt`, `robots.txt`, `sitemap.
 - `npm run site:images` redraws the share images from `scripts/site/card.html` (needs Chrome).
 - `npm run site:cabinet` re-photographs the 3D cabinets those images use. Run it after changing a cabinet, then `site:images`.
 - **To share a case study, use `work/<slug>.html`.** Link previews never see what follows a `#`, so `home.html#/work/<slug>` always shows the home card.
-- **At launch**, change `ORIGIN` in `site.mjs` (or set `SITE_URL` in Vercel). Search engines are kept out by a `noindex` header on every host except eduardodesouza.me (`next.config.ts`).
+- Links and share images point at `https://www.eduardodesouza.me` (`ORIGIN` in `site.mjs`; `SITE_URL` overrides it). Search engines are kept out by a `noindex` header on every other host (`next.config.ts`), which also redirects the previous portfolio's addresses.
 
 ## Page views
 
