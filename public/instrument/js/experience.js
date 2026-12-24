@@ -19,7 +19,7 @@ export const experience = [
     role: 'AI Marketing Designer',
     from: '2027',
     place: '[TODO]',
-    text: '[TODO]',
+    text: 'I automate the creation of marketing materials with AI for a B2C iGaming business.',
   },
   {
     company: 'WA Technology',
