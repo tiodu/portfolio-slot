@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "node scripts/site/build.mjs && next build",
     "site": "node scripts/site/build.mjs",
+    "site:cabinet": "node scripts/site/cabinet.mjs",
     "site:images": "node scripts/site/build.mjs --images",
     "start": "next start",
     "lint": "eslint",
