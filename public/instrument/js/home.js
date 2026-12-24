@@ -71,9 +71,6 @@ function webglAvailable() {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
 }
 
-// ?bg=1 to 10: backgrounds to compare. Not loaded otherwise.
-if (params.has('bg')) import('./backgrounds/index.js');
-
 // ---------------------------------------------------------- state + view
 const fsm = createMachine('transitioning');
 fsm.subscribe((state) => { body.dataset.state = state; syncSpinButton(); syncStage(); });
@@ -99,7 +96,7 @@ function begin() { run?.abort(); run = new AbortController(); return run.signal;
 const homeTitle = document.title;
 function setView(name) {
   body.dataset.view = name;
-  // The dots behind the machine keep their place when the stage goes fixed.
+  // A paper texture behind the machine keeps its place when the stage goes fixed.
   els.stage.style.setProperty('--paper-shift', `${name === 'theatre' || name === 'reveal' ? -homeScroll : 0}px`);
   const s = name === 'case' || name === 'reveal' ? studies[current] : null;
   document.title = s ? `${s.title}, Eduardo de Souza` : homeTitle;
