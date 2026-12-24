@@ -6,12 +6,15 @@
  *
  * 'room' is Three's neutral grey room. 'hangar' is a dark one with a few
  * strip lights: bevels pick up thin bright lines, the flat faces between
- * them stay deep in colour.
+ * them stay deep in colour. 'daylight' is a white studio with one big window
+ * high on the left and a dim right wall, so each side of a pale object gets
+ * its own tone.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-function hangar() {
+// A scene to be photographed, and a way to add glowing boxes to it.
+function set() {
   const scene = new THREE.Scene();
   const box = new THREE.BoxGeometry();
   const add = (color, power, size, at, side = THREE.FrontSide) => {
@@ -20,6 +23,11 @@ function hangar() {
     m.position.set(...at);
     scene.add(m);
   };
+  return { scene, add };
+}
+
+function hangar() {
+  const { scene, add } = set();
   add('#a9a4c4', 0.62, [24, 14, 24], [0, 4, 0], THREE.BackSide);   // the walls: dim, a little cool
   add('#fff4e6', 9, [7, 0.2, 3], [-3, 10, 4]);                     // softbox overhead, front left
   add('#ffffff', 7, [0.2, 9, 1], [-11, 4, 5]);                     // tall strip, left
@@ -29,9 +37,21 @@ function hangar() {
   return scene;
 }
 
+function daylight() {
+  const { scene, add } = set();
+  add('#f3efe8', 0.6, [26, 16, 26], [0, 5, 0], THREE.BackSide);    // the walls
+  add('#ffffff', 6, [9, 0.2, 7], [-3, 12, 5]);                     // skylight, front left
+  add('#fffaf0', 5, [0.2, 8, 6], [-12, 5, 6]);                     // the window, left
+  add('#8f887c', 0.5, [0.2, 14, 22], [12.4, 5, 0]);                // the right wall, in shade
+  add('#ffffff', 5, [0.2, 9, 1.2], [12, 5, 6]);                    // one strip on it: the edge light
+  add('#fff6e4', 0.9, [24, 0.2, 14], [0, -2.8, 6]);                // white floor, bounced up
+  return scene;
+}
+
 const STUDIOS = {
   room: { scene: () => new RoomEnvironment(), env: 1.05, key: ['#fff6ec', 1.5], rim: ['#e9f0ff', 2.6], ambient: 0.15 },
   hangar: { scene: hangar, env: 1.12, key: ['#fffaf4', 3.0], rim: ['#d6ccff', 1.7], ambient: 0.4 },
+  daylight: { scene: daylight, env: 1.12, key: ['#fffaf2', 2.0], rim: ['#eaf1ff', 1.2], ambient: 0.1 },
 };
 
 /* The scene's lights. use(name) switches studio; each map is made the first

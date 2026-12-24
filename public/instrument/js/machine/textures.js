@@ -176,6 +176,21 @@ export function speckle(renderer) {
   return grains.get(renderer);
 }
 
+/* The tooth of moulded plastic: fine even noise, for a bump map. */
+const tooths = new WeakMap();    // one per renderer, like the grains above
+export function grain(renderer) {
+  if (!tooths.has(renderer)) {
+    const [c, x] = canvas(256, 256);
+    const img = x.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) { img.data[i] = img.data[i + 1] = img.data[i + 2] = 96 + Math.random() * 64; img.data[i + 3] = 255; }
+    x.putImageData(img, 0, 0);
+    const t = toTexture(c, renderer, { srgb: false, repeat: true });
+    t.repeat.set(1.5, 1.5);
+    tooths.set(renderer, t);
+  }
+  return tooths.get(renderer);
+}
+
 /* Printed graphics on the front plate, drawn with transparency. */
 export function decal(w, h, draw, renderer) {
   const [c, x] = canvas(w, h);

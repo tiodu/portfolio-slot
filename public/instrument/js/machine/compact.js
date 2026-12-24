@@ -19,6 +19,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { decal } from './textures.js';
 import { drawMark } from './mark.js';
 import { roundedRect, extrudeBetween, outline, skin } from './shapes.js';
+import { faceMap, footMap, sidePrint, shadeSkin, tubeShine, rubberPads } from './moulding.js';
 import { clamp, smoothstep } from '../motion.js';
 
 const CREASE = 0.7;
@@ -64,7 +65,7 @@ function markCanvas(size) {
    go(0) is away to the right and clear, go(1) is in the drive with only its
    edge showing. One number for the whole trip, so the way out is the way in
    played backwards, from wherever it happens to be. */
-function buildDisk({ group, renderer, mouth, dish }) {
+function buildDisk({ group, renderer, dish }) {
   const s = SLOT, w = s.x1 - s.x0 - 0.1, h = 0.05, long = 1.2;
   const OUT = 1.44, SIDE = 1.25;     // how far in front of the drive, and to the side, it arrives from
   const paint = (extra) => new THREE.MeshStandardMaterial({ roughness: 0.9, transparent: true, ...extra });
@@ -91,7 +92,7 @@ function buildDisk({ group, renderer, mouth, dish }) {
   group.add(disk);
   // Where to press: the slot's corners, in the cabinet's own coordinates.
   const area = [[s.x0, -1], [s.x1, -1], [s.x0, 1], [s.x1, 1]].map(([px, k]) => new THREE.Vector3(px, s.y + (k * s.notchH) / 2, dish));
-  return { go, mouth, area };
+  return { go, area };
 }
 
 export function compactBody(ctx) {
@@ -112,10 +113,14 @@ export function compactBody(ctx) {
   const face = roundedRect(new THREE.Shape(), -b.width / 2 + edge, y0 + edge, b.width - edge * 2, b.height - edge * 2, b.fasciaRadius);
   face.holes.push(new THREE.Path(outline(0, c.winY, rim.hw + edge, rim.hh + edge, 0.17)));
   face.holes.push(slotShape(new THREE.Path(), edge + 0.035));
-  add(smooth(extrudeBetween(face, 0.72, front, edge, 12, 5)), shell);
+  // The flat front wears its own shade; the edges and hole walls do not.
+  const faceMat = shell.clone();
+  faceMat.map = faceMap(ctx, { plates: [[BADGE.x, BADGE.y, BADGE.size / 2 + 0.034]] });
+  add(smooth(extrudeBetween(face, 0.72, front, edge, 12, 5)), [faceMat, shell]);
 
   // The slope down to the picture tube, and the black surround with bowed sides.
-  add(skin(outline(0, c.winY, rim.hw + 0.004, rim.hh + 0.004, 0.115), front - edge + 0.004, outline(0, c.winY, lip.hw, lip.hh, 0.13), maskZ), shell);
+  const slope = skin(outline(0, c.winY, rim.hw + 0.004, rim.hh + 0.004, 0.115), front - edge + 0.004, outline(0, c.winY, lip.hw, lip.hh, 0.13), maskZ);
+  add(slope, shadeSkin(slope, 0.62, shell));
   const surround = new THREE.Shape(outline(0, c.winY, lip.hw + 0.05, lip.hh + 0.05, 0.14));
   surround.holes.push(new THREE.Path(outline(0, c.winY, hole.hw - 0.02 + soft, hole.hh - 0.03 + soft, 0.16, 0.03)));
   add(smooth(extrudeBetween(surround, maskZ - 0.08, maskZ, soft, 8, 3)), tube);
@@ -139,12 +144,27 @@ export function compactBody(ctx) {
   add(smooth(ring), rear);
 
   // The disk slot: a shallow dish and a dark, empty mouth. The mouth can glow
-  // (cabinet.disk.mouth), which is how it says you can press it.
+  // (cabinet.disk.glow), which is how it says you can press it.
   const s = SLOT, dish = front - 0.07;
-  add(new THREE.PlaneGeometry(s.x1 - s.x0 + 0.3, s.notchH + 0.3).translate((s.x0 + s.x1) / 2, s.y, dish), shell);
-  const mouth = new THREE.MeshStandardMaterial({ color: '#141311', roughness: 0.7, emissive: '#ff7a2e', emissiveIntensity: 0 });
-  add(new THREE.ShapeGeometry(slotShape(new THREE.Shape(), -0.018)), mouth).position.z = dish + 0.002;
-  ctx.disk = buildDisk({ group, renderer, mouth, dish });
+  const notch = { cx: (s.notchX + s.x1) / 2, hw: (s.x1 - s.notchX) / 2 - 0.018, hh: s.notchH / 2 - 0.018 }, slit = s.h / 2 - 0.006, deep = dish - 0.13;
+  const floor = new THREE.Shape();
+  roundedRect(floor, s.x0 - 0.15, s.y - s.notchH / 2 - 0.15, s.x1 - s.x0 + 0.3, s.notchH + 0.3, 0.02);
+  floor.holes.push(new THREE.Path(outline(notch.cx, s.y, notch.hw, notch.hh, 0.035)));
+  const dished = shell.clone();
+  dished.color.multiplyScalar(0.9);
+  add(new THREE.ShapeGeometry(floor), dished).position.z = dish;
+  // The finger notch: a scoop that falls away to the slit, darker as it goes.
+  const scoop = skin(outline(notch.cx, s.y, notch.hw, notch.hh, 0.035), dish, outline(notch.cx, s.y, notch.hw - 0.03, slit, 0.02), deep);
+  const lit = { emissive: new THREE.Color('#ff7a2e'), emissiveIntensity: 0 };
+  const scoopMat = shadeSkin(scoop, 0.2, shell, 0.8);
+  scoopMat.setValues(lit);
+  add(scoop, scoopMat);
+  const mouth = new THREE.MeshStandardMaterial({ color: '#141311', roughness: 0.7, ...lit });
+  const gap = (x0, x1, z) => add(new THREE.PlaneGeometry(x1 - x0, slit * 2).translate((x0 + x1) / 2, s.y, z), mouth);
+  gap(s.x0 + 0.018, notch.cx - notch.hw + 0.002, dish + 0.002);
+  gap(notch.cx - notch.hw, notch.cx + notch.hw, deep - 0.001);
+  ctx.disk = buildDisk({ group, renderer, dish });
+  ctx.disk.glow = (v) => { mouth.emissiveIntensity = v * 0.22; scoopMat.emissiveIntensity = v * 0.3; };
 
   // The mark, printed on a small plate set into the lower left corner.
   const d = BADGE, k = d.size / 2 + 0.03;
@@ -153,32 +173,36 @@ export function compactBody(ctx) {
   add(new THREE.PlaneGeometry(d.size, d.size).translate(d.x, d.y, front + 0.0135),
     new THREE.MeshBasicMaterial({ map: decal(512, 512, drawMark, renderer), transparent: true, depthWrite: false, toneMapped: false }));
 
-  // Cooling vents, low on both sides.
-  const vents = new THREE.MeshStandardMaterial({
-    map: decal(512, 256, (x, W, H) => {
-      x.fillStyle = '#2a2620';
-      for (let col = 0; col < 2; col++) for (let row = 0; row < 6; row++) {
-        x.beginPath(); x.roundRect(8 + col * (W / 2), 10 + row * (H / 6), W / 2 - 24, H / 6 - 20, 10); x.fill();
-      }
-    }, renderer),
-    transparent: true, depthWrite: false, roughness: 0.9,
+  // Both sides of the rear case: joint, shade and cooling slots, in one print.
+  // It stops where the top starts to fall away.
+  const sideY = { y0: y0 + 0.12, y1: ry1 - 0.14 }, sideZ = { z0: back + 0.08, z1: 0.722 };
+  const print = sidePrint(renderer, {
+    ...sideY, ...sideZ,
+    housing: { z: 0, y: c.lever.y, r: 0.42 },
+    slots: { z: -0.72, y: y0 + 0.3, w: 0.52, gap: 0.088, rows: 7, cols: 2 },
   });
   for (const side of [-1, 1]) {
-    const v = add(new THREE.PlaneGeometry(1.1, 0.5), vents);
-    v.rotation.y = side * Math.PI / 2;
-    v.position.set(side * (rw / 2 + 0.002), y0 + 0.42, -0.3);
+    const m = print(side);
+    m.position.set(side * (rw / 2 + 0.002), (sideY.y0 + sideY.y1) / 2, (sideZ.z0 + sideZ.z1) / 2);
+    group.add(m);
   }
+
+  // The window reflected in the glass, a little in front of the reels.
+  ctx.shine = new THREE.Mesh(new THREE.PlaneGeometry(hole.hw * 2 - 0.06, hole.hh * 2 - 0.08),
+    new THREE.MeshBasicMaterial({ map: tubeShine(renderer), transparent: true, depthWrite: false, toneMapped: false }));
+  ctx.shine.position.set(0, c.winY, c.reelFront + 0.03);
 }
 
 /* The foot: narrower than the body and set back, so the front shell hangs
-   over it, with a small socket on the right. */
-export function compactFoot({ group, spec, materials, CORE: c }) {
+   over it, with a small socket on the right, standing on rubber pads. */
+export function compactFoot({ group, spec, renderer, materials, CORE: c }) {
   const b = spec.body, floor = -b.lift, top = spec.base.height + 0.08;
-  const w = b.width - 0.26, zf = c.plateFront - 0.2, zb = c.faceZ - b.depth + 0.06, r = 0.05;
-  const plan = roundedRect(new THREE.Shape(), -w / 2 + 0.02, floor + 0.02, w - 0.04, top - floor - 0.04, r);
-  group.add(new THREE.Mesh(smooth(extrudeBetween(plan, zb, zf, 0.02, 8, 3)), materials.body));
-  const socket = roundedRect(new THREE.Shape(), 0.98, floor + 0.09, 0.17, 0.12, 0.012);
-  const m = new THREE.Mesh(new THREE.ShapeGeometry(socket), new THREE.MeshStandardMaterial({ color: '#1b1916', roughness: 0.8 }));
-  m.position.z = zf + 0.001;
-  group.add(m);
+  const w = b.width - 0.26, zf = c.plateFront - 0.2, zb = c.faceZ - b.depth + 0.06, r = 0.05, pad = 0.035;
+  const plan = roundedRect(new THREE.Shape(), -w / 2 + 0.02, floor + pad + 0.02, w - 0.04, top - floor - pad - 0.04, r);
+  const faceMat = materials.body.clone();
+  faceMat.map = footMap(renderer, { top: spec.base.height, floor: floor + pad, socket: [0.96, floor + 0.1, 0.2, 0.1] });
+  const sides = materials.body.clone();
+  sides.color.multiplyScalar(0.84);      // under the case, so a step darker than it
+  group.add(new THREE.Mesh(smooth(extrudeBetween(plan, zb, zf, 0.02, 8, 3)), [faceMat, sides]));
+  rubberPads({ group }, { xs: [-w / 2 + 0.4, w / 2 - 0.4], z0: zb + 0.1, z1: zf - 0.06, floor, height: pad });
 }
