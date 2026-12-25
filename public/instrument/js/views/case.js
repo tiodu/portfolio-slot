@@ -206,11 +206,12 @@ export function wireCase(root) {
   wireJumps(root);
 }
 
-export function renderCase(index) {
+/* wire: false when the HTML is not going on screen yet; call wireCase() then. */
+export function renderCase(index, { wire = true } = {}) {
   const s = studies[index];
   if (details[s.slug]?.layout === 'show') {
     // The caller puts this in the page right after we return: wire it then.
-    queueMicrotask(() => { const el = document.querySelector('.show'); if (el) wireShow(el); });
+    if (wire) queueMicrotask(() => { const el = document.querySelector('.show'); if (el) wireShow(el); });
     return renderShow(details[s.slug], studies, index);
   }
   if (details[s.slug]) return renderDetail(s, details[s.slug], index);

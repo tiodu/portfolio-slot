@@ -16,6 +16,7 @@ export const ease = {
   pull:     [0.3, 0, 0.12, 1],   // camera pull back: leaves fast, eases into place
   flip:     [0.6, 0, 0.18, 1],   // shared numeral: slow start so the canvas can fade first
   settle:   [0.16, 1, 0.3, 1],   // content arriving
+  roll:     [0.45, 0, 0.25, 1],  // a page rolling to the next: already moving, coasts to its stop
   exit:     [0.5, 0, 0.75, 0],   // content leaving, accelerating away
 };
 
@@ -36,6 +37,7 @@ export const dur = {
   reveal: 680,
   pageOut: 280,
   shortEntrance: 560,
+  pageRoll: 720,       // a case study rolls to the next one, then settles
   disk: 760,           // Lever jump: the floppy comes in from the side and into the drive
   blinkEvery: 8200,    // idle: the empty disk slot blinks until first used
   blink: 1400,

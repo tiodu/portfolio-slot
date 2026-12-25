@@ -1,0 +1,22 @@
+/*
+ * The reel flip (js/reel-flip.js): the page as one face of a reel.
+ * The script turns the faces; this is only what they look like.
+ */
+:root { --flip-well: #0b0b0c; }                 /* inside the machine, behind the faces */
+
+.next-face { position: fixed; inset: 0 0 auto; height: 100%; overflow: hidden; visibility: hidden; }
+.next-face > .bar { position: absolute; }
+
+:root[data-flipping], :root[data-flipping] body { background: var(--flip-well); overflow-x: clip; }
+:root[data-flipping] .next-face { visibility: visible; will-change: transform; }
+:root[data-flipping] #case, :root[data-flipping] main > .view-case { position: relative; will-change: transform; }
+:root[data-flipping] main > .next-face { position: fixed; }
+
+/* A face loses the light as it turns away. */
+:root[data-flipping] main > .view-case::after {
+  content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none;
+  background: #000; opacity: var(--shade, 0);
+}
+
+.cs-more { color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .cs-more { display: none; } }

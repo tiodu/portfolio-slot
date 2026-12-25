@@ -8,9 +8,8 @@
  * views itself. They are filed under work/<slug>.html, the address of the
  * plain page, so each case study has one number however it was opened.
  */
-const page = location.pathname;
-
 function currentPath() {
+  const page = location.pathname;
   const slug = page.endsWith('/home.html') && location.hash.match(/^#\/work\/([\w-]+)$/)?.[1];
   return slug ? new URL(`work/${slug}.html`, location.origin + page).pathname : page;
 }
@@ -31,6 +30,7 @@ if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
   window.va('beforeSend', (event) => ({ ...event, url: event.url.split('#')[0] }));
   view();
   addEventListener('hashchange', view);
+  addEventListener('caseflip', view);   // a plain case page rolled to the next one (js/case-page.js)
 
   const script = document.createElement('script');
   script.src = '/_vercel/insights/script.js';
