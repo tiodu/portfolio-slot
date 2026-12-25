@@ -22,13 +22,13 @@
  * foot, hidden while there is a peek, does the same job.
  */
 import { addTick, tween, clamp, lerp } from './motion.js';
-import { dur, easeFn } from './tokens.js';
+import { dur, easeFn, cssEase } from './tokens.js';
 
 const STEP = 45;            // degrees between two faces: eight to a drum, like the machine's reels
 const LENS = 1.6;           // camera distance, in screen heights
 const OVERSHOOT = 0.045;    // of a step, past the stop, like the reels
 const SPARE = 1.15;         // the next face is taller than the screen, so the overshoot shows more page, not a gap
-const SHADE = 0.42;         // how dark a face gets as it turns away
+const SHADE = 0.3;          // how dark a face gets as it turns away
 
 const WHEEL_PULL = 300;     // px of wheel that fill the bar: three mouse notches
 const WHEEL_REST = 320;     // ms without a wheel event before it springs back
@@ -79,7 +79,7 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
     box.up = innerHeight * (1 - 1 / (1 + x));                  // the rubber band curve iOS scrolls with
     page.style.transform = `translateY(${-box.up}px)`;
     strip.style.transform = tag.style.transform = `translateY(${box.h - box.up}px)`;
-    strip.style.setProperty('--fill', String(clamp(value)));
+    for (const el of [strip, tag]) el.style.setProperty('--fill', String(clamp(value)));
   }
 
   function drawTurn(value) {
@@ -157,7 +157,12 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
     const armed = what === 'armed';
     if (tag.dataset.say !== what) {
       tag.dataset.say = what;
-      tag.querySelector('.peek-say').textContent = words[what]();
+      const line = tag.querySelector('.peek-say');
+      const text = words[what]();
+      if (line.textContent !== text) {
+        line.textContent = text;
+        line.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: cssEase('settle') });
+      }
     }
     // It only gets home with a click, once the bar is full.
     tag.style.setProperty('--roll', String(armed ? 1 : clamp(progress) * 0.65));
