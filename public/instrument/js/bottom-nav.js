@@ -1,16 +1,12 @@
 /*
- * The bottom menu, in two styles to compare: "glass" (a floating Liquid
- * Glass pill) and "bar" (an iGaming tab bar, locked to the edge). A small
- * switch at the top right flips between them, or turns the menu off.
+ * The bottom menu: a floating pill of Liquid Glass, on every page.
  *
- * Concept: one component, two skins. Tabs, links and "where am I" are the
- * same code; <html data-menu> picks the look in css/bottom-nav.css. So the
- * test compares two styles, not two builds.
+ * Concept: progressive enhancement. The page's own links sit in the icon
+ * bar. This script adds the menu and marks <html data-menu>, and only then
+ * does css/bottom-nav.css hide the links it replaces.
  *
  * A plain blocking script at the top of <body>, not a module: the menu has
  * to be there at first paint, or it would blink on every page change.
- *
- * When one style wins: delete the other skin and everything marked TEST.
  */
 (function () {
   const root = document.documentElement;
@@ -18,7 +14,7 @@
   const base = new URL('../', document.currentScript.src);   // work/ pages sit one level down
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* The one list of tabs. The bar shares the width out between however many there are. */
+  /* The one list of tabs. The pill shares its width out between however many there are. */
   const icon = (d) => `<svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const tabs = [
     { id: 'home', label: 'Home', href: 'home.html', icon: '<path d="M3.25 8.75 10 3l6.75 5.75v8h-4.5V12h-4.5v4.75h-4.5z"/>' },
@@ -35,29 +31,6 @@
   nav.innerHTML = `<span class="bn-lens" aria-hidden="true"></span><ul class="bn-tabs">${tabs.map((t) => `
     <li><a class="bn-tab" href="${new URL(t.href, base).href}" data-tab="${t.id}" draggable="false">${icon(t.icon)}<span class="bn-label">${t.label}</span></a></li>`).join('')}</ul>`;
   const links = [...nav.querySelectorAll('a')];
-
-  // --------------------------------------------------------- TEST: the switch
-  const KEY = 'site.menuTest';
-  const styles = { glass: 'Glass', bar: 'iGaming', off: 'Off' };
-  let saved = null;
-  try { saved = localStorage.getItem(KEY); } catch { /* private mode */ }
-  const asked = new URLSearchParams(location.search).get('menu');   // ?menu=bar opens on one style
-  const test = document.createElement('div');
-  test.className = 'menu-test';
-  test.setAttribute('role', 'group');
-  test.setAttribute('aria-label', 'Menu style to test');
-  test.innerHTML = Object.entries(styles).map(([id, label]) => `<button type="button" data-menu-style="${id}">${label}</button>`).join('');
-  function setStyle(style) {
-    root.dataset.menu = style;
-    nav.classList.remove('is-small');
-    try { localStorage.setItem(KEY, style); } catch { /* private mode */ }
-    test.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.menuStyle === style)));
-    refract();
-  }
-  test.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (b) setStyle(b.dataset.menuStyle);
-  });
 
   // ------------------------------------------------------------- where am I
   const onHomePage = body.dataset.view === 'home';
@@ -97,7 +70,7 @@
     }
   }));
 
-  // ------------------------------------------------- glass: shrink on scroll
+  // -------------------------------------------------------- shrink on scroll
   let lastY = 0;
   let queued = false;
   function onScroll() {
@@ -112,14 +85,14 @@
   }
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
-  // -------------------------------------------- glass: drag the lens to a tab
+  // --------------------------------------------------- drag the lens to a tab
   let from = null;
   let dragged = false;
   const at = (x) => {
     const r = nav.querySelector('.bn-tabs').getBoundingClientRect();
     return Math.min(tabs.length - 1, Math.max(0, ((x - r.left) / r.width) * tabs.length - 0.5));
   };
-  nav.addEventListener('pointerdown', (e) => { if (root.dataset.menu === 'glass' && e.isPrimary && e.button === 0) from = e.clientX; });
+  nav.addEventListener('pointerdown', (e) => { if (e.isPrimary && e.button === 0) from = e.clientX; });
   nav.addEventListener('pointermove', (e) => {
     if (from === null || !e.isPrimary) return;
     if (!dragged && Math.abs(e.clientX - from) < 8) return;
@@ -140,7 +113,7 @@
   nav.addEventListener('pointercancel', drop);
   nav.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
 
-  /* ------------------------------------------------- glass: bend the light
+  /* -------------------------------------------------------- bend the light
      Concept: a displacement map. Each pixel of the map says "show what is
      this far away instead". It is flat in the middle and pushes inwards at
      the rim, which is what a thick glass edge does to what is behind it.
@@ -149,7 +122,7 @@
   const canBend = !!navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium');
   let bentFor = '';
   function refract() {
-    if (!canBend || root.dataset.menu !== 'glass') return;
+    if (!canBend) return;
     const w = nav.offsetWidth, h = nav.offsetHeight;
     if (!w || bentFor === `${w}x${h}`) return;
     bentFor = `${w}x${h}`;
@@ -187,8 +160,9 @@
   }
 
   // -------------------------------------------------------------------- boot
-  document.currentScript.after(nav, test);
-  setStyle(asked in styles ? asked : saved in styles ? saved : 'glass');
+  root.dataset.menu = '';
+  document.currentScript.after(nav);
+  refract();
   mark();
   new ResizeObserver(refract).observe(nav);
   addEventListener('DOMContentLoaded', mark);
