@@ -62,11 +62,13 @@
   position: fixed; z-index: 45; bottom: 0; height: var(--menu-height); margin-bottom: max(var(--menu-inset), var(--menu-safe));
   border-radius: 999px; color: var(--ink); font-family: var(--font-helvetica); transform-origin: 50% 100%;
   user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
-  transition: transform 420ms var(--ease-lens), translate 360ms var(--ease-settle), visibility 0s;
-  /* A light spring: leaves fast, goes 4% past, settles. */
-  --ease-lens: linear(0, 0.21 9%, 0.62 21%, 0.88 32%, 1.01 43%, 1.04 54%, 1.02 70%, 1);
+  /* The script writes --small, --press and --lean every frame, so transform has no transition of its own. */
+  transition: translate 360ms var(--ease-settle), scale 200ms var(--ease-settle), visibility 0s;
+  --shrink: calc(0.16 * var(--small, 0));
 }
-.bottom-nav { left: calc(50% - var(--menu-side) / 2); width: var(--menu-width); padding: 4px; transform: translateX(-50%); touch-action: none; cursor: default; }
+.bottom-nav { left: calc(50% - var(--menu-side) / 2); width: var(--menu-width); padding: 4px; touch-action: none; cursor: default; }
+/* Smaller as you read down the page. Held, it swells under the finger and leans when you pull past its end. */
+.bottom-nav { transform: translateX(calc(-50% + var(--lean, 0px))) scale(calc(1 - var(--shrink) + 0.025 * var(--press, 0))); }
 .bn-tabs, .bn-copy { display: grid; grid-template-columns: repeat(var(--tabs), minmax(0, 1fr)); }
 .bn-tabs { position: relative; height: 100%; margin: 0; }
 .bn-tab {
@@ -97,9 +99,6 @@
 /* The tab you are on sits under the lens, so the lens shows its focus ring. */
 .bottom-nav:has(.bn-tab[aria-current]:focus-visible) .bn-lens { outline: 2px solid var(--ink); outline-offset: -2px; }
 
-/* Held: the pill swells under the finger and leans when you pull past its end. */
-.bottom-nav.is-held { transform: translateX(calc(-50% + var(--lean, 0px))) scale(1.025); transition-duration: 200ms, 360ms, 0s; }
-
 /* The page ends above the menu, never under it. */
 :root[data-menu] body { padding-bottom: calc(var(--menu-height) + 2 * var(--menu-inset) + var(--menu-safe)); }
 :root[data-menu] { scroll-padding-bottom: calc(var(--menu-height) + 2 * var(--menu-inset) + var(--menu-safe)); }
@@ -113,15 +112,13 @@
 }
 .theme-glass svg { position: relative; }
 .theme-glass:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 999px; }
-.theme-glass:active { transform: scale(1.08); }
+/* It shrinks with the pill and stays the same distance from it. */
+.theme-glass { transform: translateX(calc(var(--shrink) * -1 * (var(--menu-width) / 2 + var(--menu-height) / 2))) scale(calc(1 - var(--shrink))); }
+.theme-glass:active { scale: 1.08; }
 
-/* Reading down the page: smaller, icons only. Any scroll up brings it back. */
-.bn-tab svg, .bn-label { transition: transform 300ms var(--ease-settle), opacity 160ms var(--ease-standard); }
-.bottom-nav.is-small:not(:hover, :focus-within, .is-held) { transform: translateX(-50%) scale(0.8); }
-.is-small:not(:hover, :focus-within, .is-held) .bn-label { opacity: 0; }
-.is-small:not(:hover, :focus-within, .is-held) .bn-tab svg { transform: translateY(7px) scale(1.12); }
-/* The button shrinks with the pill and stays the same distance from it. */
-.bottom-nav.is-small:not(:hover, :focus-within, .is-held) ~ .theme-glass:not(:hover, :focus-visible) { transform: translateX(calc(var(--menu-width) * -0.1 - 0.375rem)) scale(0.8); }
+/* Small, the pill is icons only: labels go first, then the icons settle into the middle. */
+.bn-label { opacity: calc(1 - 1.7 * var(--small, 0)); }
+.bn-tab svg { transform: translateY(calc(7px * var(--small, 0))) scale(calc(1 + 0.12 * var(--small, 0))); }
 
 /* Out of the way while the machine zooms into a case study. */
 body:is([data-view="theatre"], [data-view="reveal"]) :is(.bottom-nav, .theme-glass) { translate: 0 calc(100% + 2rem); visibility: hidden; transition: translate 240ms var(--ease-standard), visibility 0s 240ms; }
@@ -142,10 +139,6 @@ body:is([data-view="theatre"], [data-view="reveal"]) :is(.bottom-nav, .theme-gla
 @media (max-width: 359px) { .bn-label { font-size: 0.5625rem; } }
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav, .bottom-nav *, .theme-glass { transition: none !important; }
-  .bottom-nav.is-held { transform: translateX(-50%); }
-  .bottom-nav.is-small:not(:hover, :focus-within, .is-held) { transform: translateX(-50%); }
-  .is-small:not(:hover, :focus-within, .is-held) .bn-label { opacity: 1; }
-  .is-small:not(:hover, :focus-within, .is-held) .bn-tab svg { transform: none; }
-  .bottom-nav.is-small:not(:hover, :focus-within, .is-held) ~ .theme-glass { transform: none; }
+  .bottom-nav { transform: translateX(-50%); }
 }
 @media print { .bottom-nav, .theme-glass { display: none; } }
