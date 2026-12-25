@@ -81,7 +81,6 @@
    clear drop, bigger than the pill, that magnifies the tab under it. */
 .bn-lens { position: absolute; left: 0; top: 0; border-radius: 999px; pointer-events: none; }
 .bn-lens > span { position: absolute; inset: 0; border-radius: inherit; }
-.no-current .bn-lens { opacity: 0; }
 .bn-lens-rest { background: var(--lens-rest); opacity: calc(1 - var(--lift, 0)); }
 .bn-lens-glass {
   opacity: var(--lift, 0); background: var(--lens-body);
