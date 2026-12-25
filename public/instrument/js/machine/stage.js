@@ -27,7 +27,7 @@ import * as THREE from 'three';
 import { buildCabinet, cabinetFrame, CORE } from './cabinet.js';
 import { createReels } from './reels.js';
 import { createLever } from './lever.js';
-import { readColors, cellTextures, blurStrip } from './textures.js';
+import { readColors, cellTextures, blurStrip, repaintAll } from './textures.js';
 import { createStudio } from './studio.js';
 import { createField } from './field.js';
 import { ensureThemeAssets } from './assets.js';
@@ -503,6 +503,25 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     return ok && !signal?.aborted;
   }
 
+  /* Concept: a lost context. The browser may take the GPU back at any time
+     (iPhones do, when memory is short or the page was in the background) and
+     hand over an empty one later. Three.js uploads geometry, shaders and
+     canvases again by itself, but not what was drawn on the GPU, nor the
+     clear colour. Without this the cabinet came back with no reflections
+     (dark and grey), or with a black panel where a canvas was wiped too. */
+  const contextBack = () => new Promise((resolve) => canvas.addEventListener('webglcontextrestored', resolve, { once: true }));
+  function onContextRestored() {
+    repaintAll(renderer);
+    studio.restore();
+    clearTo(readColors());
+    applyCamera();
+    renderer.render(scene, camera);
+    dirty = true;
+    // The cabinet waiting for the flip lost its place on the GPU as well.
+    kept.forEach((ready) => ready.then((r) => { if (r && r !== rig && !gone) return warm(r); }).catch(() => {}));
+  }
+  canvas.addEventListener('webglcontextrestored', onContextRestored);   // after Three.js's own listener
+
   // ------------------------------------------------------------ public API
   function tweenView(prop, to, duration, easing, signal) {
     const from = view[prop];
@@ -578,6 +597,21 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     renderer.render(scene, camera);
   }
 
+  // Everything a rig needs on the GPU, a little per quiet moment.
+  async function warm(next) {
+    // Off the main thread where the browser can. A context lost meanwhile never
+    // answers: then go on, and the draws below compile what is missing.
+    await Promise.race([renderer.compileAsync(next.cabinet.group, camera, scene), contextBack()]);
+    const { meshes, textures } = partsOf(next);
+    // One big texture (a reel face, a print) per quiet moment; the small ones ride along.
+    for (const t of textures) {
+      if (t.image.width * t.image.height > 5e5) await quiet();
+      if (!gone) renderer.initTexture(t);
+    }
+    // Not while it is the one on show: it has been drawn already.
+    for (let i = 0; i < meshes.length; i += 12) { await quiet(); if (!gone && next !== rig) drawUnseen(next, meshes.slice(i, i + 12)); }
+  }
+
   async function prepareRig(theme) {
     await ensureThemeAssets(theme);
     const colors = colorsOf(theme);
@@ -592,14 +626,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       textures: faces.flatMap((f) => f.textures), canvases: faces.flatMap((f) => f.canvases), boxes: faces.flatMap((f) => f.boxes),
     });
     next.cabinet.setLed(0);      // one lamp lit, so the lit shader is warmed too; swap() sets the real one
-    await renderer.compileAsync(next.cabinet.group, camera, scene);   // off the main thread where the browser can
-    const { meshes, textures } = partsOf(next);
-    // One big texture (a reel face, a print) per quiet moment; the small ones ride along.
-    for (const t of textures) {
-      if (t.image.width * t.image.height > 5e5) await quiet();
-      if (!gone) renderer.initTexture(t);
-    }
-    for (let i = 0; i < meshes.length; i += 12) { await quiet(); if (!gone) drawUnseen(next, meshes.slice(i, i + 12)); }
+    await warm(next);
     if (gone) { next.dispose(); return null; }
     return next;
   }
