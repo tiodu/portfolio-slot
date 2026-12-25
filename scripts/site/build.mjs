@@ -4,6 +4,7 @@
  *   (between <!-- gen:x --> markers, everything else is left alone);
  * - work/<slug>.html, a plain page per case study with its own head, and
  *   work/<slug>.md for the ones on the show layout;
+ * - articles/<slug>.html, a page per article, from content/articles/<slug>.md;
  * - llms.txt, robots.txt and sitemap.xml at the site root.
  *
  * Runs before every `npm run build`, so it cannot drift from the content.
@@ -12,7 +13,8 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { BASE, ORIGIN, pages, person } from "./site.mjs";
-import { cases, experience, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
+import { articleRows, cases, experience, fmtDate, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
+import { readArticle } from "./articles.mjs";
 import { toMarkdown } from "./markdown.mjs";
 
 const pub = resolve(import.meta.dirname, "../../public");
@@ -75,6 +77,16 @@ const caseNode = (p) => ({
   url: `${BASE}/${p.file}`, image: `${BASE}/media/share/${p.id}.jpg`, genre: "Case study", inLanguage: "en-GB",
   about: p.study.platform, ...(/^\d{4}$/.test(p.study.year) && { dateCreated: p.study.year }),
   author: { "@id": personId },
+});
+const articles = writing.map((a) => ({
+  id: a.slug, file: `articles/${a.slug}.html`, type: "article",
+  title: `${a.title}, ${person.name}`, description: a.blurb,
+  card: { title: a.title, note: "Article", look: "day" }, article: a,
+}));
+const articleNode = (p) => ({
+  "@type": "BlogPosting", "@id": `${BASE}/${p.file}#article`, headline: p.article.title, description: p.description,
+  url: `${BASE}/${p.file}`, image: `${BASE}/media/share/${p.id}.jpg`, inLanguage: "en-GB",
+  datePublished: p.article.date, author: { "@id": personId },
 });
 const homeGraph = (p) => [
   { "@type": "ProfilePage", url: `${BASE}/${p.file}`, name: p.title, inLanguage: "en-GB", mainEntity: { "@id": personId } },
@@ -142,8 +154,25 @@ for (const p of work) {
   writeFileSync(resolve(dir, p.file), template.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));
 }
 
+// ------------------------------------------------------- one page per article
+const articleTemplate = readFileSync(resolve(import.meta.dirname, "article-page.html"), "utf8");
+mkdirSync(resolve(dir, "articles"), { recursive: true });
+for (const f of readdirSync(resolve(dir, "articles"))) if (f.endsWith(".html")) rmSync(resolve(dir, "articles", f));
+// The icon bar is the about page's own, one folder up.
+const nav = readFileSync(resolve(dir, "about.html"), "utf8").match(/<nav class="icon-bar"[\s\S]*?<\/nav>/)[0].replace(/href="/g, 'href="../');
+
+for (const p of articles) {
+  const { slug, title, blurb, date } = p.article;
+  const fill = {
+    ...readArticle(slug), slug, date, nav, title: esc(title), blurb: esc(blurb), day: fmtDate(date),
+    head: head(p, [articleNode(p), personNode]),
+    more: articleRows(writing.filter((a) => a.slug !== slug), ""),
+  };
+  writeFileSync(resolve(dir, p.file), articleTemplate.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));
+}
+
 // --------------------------------------------------------- the root files
-const all = [...pages, ...work];
+const all = [...pages, ...work, ...articles];
 if (all.some((p) => /\[TODO\]/.test(p.title + p.description))) throw new Error("A [TODO] reached a title or description");
 
 writeFileSync(resolve(pub, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
@@ -185,9 +214,9 @@ ${more.map((m) => line(m.title, `${BASE}/home.html#more`, `${m.what}, ${m.year}`
 
 ${sideProjects.map((s) => line(s.title, s.href, s.blurb)).join("\n")}
 
-## Writing
+## Articles
 
-${writing.map((a) => line(a.title, a.href, a.blurb)).join("\n")}
+${articles.map((p) => line(p.article.title, `${BASE}/${p.file}`, p.description)).join("\n")}
 
 ## Pages
 
@@ -199,6 +228,6 @@ ${line("Contact links", `${BASE}/home.html`, "on the home page")}
 ${person.profiles.map(([name, href]) => `- ${name}: ${href}`).join("\n")}
 `);
 
-console.log(`site: ${pages.length} pages, ${work.length} case pages, for ${ORIGIN}`);
+console.log(`site: ${pages.length} pages, ${work.length} case pages, ${articles.length} articles, for ${ORIGIN}`);
 
 if (process.argv.includes("--images")) await (await import("./images.mjs")).renderImages(all, person.name);

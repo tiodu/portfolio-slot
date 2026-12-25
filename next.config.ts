@@ -1,9 +1,5 @@
 import type { NextConfig } from "next";
 
-// The previous portfolio, kept online as the fallback. The two articles still
-// live there, because their interactive charts are not part of this site.
-const OLD_SITE = "https://eduardodesouza-2026.vercel.app";
-
 const HOME = "/instrument/home.html";
 const WORK = "/instrument/work";
 
@@ -14,7 +10,7 @@ const oldAddresses = Object.entries({
   "/info": "/instrument/about.html",
   "/about": "/instrument/about.html",
   "/articles": `${HOME}#writing`,
-  "/articles/:slug": `${OLD_SITE}/articles/:slug`,
+  "/articles/:slug": "/instrument/articles/:slug.html",
   "/projects/wa-fantasy-pickem": `${WORK}/pickem.html`,
   "/projects/free-to-play": `${WORK}/pickem.html`,
   "/projects/wa-belloa-design-system": `${WORK}/belloa-design-system.html`,
