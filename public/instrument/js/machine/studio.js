@@ -66,23 +66,31 @@ export function createStudio(renderer, scene) {
   const ambient = new THREE.AmbientLight('#ffffff');
   scene.add(key, rim, ambient);
 
-  function prepare(name = 'room') {
-    if (maps.has(name)) return;
+  let current = 'room';
+  function photograph(name) {
     const pmrem = new THREE.PMREMGenerator(renderer), room = STUDIOS[name].scene();
     maps.set(name, pmrem.fromScene(room, 0.04));
     pmrem.dispose();
     room.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
   }
+  function prepare(name = 'room') { if (!maps.has(name)) photograph(name); }
   return {
     prepare,
     use(name = 'room') {
       prepare(name);
+      current = name;
       const s = STUDIOS[name];
       scene.environment = maps.get(name).texture;
       scene.environmentIntensity = s.env;
       key.color.set(s.key[0]); key.intensity = s.key[1];
       rim.color.set(s.rim[0]); rim.intensity = s.rim[1];
       ambient.intensity = s.ambient;
+    },
+    /* The maps were drawn on the GPU, so nothing can upload them again after
+       a lost context: photograph every room anew. The old maps went with it. */
+    restore() {
+      [...maps.keys()].forEach(photograph);
+      scene.environment = maps.get(current).texture;
     },
     dispose() { maps.forEach((rt) => rt.dispose()); },
   };
