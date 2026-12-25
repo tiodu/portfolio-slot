@@ -1,0 +1,80 @@
+/*
+ * The reel flip (js/reel-flip.js): the page as one face of a reel.
+ * The script turns the faces; this is only what they look like.
+ */
+:root {
+  --flip-well: #0b0b0c;                         /* inside the machine, behind the faces */
+  --flip-fill: #ececea;                         /* the bar: a pale silver, only just off the paper */
+}
+:root[data-theme="dark"] { --flip-fill: #282826; }
+
+.next-face { position: fixed; inset: 0 0 auto; height: 100%; overflow: hidden; visibility: hidden; }
+.next-face > .bar { position: absolute; }
+
+:root[data-flipping], :root[data-flipping] body { background: var(--flip-well); overflow-x: clip; }
+:root[data-flipping="roll"] .next-face { visibility: visible; will-change: transform; }
+:root[data-flipping] #case, :root[data-flipping] main > .view-case { position: relative; will-change: transform; }
+:root[data-flipping] main > .next-face { position: fixed; }
+
+/* A face loses the light as it turns away. */
+:root[data-flipping] main > .view-case::after {
+  content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none;
+  background: #000; opacity: var(--shade, 0);
+}
+
+/* Until it turns to face the reader, the next page is the colour of the full bar. */
+:root[data-flipping] .next-face::before {
+  content: ""; position: absolute; inset: 0; z-index: 55; background: var(--flip-fill); opacity: var(--cover, 1);
+}
+
+/* -------------------------------------------------------------- the strip
+   At rest it is the peek, a button in the page below the foot. While the page
+   moves, .next-strip and .next-tag take its place on screen, and the strip
+   fills from the left. */
+/* A fine line along the top edge: a hairline at rest, drawn over in ink as the bar fills. */
+.next-peek, .next-strip { box-shadow: inset 0 1px 0 var(--rule); }
+.next-tag::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--ink);
+  transform: scaleX(var(--fill, 0)); transform-origin: 0 50%;
+}
+.next-peek {
+  display: grid; align-content: start; width: 100%; padding: 0; border: 0; text-align: left;
+  background: var(--paper); color: var(--ink); cursor: pointer; touch-action: manipulation;
+}
+.next-peek:focus-visible { outline: 3px solid var(--accent); outline-offset: -5px; }
+.next-strip, .next-tag { position: fixed; inset: 0 0 auto; cursor: pointer; pointer-events: auto; will-change: transform; }
+.next-strip { height: 100%; overflow: hidden; background: var(--paper); }
+.next-strip::after {
+  content: ""; position: absolute; inset: 0; background: var(--flip-fill);
+  transform: scaleX(var(--fill, 0)); transform-origin: 0 50%;
+}
+.next-tag { z-index: 2; color: var(--ink); }
+
+/* The peek does the job of the big button, which stays for reduced motion. */
+.view-case:has(.next-peek) .pull-again { display: none; }
+
+.peek-row {
+  display: flex; align-items: center; gap: 0.75rem; height: 76px;
+  width: 100%; max-width: calc(var(--column) + 2 * var(--col-pad)); margin: 0 auto; padding: 0 calc(var(--col-pad) + 0.25rem);
+}
+.peek-text { display: grid; min-width: 0; line-height: 1.35; }
+.peek-title { font-weight: 500; letter-spacing: -0.015em; }
+.peek-say { color: var(--ink-2); font-size: 0.8125rem; }
+@media (hover: hover) { .next-peek:hover .peek-title { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* A reel window, one and a half numbers tall: this page's number, with the
+   next one showing below it. The light falls off at both ends, as on a drum. */
+.peek-window {
+  position: relative; flex: none; height: 44px; width: 40px; overflow: hidden; border-radius: 9px;
+  background: var(--paper); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 14px -8px rgba(0, 0, 0, 0.25);
+  font: 500 1.125rem / 28px var(--font-helvetica); letter-spacing: var(--reel-tracking); text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.peek-window::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(rgba(0, 0, 0, 0.16), transparent 32% 62%, rgba(0, 0, 0, 0.2));
+}
+:root[data-theme="dark"] .peek-window { background: #1e1e1c; }
+.peek-strip { display: block; padding-top: 8px; transform: translateY(calc(var(--roll, 0) * -28px)); }
+.peek-strip > span { display: block; }
+.next-tag:is([data-say="armed"], [data-say="rest"]) .peek-strip { transition: transform 220ms cubic-bezier(0.3, 1.5, 0.5, 1); }

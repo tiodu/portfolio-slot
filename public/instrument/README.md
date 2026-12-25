@@ -64,6 +64,7 @@ Type: Instrument Serif for display, IBM Plex Mono for labels. A warm editorial s
 | `js/themes.js` | Themes are data: one object per theme, written to `:root` as CSS variables, announced with a `themechange` event |
 | `js/state.js` | A finite state machine: idle, pulled, spinning, settling, landed, transitioning, caseStudy |
 | `js/motion.js` | One animation loop, and tweens you can cancel with an AbortSignal |
+| `js/reel-flip.js` | Direct manipulation with a detent: scroll past the foot of a case study and the page rolls to the next one |
 | `js/router.js` | Hash routing: every case study has its own URL |
 | `js/app.js` | Choreography as cancellable async functions, so any journey can be interrupted |
 | `js/machine/stage.js` | One camera, one number: the whole dolly is driven by `blend` (0 home, 1 inside the reel) |

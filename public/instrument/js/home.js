@@ -20,13 +20,14 @@ import { applyMotionTokens, dur, cssEase } from './tokens.js';
 import { createMachine } from './state.js';
 import { createRouter, caseHref, homeHref } from './router.js';
 import { studies, bySlug } from './content.js';
-import { renderCase, enterCase, leaveCase } from './views/case.js';
+import { renderCase, wireCase, enterCase, leaveCase } from './views/case.js';
 import { renderColumnIndex } from './views/column-index.js';
 import { renderMoreWork, renderWriting } from './views/more-work.js';
 import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
 import { initReactions } from './reactions.js';
 import { initThemeToggle, onThemeChange, underTheme } from './icon-bar.js';
+import { createReelFlip } from './reel-flip.js';
 import { initHints } from './hints.js';
 import { initActivity } from './activity.js';
 import { day } from './machine/day.js';
@@ -89,7 +90,7 @@ let listReturn = null;
 let homeScroll = 0;
 
 let run = null;
-function begin() { run?.abort(); run = new AbortController(); return run.signal; }
+function begin() { run?.abort(); reelFlip?.drop(); run = new AbortController(); return run.signal; }
 
 /* Views: home | theatre (machine full screen, on top) | reveal (machine on
    top of the case page, about to fade) | case.
@@ -300,7 +301,7 @@ async function openFromMachine(i, signal) {
    away to reveal the page, while the numeral flies to its hero spot. */
 async function showCase(i, { fromRect = null, mode, signal, overStage = false }) {
   current = i;
-  const fill = () => { clearCase(); els.caseView.innerHTML = renderCase(i); };
+  const fill = () => { clearCase(); els.caseView.innerHTML = renderCase(i); reelFlip?.watch(); };
   if (mode !== 'calm') fill();
   if (mode === 'calm') {
     // Filled inside the swap, or the old page's snapshot already shows the new one.
@@ -396,6 +397,26 @@ async function pullAgain() {
   announce('Pulling again.');
   await spinAndOpen(m, target, { signal });
 }
+
+/* Case to case by scrolling on past the foot: the page itself is the reel.
+   A journey like the others, so Back or Escape stops it at once. */
+const reelFlip = reduced ? null : createReelFlip({
+  page: els.caseView,
+  canPull: () => fsm.is('caseStudy'),
+  next: () => studies[nextIndex()].slug,
+  label: () => ({ from: studies[current].n, n: studies[nextIndex()].n, title: studies[nextIndex()].title }),
+  fill: (face) => { face.innerHTML = renderCase(nextIndex(), { wire: false }); },
+  onFlip: () => { const signal = begin(); fsm.send('NAVIGATE'); return signal; },
+  onLand: () => {
+    const i = current = nextIndex();
+    router.push(caseHref(studies[i].slug));
+    setView('case');
+    wireCase(els.caseView);
+    machineReady.then((m) => { if (current === i && fsm.is('caseStudy')) m.jump({ blend: 1, centred: 0, study: i }); });
+    fsm.send('ARRIVE_CASE');
+    focusCaseTitle();
+  },
+});
 
 /* Links, history and direct loads: no camera move, a short entrance. */
 async function openCaseShort(i, { direct = false } = {}) {
