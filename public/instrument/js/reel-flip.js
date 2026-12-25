@@ -71,6 +71,9 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     const at = page.getBoundingClientRect();
     const h = innerHeight;
     box = { h, r: h / 2 / Math.tan(STEP / 2 * Math.PI / 180) };
+    // Room kept below the page (for a fixed menu, say) turns with it, so the two faces still meet.
+    const gap = Math.max(0, h - at.bottom);
+    if (gap) { page.style.minHeight = `${at.height + gap}px`; page.style.marginBottom = `${-gap}px`; }
     // Only the part on screen turns, around the middle of the screen.
     page.style.clipPath = `inset(${Math.max(0, -at.top)}px 0 ${Math.max(0, at.bottom - h)}px)`;
     page.style.transformOrigin = `50% ${h / 2 - at.top}px`;
@@ -87,7 +90,7 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     mode = 'rest';
     turn = target = pulled = 0;
     delete root.dataset.flipping;
-    for (const p of ['transform', 'clip-path', 'transform-origin', '--shade']) page.style.removeProperty(p);
+    for (const p of ['transform', 'clip-path', 'transform-origin', 'min-height', 'margin-bottom', '--shade']) page.style.removeProperty(p);
   }
 
   // ------------------------------------------------------- the next page
