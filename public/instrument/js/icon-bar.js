@@ -58,9 +58,8 @@ function apply(theme) {
   listeners.forEach((fn) => fn(theme));
 }
 
-/* Which way the light changes: spread, cord or reel (js/theme-switch.js).
-   data-flip is on <html> only while it plays, and css/theme-switch.css picks
-   the animation from it. */
+/* The new mode grows out of the button as a circle (css/theme-switch.css).
+   data-flip is on <html> only while it plays. */
 let playing = null;
 function flip(button) {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -72,14 +71,12 @@ function flip(button) {
   root.style.setProperty('--flip-x', `${x}px`);
   root.style.setProperty('--flip-y', `${y}px`);
   root.style.setProperty('--flip-r', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
-  root.dataset.flip = root.dataset.switch ?? '';
-  root.dataset.flipTo = next;
+  root.dataset.flip = next;
   const vt = playing = document.startViewTransition(() => apply(next));
   vt.ready.catch(() => {});   // skipped by a faster second tap: fine
   vt.finished.catch(() => {}).finally(() => {
     if (playing !== vt) return;   // a newer flip owns the page now
     delete root.dataset.flip;
-    delete root.dataset.flipTo;
   });
 }
 

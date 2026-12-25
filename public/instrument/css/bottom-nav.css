@@ -1,106 +1,152 @@
 /*
- * The bottom menu: a floating pill of Liquid Glass (js/bottom-nav.js).
- * The script sets :root[data-menu], so without it the icon bar keeps its links.
+ * The bottom menu: a pill of Liquid Glass, and the dark and light switch
+ * beside it (js/bottom-nav.js). The script sets :root[data-menu], so without
+ * it the icon bar keeps its links.
  */
 :root {
   --menu-height: 3.75rem;
   --menu-inset: 0.75rem;                  /* gap to the screen edge */
-  --menu-side: 0px;                       /* room beside the pill for one round button */
+  --menu-side: calc(var(--menu-height) + 0.5rem);   /* room for the round button */
   --menu-width: min(26rem, 100vw - 2 * var(--menu-inset) - var(--menu-side));
   --menu-safe: env(safe-area-inset-bottom, 0px);
-  --menu-tint: color-mix(in srgb, var(--paper) 66%, transparent);
-  --menu-solid: color-mix(in srgb, var(--paper) 94%, transparent);
-  --menu-lens: color-mix(in srgb, var(--ink) 9%, transparent);
-  --menu-shine: rgba(255, 255, 255, 0.95);
-  --menu-shade: rgba(20, 20, 20, 0.1);
+  --light: 135deg;                        /* where the light comes from: turns as you scroll */
+  /* Glass on white has nothing to bend, so its body is a cool grey, never plain white. */
+  --glass-body: linear-gradient(180deg, rgba(250, 251, 253, 0.62), rgba(232, 235, 240, 0.5));
+  --glass-solid: #f3f4f6;
+  --glass-shine: rgba(255, 255, 255, 1);
+  --glass-line: rgba(20, 24, 32, 0.14);
+  --glass-inner: inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.6), inset 0 -10px 14px -10px rgba(30, 40, 60, 0.22), inset 0 10px 14px -10px rgba(255, 255, 255, 0.9);
+  --glass-drop: 0 1px 2px rgba(20, 24, 32, 0.1), 0 14px 34px -8px rgba(20, 24, 32, 0.28);
+  --lens-rest: rgba(30, 36, 48, 0.1);
+  --lens-body: rgba(255, 255, 255, 0.28);
+}
+:root[data-theme="dark"] {
+  --glass-body: linear-gradient(180deg, rgba(62, 62, 60, 0.52), rgba(30, 30, 29, 0.6));
+  --glass-solid: #2a2a28;
+  --glass-shine: rgba(255, 255, 255, 0.5);
+  --glass-line: rgba(0, 0, 0, 0.55);
+  --glass-inner: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -10px 14px -10px rgba(0, 0, 0, 0.5), inset 0 10px 16px -12px rgba(255, 255, 255, 0.28);
+  --glass-drop: 0 14px 34px -8px rgba(0, 0, 0, 0.7);
+  --lens-rest: rgba(255, 255, 255, 0.14);
+  --lens-body: rgba(255, 255, 255, 0.1);
+}
+
+/* -------------------------------------------------------------- glass
+   Body: a thin, barely blurred sheet. Edge: the thick rim, which smears and
+   lifts the colour behind it. Light: a hairline, bright where the light
+   lands and again on the far side where it leaves. */
+.glass, .glass-edge, .glass-light { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.glass {
+  background: var(--glass-body);
+  -webkit-backdrop-filter: blur(5px) saturate(1.9); backdrop-filter: blur(5px) saturate(1.9);
+  box-shadow: 0 0 0 0.5px var(--glass-line), var(--glass-inner), var(--glass-drop);
+}
+.glass-edge {
+  padding: 5px;
+  -webkit-backdrop-filter: blur(7px) saturate(2.4) brightness(1.07); backdrop-filter: blur(7px) saturate(2.4) brightness(1.07);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.glass-light {
+  padding: 1.25px;
+  background: conic-gradient(from calc(var(--light) + 135deg), var(--glass-shine), transparent 17%, transparent 36%, var(--glass-shine) 50%, transparent 66%, transparent 84%, var(--glass-shine));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Chromium bends the edge for real. */
+:root[data-bend] .glass { backdrop-filter: var(--bend); }
+:root[data-bend] .glass-edge { display: none; }
+
+/* --------------------------------------------------------------- menu */
+.bottom-nav, .theme-glass {
+  position: fixed; z-index: 45; bottom: 0; height: var(--menu-height); margin-bottom: max(var(--menu-inset), var(--menu-safe));
+  border-radius: 999px; color: var(--ink); font-family: var(--font-helvetica); transform-origin: 50% 100%;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: transform 420ms var(--ease-lens), translate 360ms var(--ease-settle), visibility 0s;
   /* A light spring: leaves fast, goes 4% past, settles. */
   --ease-lens: linear(0, 0.21 9%, 0.62 21%, 0.88 32%, 1.01 43%, 1.04 54%, 1.02 70%, 1);
 }
-:root[data-theme="dark"] {
-  --menu-tint: color-mix(in srgb, var(--paper-2) 64%, transparent);
-  --menu-solid: color-mix(in srgb, var(--paper-2) 96%, transparent);
-  --menu-lens: color-mix(in srgb, var(--ink) 15%, transparent);
-  --menu-shine: rgba(255, 255, 255, 0.34);
-  --menu-shade: rgba(0, 0, 0, 0.4);
-}
-
-/* ------------------------------------------------------------ layout */
-.bottom-nav { position: fixed; z-index: 45; bottom: 0; user-select: none; -webkit-user-select: none; font-family: var(--font-helvetica); }
-.bn-tabs { position: relative; display: grid; grid-template-columns: repeat(var(--tabs), minmax(0, 1fr)); height: 100%; margin: 0; }
+.bottom-nav { left: calc(50% - var(--menu-side) / 2); width: var(--menu-width); padding: 4px; transform: translateX(-50%); touch-action: none; cursor: default; }
+.bn-tabs, .bn-copy { display: grid; grid-template-columns: repeat(var(--tabs), minmax(0, 1fr)); }
+.bn-tabs { position: relative; height: 100%; margin: 0; }
 .bn-tab {
-  display: grid; justify-items: center; align-content: center; gap: 3px; height: 100%;
-  border-radius: 999px; color: var(--ink);   /* full ink: anything can pass behind it */
-  text-decoration: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  display: grid; justify-items: center; align-content: center; gap: 3px; height: 100%; border-radius: 999px;
+  color: inherit; text-decoration: none; -webkit-touch-callout: none; -webkit-user-drag: none;
 }
 .bn-tab svg { display: block; }
-.bn-label { font-size: 0.6875rem; font-weight: 500; line-height: 1.1; letter-spacing: 0; white-space: nowrap; }
-.bn-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
-.bn-lens { position: absolute; transform: translateX(calc(var(--at, 0) * 100%)); }
+.bn-label { font-size: 0.625rem; font-weight: 500; line-height: 1.1; letter-spacing: 0; white-space: nowrap; }
+.bn-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: 999px; }
+
+/* The lens. Resting it is a soft grey tint. Lifted (--lift goes to 1) it is a
+   clear drop, bigger than the pill, that magnifies the tab under it. */
+.bn-lens { position: absolute; left: 0; top: 0; border-radius: 999px; pointer-events: none; }
+.bn-lens > span { position: absolute; inset: 0; border-radius: inherit; }
 .no-current .bn-lens { opacity: 0; }
+.bn-lens-rest { background: var(--lens-rest); opacity: calc(1 - var(--lift, 0)); }
+.bn-lens-glass {
+  opacity: var(--lift, 0); background: var(--lens-body);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.7) brightness(1.08); backdrop-filter: blur(1.5px) saturate(1.7) brightness(1.08);
+  box-shadow: 0 0 0 0.5px var(--glass-line), 0 10px 24px -6px rgba(0, 0, 0, 0.32), 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+.bn-lens-view { overflow: hidden; }
+.bn-copy { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* Its rim splits the light a little: a trace of blue on one side, warm on the other. */
+.bn-lens-light {
+  opacity: var(--lift, 0);
+  box-shadow: inset 0 2px 3px var(--glass-shine), inset 0 -1.5px 2px var(--glass-shine), inset 5px 0 9px -5px rgba(70, 150, 255, 0.6), inset -5px 0 9px -5px rgba(255, 120, 60, 0.55), inset 0 -9px 12px -9px rgba(20, 24, 32, 0.35);
+}
+/* The tab you are on sits under the lens, so the lens shows its focus ring. */
+.bottom-nav:has(.bn-tab[aria-current]:focus-visible) .bn-lens { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* Held: the pill swells under the finger and leans when you pull past its end. */
+.bottom-nav.is-held { transform: translateX(calc(-50% + var(--lean, 0px))) scale(1.025); transition-duration: 200ms, 360ms, 0s; }
 
 /* The page ends above the menu, never under it. */
 :root[data-menu] body { padding-bottom: calc(var(--menu-height) + 2 * var(--menu-inset) + var(--menu-safe)); }
 :root[data-menu] { scroll-padding-bottom: calc(var(--menu-height) + 2 * var(--menu-inset) + var(--menu-safe)); }
-/* The menu holds these links now; the theme switch keeps its place up there. */
-:root[data-menu] .icon-bar a { display: none; }
+/* The menu and the round button do this job now. */
+:root[data-menu] .icon-bar { display: none; }
 
-/* Out of the way while the machine zooms into a case study. */
-.bottom-nav { transition: translate 360ms var(--ease-settle), visibility 0s; }
-body:is([data-view="theatre"], [data-view="reveal"]) .bottom-nav { translate: 0 calc(100% + 2rem); visibility: hidden; transition: translate 240ms var(--ease-standard), visibility 0s 240ms; }
+/* ------------------------------------------------------------- button */
+.theme-glass {
+  left: calc(50% + (var(--menu-width) - var(--menu-side)) / 2 + 0.5rem);
+  display: grid; place-items: center; width: var(--menu-height); padding: 0; border: 0; background: none; cursor: pointer;
+}
+.theme-glass svg { position: relative; }
+.theme-glass:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 999px; }
+.theme-glass:active { transform: scale(1.08); }
 
-/* -------------------------------------------------------------- glass
-   A pill of thick glass: a bent or frosted backdrop, a thin tint so the
-   labels stay readable, and light on the rim from the top left. */
-.glass {
-  border-radius: 999px; background: var(--menu-tint);
-  -webkit-backdrop-filter: blur(10px) saturate(1.8); backdrop-filter: blur(10px) saturate(1.8);
-  box-shadow: 0 0 0 0.5px var(--menu-shade), 0 10px 30px -8px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-.glass.can-bend { backdrop-filter: var(--bend); }
-/* The rim: bright where the light lands, and again where it leaves. */
-.glass::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(135deg, var(--menu-shine), transparent 32%, transparent 68%, var(--menu-shine));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.bottom-nav {
-  left: calc(50% - var(--menu-side) / 2); width: var(--menu-width); height: var(--menu-height); padding: 4px;
-  margin-bottom: max(var(--menu-inset), var(--menu-safe));
-  transform: translateX(-50%); transform-origin: 50% 100%; touch-action: none;
-  transition: transform 420ms var(--ease-lens), translate 360ms var(--ease-settle), visibility 0s;
-}
-.bn-lens {
-  inset-block: 4px; left: 4px; width: calc((100% - 8px) / var(--tabs)); border-radius: 999px; background: var(--menu-lens);
-  transition: transform 480ms var(--ease-lens), scale 260ms var(--ease-settle), opacity 160ms;
-}
-/* Held: the lens lifts off the pill and follows the finger. */
-.is-dragging .bn-lens {
-  scale: 1.14 1.2; transition: transform 60ms linear, scale 260ms var(--ease-settle);
-  box-shadow: inset 0 0 0 1px var(--menu-shine), 0 6px 16px rgba(0, 0, 0, 0.16);
-}
 /* Reading down the page: smaller, icons only. Any scroll up brings it back. */
 .bn-tab svg, .bn-label { transition: transform 300ms var(--ease-settle), opacity 160ms var(--ease-standard); }
-.bottom-nav.is-small:not(:hover, :focus-within, .is-dragging) { transform: translateX(-50%) scale(0.8); }
-.is-small:not(:hover, :focus-within, .is-dragging) .bn-label { opacity: 0; }
-.is-small:not(:hover, :focus-within, .is-dragging) .bn-tab svg { transform: translateY(7px) scale(1.12); }
+.bottom-nav.is-small:not(:hover, :focus-within, .is-held) { transform: translateX(-50%) scale(0.8); }
+.is-small:not(:hover, :focus-within, .is-held) .bn-label { opacity: 0; }
+.is-small:not(:hover, :focus-within, .is-held) .bn-tab svg { transform: translateY(7px) scale(1.12); }
+/* The button shrinks with the pill and stays the same distance from it. */
+.bottom-nav.is-small:not(:hover, :focus-within, .is-held) ~ .theme-glass:not(:hover, :focus-visible) { transform: translateX(calc(var(--menu-width) * -0.1 - 0.375rem)) scale(0.8); }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: var(--menu-solid); }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass, .glass.can-bend { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--ink-2); }
-}
+/* Out of the way while the machine zooms into a case study. */
+body:is([data-view="theatre"], [data-view="reveal"]) :is(.bottom-nav, .theme-glass) { translate: 0 calc(100% + 2rem); visibility: hidden; transition: translate 240ms var(--ease-standard), visibility 0s 240ms; }
 
 /* ------------------------------------------------------ between pages
    The page crossfades (css/pages.css); the lens slides to the new tab. */
-.bn-lens { view-transition-name: menu-lens; }
 .bn-tabs { view-transition-name: menu-tabs; }
+.bn-lens { view-transition-name: menu-lens; }
 
-@media (prefers-reduced-motion: reduce) {
-  .bottom-nav, .bottom-nav * { transition: none !important; }
-  .bottom-nav.is-small:not(:hover, :focus-within, .is-dragging) { transform: translateX(-50%); }
-  .is-small:not(:hover, :focus-within, .is-dragging) .bn-label { opacity: 1; }
-  .is-small:not(:hover, :focus-within, .is-dragging) .bn-tab svg { transform: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--glass-solid); }
 }
-@media print { .bottom-nav { display: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass, :root[data-bend] .glass { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--ink-2); }
+  .glass-edge, .glass-light { display: none; }
+}
+/* No room for five full labels on the smallest phones. */
+@media (max-width: 359px) { .bn-label { font-size: 0.5625rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav, .bottom-nav *, .theme-glass { transition: none !important; }
+  .bottom-nav.is-held { transform: translateX(-50%); }
+  .bottom-nav.is-small:not(:hover, :focus-within, .is-held) { transform: translateX(-50%); }
+  .is-small:not(:hover, :focus-within, .is-held) .bn-label { opacity: 1; }
+  .is-small:not(:hover, :focus-within, .is-held) .bn-tab svg { transform: none; }
+  .bottom-nav.is-small:not(:hover, :focus-within, .is-held) ~ .theme-glass { transform: none; }
+}
+@media print { .bottom-nav, .theme-glass { display: none; } }
