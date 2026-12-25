@@ -12,4 +12,4 @@ import { initThemeToggle } from './icon-bar.js';
 const root = document.querySelector('.view-case');
 root.querySelectorAll('video[controls]').forEach((v) => { v.controls = false; });
 wireCase(root);
-initThemeToggle();   // no toggle here: it only follows the saved theme
+initThemeToggle();
