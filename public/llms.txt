@@ -30,10 +30,10 @@ Previously Product Design Manager at WA Technology and at FIM.
 - [SportsbookBar](https://github.com/tiodu/sportsbookbar): An Irish pub sportsbook game with a zodiac football league on the telly. Play money only.
 - [Gym card](https://github.com/tiodu/Gym-card): A phone workout tracker. Each set logs weight, compares against the last session with a trend arrow, and saves history.
 
-## Writing
+## Articles
 
-- [Design KPIs for iGaming](https://www.eduardodesouza.me/articles/the-numbers-i-design-for): Revenue tells you that something broke. These seven iGaming KPIs tell you where, and each one costs you something when you push it.
-- [Nobody hires a solid 7](https://www.eduardodesouza.me/articles/nobody-hires-a-solid-7): What a 2011 dating-site study taught me about portfolios, and why I'm rebuilding mine to be loved by some and skipped by others.
+- [Design KPIs for iGaming](https://www.eduardodesouza.me/instrument/articles/the-numbers-i-design-for.html): Revenue tells you that something broke. These seven iGaming KPIs tell you where, and each one costs you something when you push it.
+- [Nobody hires a solid 7](https://www.eduardodesouza.me/instrument/articles/nobody-hires-a-solid-7.html): What a 2011 dating-site study taught me about portfolios, and why I'm rebuilding mine to be loved by some and skipped by others.
 
 ## Pages
 

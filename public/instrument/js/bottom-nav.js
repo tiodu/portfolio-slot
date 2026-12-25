@@ -68,7 +68,6 @@
       if (i === now) a.setAttribute('aria-current', onHomePage ? 'true' : 'page');
       else a.removeAttribute('aria-current');
     });
-    nav.classList.toggle('no-current', now < 0);
     if (now >= 0 && !held) aim(now);
   }
 
@@ -150,6 +149,10 @@
     copy.style.width = `${W}px`;
     copy.style.height = `${H}px`;
     copy.style.transform = `translate(${(w / 2 - x * zoom).toFixed(2)}px, ${(h / 2 - (H / 2) * zoom).toFixed(2)}px) scale(${zoom.toFixed(4)})`;
+    // A page with no tab of its own (an article): no lens until you press.
+    const away = current < 0;
+    lens.style.opacity = away ? Math.max(0, Math.min(1, lift * 2)) : '';
+    if (away && lift < 0.01) { list.style.clipPath = 'none'; return; }
     // The hole: everything, minus a pill where the lens is.
     const R = Math.min(r, w / 2), n = (v) => v.toFixed(2);
     list.style.clipPath = `path(evenodd, "M-20 -20H${n(W + 20)}V${n(H + 20)}H-20Z M${n(left + R)} ${n(top)}H${n(left + w - R)}A${n(R)} ${n(r)} 0 0 1 ${n(left + w - R)} ${n(top + h)}H${n(left + R)}A${n(R)} ${n(r)} 0 0 1 ${n(left + R)} ${n(top)}Z")`;
@@ -195,6 +198,7 @@
     nav.classList.add('is-held');
     nav.setPointerCapture(e.pointerId);
     track(e);
+    if (current < 0) x = target;
     if (calm.matches) { x = target; draw(); } else wake();
   }
   nav.addEventListener('pointerdown', grab);

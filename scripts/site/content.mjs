@@ -18,7 +18,7 @@ const js = (path) => import(`../../public/instrument/${path}`);
 const { studies } = await js("js/content.js");
 const { renderCase } = await js("js/views/case.js");
 const { renderColumnIndex } = await js("js/views/column-index.js");
-const { renderMoreWork, renderWriting } = await js("js/views/more-work.js");
+const { articleRows, fmtDate, renderMoreWork, renderWriting } = await js("js/views/more-work.js");
 const { renderSideProjects } = await js("js/views/side-projects.js");
 const { renderSkills } = await js("js/views/skills.js");
 const { experienceRows, experienceFull, years } = await js("js/views/experience.js");
@@ -45,7 +45,7 @@ const cases = await Promise.all(studies.map(async (s, i) => {
   };
 }));
 
-export { cases, experience, years, more, writing, sideProjects, lists, renderCase };
+export { cases, experience, years, more, writing, sideProjects, lists, renderCase, articleRows, fmtDate };
 
 export const prerendered = {
   // Without JavaScript the list links to the plain pages, not the hash routes.
