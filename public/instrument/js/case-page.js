@@ -8,6 +8,7 @@
  */
 import { wireCase } from './views/case.js';
 import { initThemeToggle } from './icon-bar.js';
+import { studies, bySlug } from './content.js';
 import { createReelFlip } from './reel-flip.js';
 
 const root = document.querySelector('.view-case');
@@ -29,6 +30,11 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     page: root,
     canPull: () => Boolean(nextLink()),
     next: () => nextLink().href,
+    label() {
+      const slug = (url) => url.match(/([\w-]+)\.html/)[1];
+      const { n, title } = studies[bySlug(slug(nextLink().href))];
+      return { from: studies[bySlug(slug(location.pathname))].n, n, title };
+    },
     async fill(face) {
       href = nextLink().href;
       const res = await fetch(href);

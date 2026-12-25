@@ -18,5 +18,45 @@
   background: #000; opacity: var(--shade, 0);
 }
 
-.cs-more { color: var(--ink-2); }
-@media (prefers-reduced-motion: reduce) { .cs-more { display: none; } }
+/* The next page's text comes up as it turns to face the reader. */
+:root[data-flipping] .next-face > * { opacity: var(--show, 1); }
+:root[data-flipping] .next-face > .bar { opacity: var(--show-bar, 1); }
+:root[data-flipping] .next-face :is(.cs-numeral, .cs-title) { opacity: var(--show-title, 1); }
+
+/* --------------------------------------------------------------- the peek
+   A sliver of the next page below the foot, already turned away. The script
+   gives it the outline and shade of the real face, which replaces it as soon
+   as a pull begins. */
+.next-peek {
+  display: block; width: 100%; padding: 0; border: 0; text-align: left;
+  background: var(--flip-well); color: var(--ink); cursor: pointer; touch-action: manipulation;
+}
+.peek-face { display: block; height: 100%; background: color-mix(in srgb, #000 calc(var(--shade) * 100%), var(--paper)); }
+.next-peek:focus-visible { outline: 3px solid var(--accent); outline-offset: -5px; }
+.next-tag {
+  position: fixed; inset: 0 0 auto; z-index: 2; pointer-events: auto; cursor: pointer;
+  color: var(--ink); will-change: transform;
+}
+
+.peek-row {
+  display: flex; align-items: center; gap: 0.75rem; height: 76px;
+  max-width: calc(var(--column) + 2 * var(--col-pad)); margin: 0 auto; padding: 0 calc(var(--col-pad) + 0.25rem);
+}
+.peek-text { display: grid; min-width: 0; line-height: 1.35; }
+.peek-title { font-weight: 500; }
+.peek-say { font-size: 0.875rem; }
+@media (hover: hover) { .next-peek:hover .peek-title { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* A reel window, one and a half numbers tall: this page's number, with the
+   next one showing below it. */
+.peek-window {
+  flex: none; height: 44px; width: 44px; overflow: hidden; border-radius: 6px;
+  background: var(--machine-paper); color: var(--machine-ink);
+  box-shadow: inset 0 0 0 2px var(--machine-graphite), 0 0 0 0 var(--accent);
+  font: 500 1.25rem / 28px var(--font-helvetica); letter-spacing: var(--reel-tracking); text-align: center;
+  transition: box-shadow 140ms var(--ease-settle);
+}
+.peek-strip { display: block; padding-top: 5px; transform: translateY(calc(var(--roll, 0) * -25px)); }
+.peek-strip > span { display: block; }
+.next-tag[data-say="armed"] .peek-window { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--accent); }
+.next-tag:is([data-say="armed"], [data-say="rest"]) .peek-strip { transition: transform 160ms cubic-bezier(0.3, 1.6, 0.5, 1); }

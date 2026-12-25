@@ -14,17 +14,21 @@
  * A pull has to start at the foot. The tail of the scroll that got the
  * reader there never counts, or a fast flick would skip the ending.
  *
+ * What tells the reader it is there: the next page already shows a sliver
+ * below this one (the peek, a real button). While they pull, the number in
+ * its little window rolls like a reel and clicks home once they can let go.
+ *
  * Under reduced motion nobody should create one: the button or link in the
  * foot does the same job.
  */
 import { addTick, tween, clamp, lerp } from './motion.js';
 import { dur, easeFn } from './tokens.js';
 
-const STEP = 60;            // degrees between two faces: six pages to a drum
+const STEP = 45;            // degrees between two faces: eight to a drum, like the machine's reels
 const LENS = 1.6;           // camera distance, in screen heights
 const OVERSHOOT = 0.045;    // of a step, past the stop, like the reels
 const SPARE = 1.15;         // the next face is taller than the screen, so the overshoot shows more page, not a gap
-const SHADE = 0.55;         // how dark a face gets as it turns away
+const SHADE = 0.42;         // how dark a face gets as it turns away
 
 const WHEEL_PULL = 300;     // px of wheel to let go of the page: three mouse notches
 const WHEEL_TURN = 0.2;     // how far the page has turned by then
@@ -33,17 +37,30 @@ const WHEEL_GAP = 150;      // ms of quiet that separate two scrolls
 const DRAG_PULL = 0.2;      // of the screen, dragged by a finger
 const FLICK = 0.5;          // px per ms
 
-const HINT = 'Or keep scrolling to flip to the next one';
+const PEEK = 76;            // px of the next page on show at the foot
+const NUDGE = 0.07;         // how far the page lifts, once, to say it can
+const NUDGE_AFTER = 450;    // ms of standing still at the foot
+const NUDGE_KEY = 'site.flipNudge';
+const CLICK = 0.025;        // the small jump when the page is ready to go
+
+const TOUCH = matchMedia('(pointer: coarse)');
+const words = {
+  rest: () => (TOUCH.matches ? 'Pull up to flip' : 'Keep scrolling to flip'),
+  wheel: () => 'Keep scrolling',
+  drag: () => 'Keep pulling',
+  armed: () => 'Let go to flip',
+};
 
 /**
  * page: the element holding the case study on screen.
  * canPull(): false while the page is busy with something else.
  * next(): a key for the page that comes next (its slug).
+ * label(): { from, n, title }: this page's number, and the next one's number and title.
  * fill(face): put the next page's HTML in `face`. May be async; false = no page.
  * onFlip(): the flip is on. Returns the AbortSignal that can stop it.
  * onLand(): the next page is in `page`. Update the address, title and focus.
  */
-export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
+export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLand }) {
   const root = document.documentElement;
   let mode = 'rest';        // rest | pull (following the reader) | flip (on its own)
   let turn = 0;             // 0 = this page, 1 = the next one
@@ -57,7 +74,7 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
   // ------------------------------------------------------------ the drum
   function draw(value) {
     turn = value;
-    const { h, r } = box;
+    const { h, r } = box;    // h: from the top of the screen to the hinge
     const pose = (deg) => `perspective(${h * LENS}px) translateZ(${-r}px) rotateX(${deg}deg) translateZ(${r}px)`;
     const shade = (deg) => String(SHADE * Math.sin(Math.min(90, Math.abs(deg)) * Math.PI / 180));
     const away = STEP * value;
@@ -65,20 +82,42 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     page.style.setProperty('--shade', shade(away));
     face.style.transform = pose(away - STEP);
     face.style.setProperty('--shade', shade(away - STEP));
+    // The next page's text comes up as it turns to face us. Its number, title
+    // and back button wait: the tag stands in for them until the page is on its way.
+    face.style.setProperty('--show', String(clamp((value - 0.04) / 0.16)));
+    face.style.setProperty('--show-bar', String(clamp((value - 0.5) / 0.3)));
+    // The tag rides on the hinge.
+    const a = away * Math.PI / 180;
+    const y = h / 2 * Math.cos(a) - r * Math.sin(a);
+    const z = h / 2 * Math.sin(a) + r * Math.cos(a) - r;
+    tag.style.transform = `translateY(${h / 2 + y * h * LENS / (h * LENS - z)}px)`;
+    const handover = mode === 'flip' ? clamp((value - 0.2) / 0.25) : 0;
+    tag.style.opacity = String(1 - handover);
+    face.style.setProperty('--show-title', String(handover));
+  }
+
+  /* The outline of the next page, `size` px of it below the hinge. Drawn on
+     the peek, so the real face can take its place without a jump. */
+  function outline(h, size) {
+    const a = STEP * Math.PI / 180;
+    const lens = h * LENS;
+    const along = size * lens / (lens * Math.cos(a) - (h / 2 + size) * Math.sin(a));
+    const side = 50 * (1 - lens / (lens + along * Math.sin(a)));
+    return `polygon(0 0, 100% 0, ${100 - side}% 100%, ${side}% 100%)`;
   }
 
   function lift() {
     const at = page.getBoundingClientRect();
-    const h = innerHeight;
+    // The two pages meet where the peek begins, or below the screen if it is out of sight.
+    const h = Math.min(innerHeight, peek?.isConnected ? peek.getBoundingClientRect().top : innerHeight);
     box = { h, r: h / 2 / Math.tan(STEP / 2 * Math.PI / 180) };
-    // Room kept below the page (for a fixed menu, say) turns with it, so the two faces still meet.
-    const gap = Math.max(0, h - at.bottom);
-    if (gap) { page.style.minHeight = `${at.height + gap}px`; page.style.marginBottom = `${-gap}px`; }
-    // Only the part on screen turns, around the middle of the screen.
+    // Only the part on screen turns, around the middle of what shows.
     page.style.clipPath = `inset(${Math.max(0, -at.top)}px 0 ${Math.max(0, at.bottom - h)}px)`;
     page.style.transformOrigin = `50% ${h / 2 - at.top}px`;
-    face.style.height = `${h * SPARE}px`;
+    face.style.height = `${innerHeight * SPARE}px`;
     face.style.transformOrigin = `50% ${h / 2}px`;
+    say('rest', 0);
+    page.after(tag);
     root.dataset.flipping = '';
   }
 
@@ -89,20 +128,78 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     clearTimeout(restTimer);
     mode = 'rest';
     turn = target = pulled = 0;
+    tag.remove();
     delete root.dataset.flipping;
-    for (const p of ['transform', 'clip-path', 'transform-origin', 'min-height', 'margin-bottom', '--shade']) page.style.removeProperty(p);
+    for (const p of ['transform', 'clip-path', 'transform-origin', '--shade']) page.style.removeProperty(p);
+  }
+
+  // ------------------------------------------------------ peek and tag
+  let peek = null;                       // in the page, below the foot
+  const tag = document.createElement('div');   // the same label, riding on the hinge during a pull
+  tag.className = 'next-tag';
+  tag.setAttribute('aria-hidden', 'true');
+  tag.addEventListener('click', () => flip());
+
+  const labelHTML = () => {
+    const { from, n, title } = label();
+    return `<span class="peek-row">
+      <span class="peek-window"><span class="peek-strip"><span>${from}</span><span>${n}</span></span></span>
+      <span class="peek-text"><span class="peek-title">${title}</span><span class="peek-say">${words.rest()}</span></span>
+    </span>`;
+  };
+
+  /** What the tag says, and how far its number has rolled (0 to 1). */
+  function say(what, progress) {
+    const armed = what === 'armed';
+    if (tag.dataset.say !== what) {
+      tag.dataset.say = what;
+      tag.querySelector('.peek-say').textContent = words[what]();
+    }
+    // It only gets home with a click, once the page is ready to go.
+    tag.style.setProperty('--roll', String(armed ? 1 : clamp(progress) * 0.65));
+  }
+
+  function addPeek() {
+    peek = document.createElement('button');
+    peek.type = 'button';
+    peek.className = 'next-peek';
+    peek.innerHTML = `<span class="peek-face">${labelHTML()}</span>`;
+    const { n, title } = label();
+    peek.setAttribute('aria-label', `Flip to ${n}, ${title}`);
+    peek.addEventListener('click', () => flip());
+    page.append(peek);
+    tag.innerHTML = labelHTML();
+    delete tag.dataset.say;
+    sizePeek();
+  }
+
+  function sizePeek() {
+    if (!peek?.isConnected) return;
+    // Room the page leaves for a fixed menu: the next page runs on behind it.
+    const under = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+    peek.style.height = `${PEEK + under}px`;
+    peek.style.marginBottom = `${-under}px`;
+    peek.firstElementChild.style.clipPath = outline(innerHeight - PEEK - under, PEEK + under);
+    peek.style.setProperty('--shade', String(SHADE * Math.sin(STEP * Math.PI / 180)));
+  }
+
+  /* The first time a visitor stops at the foot, the page lifts a little and
+     settles back. Once a session: after that they know. */
+  let nudgeTimer = 0;
+  const nudged = () => { try { return sessionStorage.getItem(NUDGE_KEY); } catch { return true; } };
+  function planNudge() {
+    clearTimeout(nudgeTimer);
+    if (nudged() || !atFoot()) return;
+    nudgeTimer = setTimeout(() => {
+      if (mode !== 'rest' || drag || !canPull() || !atFoot() || zoomed() || document.hidden) return;
+      pull(NUDGE, 9);
+      if (mode !== 'pull') return;       // the next page is not ready yet
+      try { sessionStorage.setItem(NUDGE_KEY, '1'); } catch { /* private mode */ }
+      restTimer = setTimeout(letGo, 380);
+    }, NUDGE_AFTER);
   }
 
   // ------------------------------------------------------- the next page
-  function addHint(el) {
-    const foot = el.querySelector('.cs-foot');
-    if (!foot || foot.querySelector('.cs-more')) return;
-    const p = document.createElement('p');
-    p.className = 'mono cs-more';
-    p.textContent = HINT;
-    foot.append(p);
-  }
-
   /* Built when the foot comes near, so its pictures have loaded by the time
      it turns into view. */
   function prepare() {
@@ -115,7 +212,6 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     const mine = ready = { key };
     mine.done = Promise.resolve(fill(el)).catch(() => false).then((ok) => {
       if (ok === false) { if (ready === mine) ready = null; return false; }
-      addHint(el);
       // Shown by wireShow() once the page has landed. Shown now, so nothing jumps then.
       el.querySelector('.reel-bar')?.removeAttribute('hidden');
       // The back button sits outside the page, at its top: the face brings its own.
@@ -125,6 +221,7 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
         el.prepend(bar);
       }
       mine.ok = ready === mine;
+      planNudge();
       return mine.ok;
     });
     page.after(el);
@@ -136,9 +233,9 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     listen(e.isIntersecting);
   }, { rootMargin: '600px 0px' });
 
-  /** A new case study is in `page`: add the hint, and wait for its foot. */
+  /** A new case study is in `page`: add the peek, and wait for its foot. */
   function watch() {
-    addHint(page);
+    addPeek();
     near.disconnect();
     const foot = page.querySelector('.cs-foot');
     if (foot) near.observe(foot);
@@ -161,7 +258,7 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     target = to;
     grip = tight;
   }
-  function letGo() { pulled = 0; target = 0; grip = 12; }
+  function letGo() { pulled = 0; target = 0; grip = 12; if (mode === 'pull') say('rest', 0); }
 
   /** Roll to the next page, from wherever the pull has got to. */
   async function flip() {
@@ -173,6 +270,7 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     stopTick = null;
     clearTimeout(restTimer);
     mode = 'flip';
+    say('armed');
     const signal = onFlip();
     signal.addEventListener('abort', reset, { once: true });
     const over = 1 + OVERSHOOT;
@@ -224,6 +322,7 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     pulled = Math.max(0, pulled + dy);
     if (pulled >= WHEEL_PULL) { flip(); return; }
     pull(WHEEL_TURN * pulled / WHEEL_PULL, 18);
+    if (mode === 'pull') say('wheel', pulled / WHEEL_PULL);
     clearTimeout(restTimer);
     restTimer = setTimeout(letGo, WHEEL_REST);
   }
@@ -236,7 +335,7 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     drag = null;
     if (e.touches.length !== 1 || !canPull() || !atFoot() || zoomed()) return;
     const { clientX: x, clientY: y } = e.touches[0];
-    drag = { x, y, on: null, up: 0, speed: 0, at: e.timeStamp };
+    drag = { x, y, on: null, up: 0, speed: 0, at: e.timeStamp, tap: Boolean(e.target.closest?.('.next-peek, .next-tag')) };
   }
   function onTouchMove(e) {
     if (mode === 'flip') { if (e.cancelable) e.preventDefault(); return; }
@@ -251,14 +350,17 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
     drag.speed = lerp(drag.speed, (up - drag.up) / ms, 0.5);
     drag.up = up;
     drag.at = e.timeStamp;
-    pull(clamp(up / innerHeight, 0, 0.9), 40);
+    clearTimeout(restTimer);                                   // a nudge may be on its way back
+    const armed = up > innerHeight * DRAG_PULL;
+    pull(clamp(up / innerHeight + (armed ? CLICK : 0), 0, 0.9), 40);
+    if (mode === 'pull') say(armed ? 'armed' : 'drag', up / (innerHeight * DRAG_PULL));
   }
   function onTouchEnd(e) {
     if (!drag?.on || mode === 'flip') { drag = null; return; }
-    const { up, speed, at } = drag;
+    const { up, speed, at, tap } = drag;
     drag = null;
     const flicked = up > 30 && speed > FLICK && e.timeStamp - at < 80;
-    if (e.type === 'touchend' && (up > innerHeight * DRAG_PULL || flicked)) flip();
+    if (e.type === 'touchend' && (up > innerHeight * DRAG_PULL || flicked || (tap && up < 8))) flip();
     else letGo();
   }
 
@@ -284,8 +386,8 @@ export function createReelFlip({ page, canPull, next, fill, onFlip, onLand }) {
 
   /** Something else wants the page: end a pull. A flip ends through its signal. */
   function drop() { if (mode === 'pull') reset(); }
-  addEventListener('resize', drop);
-  addEventListener('scroll', () => { if (!atFoot()) drop(); }, { passive: true });
+  addEventListener('resize', () => { drop(); sizePeek(); });
+  addEventListener('scroll', () => { if (!atFoot()) drop(); planNudge(); }, { passive: true });
 
   return { watch, flip, drop, get turning() { return mode === 'flip'; } };
 }

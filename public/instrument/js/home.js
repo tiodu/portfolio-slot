@@ -404,6 +404,7 @@ const reelFlip = reduced ? null : createReelFlip({
   page: els.caseView,
   canPull: () => fsm.is('caseStudy'),
   next: () => studies[nextIndex()].slug,
+  label: () => ({ from: studies[current].n, n: studies[nextIndex()].n, title: studies[nextIndex()].title }),
   fill: (face) => { face.innerHTML = renderCase(nextIndex(), { wire: false }); },
   onFlip: () => { const signal = begin(); fsm.send('NAVIGATE'); return signal; },
   onLand: () => {
