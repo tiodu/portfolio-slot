@@ -57,8 +57,8 @@ export const pages = [
   {
     id: "resources",
     file: "resources.html",
-    title: `Resources, ${person.name}`,
+    title: `Links, ${person.name}`,
     description: "Links Eduardo de Souza keeps coming back to: agent skills, portfolios and tools.",
-    card: { title: "Resources", note: "Links I keep coming back to", look: "night" },
+    card: { title: "Links", note: "The ones I keep coming back to", look: "night" },
   },
 ];

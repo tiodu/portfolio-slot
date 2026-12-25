@@ -52,7 +52,7 @@ export default function GlobalNotFound() {
               <li><a href="/instrument/home.html">Back to the machine</a></li>
               <li><a href="/instrument/home.html#work">All work</a></li>
               <li><a href="/instrument/skills.html">Skills</a></li>
-              <li><a href="/instrument/resources.html">Resources</a></li>
+              <li><a href="/instrument/resources.html">Links</a></li>
             </ul>
           </main>
         </div>
