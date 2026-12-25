@@ -14,8 +14,8 @@
   --glass-body: linear-gradient(180deg, rgba(250, 251, 253, 0.62), rgba(232, 235, 240, 0.5));
   --glass-solid: #f3f4f6;
   --glass-shine: rgba(255, 255, 255, 1);
-  --glass-line: rgba(20, 24, 32, 0.14);
-  --glass-inner: inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.6), inset 0 -10px 14px -10px rgba(30, 40, 60, 0.22), inset 0 10px 14px -10px rgba(255, 255, 255, 0.9);
+  --glass-line: rgba(20, 24, 32, 0.1);
+  --glass-inner: inset 0 0.5px 0.5px rgba(255, 255, 255, 0.9), inset 0 -10px 16px -12px rgba(30, 40, 60, 0.2), inset 0 10px 14px -10px rgba(255, 255, 255, 0.9);
   --glass-drop: 0 1px 2px rgba(20, 24, 32, 0.1), 0 14px 34px -8px rgba(20, 24, 32, 0.28);
   --lens-rest: rgba(30, 36, 48, 0.1);
   --lens-body: rgba(255, 255, 255, 0.28);
@@ -25,14 +25,14 @@
   --glass-solid: #2a2a28;
   --glass-shine: rgba(255, 255, 255, 0.5);
   --glass-line: rgba(0, 0, 0, 0.55);
-  --glass-inner: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -10px 14px -10px rgba(0, 0, 0, 0.5), inset 0 10px 16px -12px rgba(255, 255, 255, 0.28);
+  --glass-inner: inset 0 0.5px 0.5px rgba(255, 255, 255, 0.18), inset 0 -10px 14px -10px rgba(0, 0, 0, 0.5), inset 0 10px 16px -12px rgba(255, 255, 255, 0.28);
   --glass-drop: 0 14px 34px -8px rgba(0, 0, 0, 0.7);
   --lens-rest: rgba(255, 255, 255, 0.14);
   --lens-body: rgba(255, 255, 255, 0.1);
 }
 
 /* -------------------------------------------------------------- glass
-   Body: a thin, barely blurred sheet. Edge: the thick rim, which smears and
+   Body: a thin, barely blurred sheet. Edge: a narrow rim, which smears and
    lifts the colour behind it. Light: a hairline, bright where the light
    lands and again on the far side where it leaves. */
 .glass, .glass-edge, .glass-light { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
@@ -42,13 +42,13 @@
   box-shadow: 0 0 0 0.5px var(--glass-line), var(--glass-inner), var(--glass-drop);
 }
 .glass-edge {
-  padding: 5px;
-  -webkit-backdrop-filter: blur(7px) saturate(2.4) brightness(1.07); backdrop-filter: blur(7px) saturate(2.4) brightness(1.07);
+  padding: 2.5px;
+  -webkit-backdrop-filter: blur(6px) saturate(2.1) brightness(1.04); backdrop-filter: blur(6px) saturate(2.1) brightness(1.04);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .glass-light {
-  padding: 1.25px;
+  padding: 0.75px;
   background: conic-gradient(from calc(var(--light) + 135deg), var(--glass-shine), transparent 17%, transparent 36%, var(--glass-shine) 50%, transparent 66%, transparent 84%, var(--glass-shine));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -93,7 +93,7 @@
 /* Its rim splits the light a little: a trace of blue on one side, warm on the other. */
 .bn-lens-light {
   opacity: var(--lift, 0);
-  box-shadow: inset 0 2px 3px var(--glass-shine), inset 0 -1.5px 2px var(--glass-shine), inset 5px 0 9px -5px rgba(70, 150, 255, 0.6), inset -5px 0 9px -5px rgba(255, 120, 60, 0.55), inset 0 -9px 12px -9px rgba(20, 24, 32, 0.35);
+  box-shadow: inset 0 1px 1.5px var(--glass-shine), inset 0 -0.75px 1px var(--glass-shine), inset 5px 0 9px -5px rgba(70, 150, 255, 0.6), inset -5px 0 9px -5px rgba(255, 120, 60, 0.55), inset 0 -9px 12px -9px rgba(20, 24, 32, 0.35);
 }
 /* The tab you are on sits under the lens, so the lens shows its focus ring. */
 .bottom-nav:has(.bn-tab[aria-current]:focus-visible) .bn-lens { outline: 2px solid var(--ink); outline-offset: -2px; }

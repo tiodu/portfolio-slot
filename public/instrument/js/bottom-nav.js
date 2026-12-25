@@ -21,7 +21,7 @@
     { id: 'work', label: 'Work', href: 'home.html#work', icon: '<path d="M2.75 6.5h14.5v10H2.75zM7 6.5V4h6v2.5M2.75 11h14.5"/>' },
     { id: 'about', label: 'About', href: 'about.html', icon: '<circle cx="10" cy="6.75" r="3.5"/><path d="M3.5 17.25c.4-3.4 3-5.25 6.5-5.25s6.1 1.85 6.5 5.25"/>' },
     { id: 'skills', label: 'Skills', href: 'skills.html', icon: '<path d="M5.5 2.75h6l3 3v11.5h-9zM11.5 2.75v3h3M8 10h4.5M8 13h4.5"/>' },
-    { id: 'resources', label: 'Resources', href: 'resources.html', icon: '<path d="M5.5 2.75h9v14.5L10 13.5l-4.5 3.75z"/>' },
+    { id: 'resources', label: 'Links', href: 'resources.html', icon: '<path d="M5.5 2.75h9v14.5L10 13.5l-4.5 3.75z"/>' },
   ];
 
   /* A piece of glass is three layers behind the content: the body, its thick
@@ -257,7 +257,7 @@
     if (!w || was?.size === `${w}x${h}`) return;
     const id = was?.id ?? `bend-${bent.size}`;
     bent.set(el, { id, size: `${w}x${h}` });
-    const RIM = 20;   // px of bent edge
+    const RIM = 14;   // px of bent edge
     const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
     const ctx = c.getContext('2d');
     const img = ctx.createImageData(w, h);
@@ -284,7 +284,7 @@
     svg.innerHTML = `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
       <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="soft"/>
       <feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="map" preserveAspectRatio="none"/>
-      <feDisplacementMap in="soft" in2="map" scale="44" xChannelSelector="R" yChannelSelector="G"/>
+      <feDisplacementMap in="soft" in2="map" scale="32" xChannelSelector="R" yChannelSelector="G"/>
       <feColorMatrix type="saturate" values="1.6"/>
     </filter>`;
     el.style.setProperty('--bend', `url(#${id})`);
