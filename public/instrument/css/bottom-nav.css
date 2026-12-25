@@ -5,6 +5,8 @@
 :root {
   --menu-height: 3.75rem;
   --menu-inset: 0.75rem;                  /* gap to the screen edge */
+  --menu-side: 0px;                       /* room beside the pill for one round button */
+  --menu-width: min(26rem, 100vw - 2 * var(--menu-inset) - var(--menu-side));
   --menu-safe: env(safe-area-inset-bottom, 0px);
   --menu-tint: color-mix(in srgb, var(--paper) 66%, transparent);
   --menu-solid: color-mix(in srgb, var(--paper) 94%, transparent);
@@ -49,22 +51,24 @@ body:is([data-view="theatre"], [data-view="reveal"]) .bottom-nav { translate: 0 
 /* -------------------------------------------------------------- glass
    A pill of thick glass: a bent or frosted backdrop, a thin tint so the
    labels stay readable, and light on the rim from the top left. */
-.bottom-nav {
-  left: 50%; width: min(26rem, 100% - 2 * var(--menu-inset)); height: var(--menu-height); padding: 4px;
-  margin-bottom: max(var(--menu-inset), var(--menu-safe));
+.glass {
   border-radius: 999px; background: var(--menu-tint);
   -webkit-backdrop-filter: blur(10px) saturate(1.8); backdrop-filter: blur(10px) saturate(1.8);
   box-shadow: 0 0 0 0.5px var(--menu-shade), 0 10px 30px -8px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.08);
-  transform: translateX(-50%); transform-origin: 50% 100%; touch-action: none;
-  transition: transform 420ms var(--ease-lens), translate 360ms var(--ease-settle), visibility 0s;
 }
-.bottom-nav.can-bend { backdrop-filter: url(#bn-bend); }
+.glass.can-bend { backdrop-filter: var(--bend); }
 /* The rim: bright where the light lands, and again where it leaves. */
-.bottom-nav::after {
+.glass::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
   background: linear-gradient(135deg, var(--menu-shine), transparent 32%, transparent 68%, var(--menu-shine));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.bottom-nav {
+  left: calc(50% - var(--menu-side) / 2); width: var(--menu-width); height: var(--menu-height); padding: 4px;
+  margin-bottom: max(var(--menu-inset), var(--menu-safe));
+  transform: translateX(-50%); transform-origin: 50% 100%; touch-action: none;
+  transition: transform 420ms var(--ease-lens), translate 360ms var(--ease-settle), visibility 0s;
 }
 .bn-lens {
   inset-block: 4px; left: 4px; width: calc((100% - 8px) / var(--tabs)); border-radius: 999px; background: var(--menu-lens);
@@ -82,10 +86,10 @@ body:is([data-view="theatre"], [data-view="reveal"]) .bottom-nav { translate: 0 
 .is-small:not(:hover, :focus-within, .is-dragging) .bn-tab svg { transform: translateY(7px) scale(1.12); }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .bottom-nav { background: var(--menu-solid); }
+  .glass { background: var(--menu-solid); }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .bottom-nav, .bottom-nav.can-bend { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--ink-2); }
+  .glass, .glass.can-bend { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--ink-2); }
 }
 
 /* ------------------------------------------------------ between pages

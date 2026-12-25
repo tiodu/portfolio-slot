@@ -1,0 +1,122 @@
+/*
+ * The dark and light switch, three ways (js/theme-switch.js).
+ * :root[data-switch] is the one in use. :root[data-flip] is there only while
+ * the light is changing, and picks the animation.
+ *
+ * Concept: view transitions. The browser keeps a picture of the old page and
+ * lays the live new page over it. Each effect is only a way of uncovering
+ * the new one, so the page itself never has to know.
+ */
+:root { --dur-spread: 700ms; --dur-lamp: 420ms; --dur-roll: 820ms; }
+
+/* One switch at a time. Reel keeps the button in the icon bar. */
+:root:not([data-switch="spread"]) .theme-glass, :root:not([data-switch="cord"]) .cord { display: none; }
+:root:not([data-switch="reel"]) .icon-bar { display: none; }
+
+/* The whole page moves as one sheet: no part of it holds still by itself. */
+:root[data-flip] *, :root[data-flip] *::before { view-transition-name: none !important; }
+:root[data-flip]::view-transition-image-pair(root) { isolation: auto; }
+:root[data-flip]::view-transition-old(root), :root[data-flip]::view-transition-new(root) { mix-blend-mode: normal; }
+
+/* ------------------------------------------------------------- spread */
+:root[data-switch="spread"] { --menu-side: calc(var(--menu-height) + 0.5rem); }
+.theme-glass {
+  position: fixed; z-index: 45; bottom: 0; left: calc(50% + (var(--menu-width) - var(--menu-side)) / 2 + 0.5rem);
+  display: grid; place-items: center; width: var(--menu-height); height: var(--menu-height); padding: 0; border: 0;
+  margin-bottom: max(var(--menu-inset), var(--menu-safe));
+  color: var(--ink); cursor: pointer; transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent;
+  transition: transform 420ms var(--ease-lens), translate 360ms var(--ease-settle), visibility 0s;
+}
+.theme-glass:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 999px; }
+.theme-glass:active { transform: scale(0.92); }
+/* It shrinks with the pill and stays the same distance from it. */
+.bottom-nav.is-small:not(:hover, :focus-within, .is-dragging) ~ .theme-glass:not(:hover, :focus-visible) { transform: translateX(calc(var(--menu-width) * -0.1 - 0.375rem)) scale(0.8); }
+body:is([data-view="theatre"], [data-view="reveal"]) .theme-glass { translate: 0 calc(100% + 2rem); visibility: hidden; transition: translate 240ms var(--ease-standard), visibility 0s 240ms; }
+
+@keyframes spread { from { clip-path: circle(0 at var(--flip-x) var(--flip-y)); } to { clip-path: circle(calc(var(--flip-r) + 2px) at var(--flip-x) var(--flip-y)); } }
+@keyframes dim { to { filter: brightness(0.85); } }
+:root[data-flip="spread"]::view-transition-new(root) { animation: spread var(--dur-spread) cubic-bezier(0.45, 0, 0.2, 1) both; }
+:root[data-flip="spread"]::view-transition-old(root) { animation: dim var(--dur-spread) cubic-bezier(0.45, 0, 0.2, 1) both; }
+/* A bright rim rides the edge of the circle, as on the glass. */
+@keyframes rim { from { transform: scale(0); opacity: 1; } 70% { opacity: 1; } to { transform: scale(1); opacity: 0; } }
+:root[data-flip="spread"] body::after {
+  content: ""; position: fixed; z-index: 90; pointer-events: none; border-radius: 50%;
+  left: calc(var(--flip-x) - var(--flip-r)); top: calc(var(--flip-y) - var(--flip-r)); width: calc(2 * var(--flip-r)); height: calc(2 * var(--flip-r));
+  background: radial-gradient(closest-side, transparent 90%, rgba(255, 255, 255, 0.1) 95%, rgba(255, 255, 255, 0.7) 99%, rgba(255, 255, 255, 0.2) 100%, transparent);
+  animation: rim var(--dur-spread) cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+:root[data-flip="spread"][data-flip-to="light"] body::after { background: radial-gradient(closest-side, transparent 92%, rgba(20, 20, 20, 0.05) 96%, rgba(20, 20, 20, 0.2) 99%, transparent); }
+
+/* --------------------------------------------------------------- cord
+   A bead chain from above the page, ending where the old button was. */
+.cord {
+  position: absolute; z-index: 44; top: 0; right: max(var(--col-pad), (100% - var(--column)) / 2);
+  width: 44px; height: 6.25rem; margin-right: -14px; padding: 0; border: 0; background: none; color: var(--ink-2);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% -12rem;
+}
+.cord:active { cursor: grabbing; }
+.cord:focus-visible { outline: none; }
+.cord:focus-visible .cord-end { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* The chain starts far above the page, so a pull never shows its top. */
+.cord-chain {
+  position: absolute; left: 50%; top: -12rem; bottom: 20px; width: 4px; margin-left: -2px;
+  background: radial-gradient(circle at 50% 50%, currentColor 1.35px, transparent 1.75px) 0 100% / 4px 5px repeat-y;
+}
+.cord-end {
+  position: absolute; left: 50%; bottom: 4px; width: 12px; height: 18px; margin-left: -6px; border-radius: 5px 5px 7px 7px;
+  background: linear-gradient(90deg, #8d8a83, #f4f2ec 38%, #c9c5bb 60%, #7d7a73);
+  box-shadow: 0 0 0 0.5px rgba(20, 20, 20, 0.35), 0 3px 6px rgba(0, 0, 0, 0.25);
+}
+body:is([data-view="theatre"], [data-view="reveal"]) .cord { visibility: hidden; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  @keyframes cord-nudge { 30% { rotate: 1.4deg; } 65% { rotate: -0.7deg; } }
+  .cord:hover:not(:active) { animation: cord-nudge 700ms ease-in-out; }
+}
+/* On: the tube catches with one dip, then holds. Off: dark closes in from the edges. */
+@keyframes lamp-on { 0% { opacity: 0; } 18% { opacity: 0.75; } 34% { opacity: 0.35; } 100% { opacity: 1; } }
+@keyframes lamp-off { from { opacity: 0; } 45% { opacity: 0.9; } to { opacity: 1; } }
+:root[data-flip="cord"]::view-transition-old(root) { animation: none; opacity: 1; }
+:root[data-flip="cord"]::view-transition-new(root) { animation: lamp-off 260ms ease-out both; }
+:root[data-flip="cord"][data-flip-to="light"]::view-transition-new(root) { animation: lamp-on var(--dur-lamp) linear both; }
+
+/* The cord is its own layer, so there is only ever one of it, still swinging. */
+:root[data-flip="cord"] .cord { view-transition-name: cord !important; }
+::view-transition-group(cord), ::view-transition-new(cord) { animation: none; }
+::view-transition-old(cord) { display: none; }
+
+/* --------------------------------------------------------------- reel
+   Two faces of a drum: the old page rolls down and away, the new one comes
+   over the top, goes a little past, and settles. */
+:root[data-flip="reel"]::view-transition { background: #0d0d0e; }
+@keyframes roll-out {
+  from { transform: perspective(120vh) translateY(0) rotateX(0); filter: brightness(1); }
+  to { transform: perspective(120vh) translateY(100%) rotateX(-55deg); filter: brightness(0.25); }
+}
+@keyframes roll-in {
+  0% { transform: perspective(120vh) translateY(-100%) rotateX(55deg); filter: brightness(0.25); }
+  72% { transform: perspective(120vh) translateY(2.2%) rotateX(-1.5deg); filter: brightness(1); }
+  88% { transform: perspective(120vh) translateY(-0.5%) rotateX(0.3deg); }
+  100% { transform: perspective(120vh) translateY(0) rotateX(0); filter: brightness(1); }
+}
+:root[data-flip="reel"]::view-transition-old(root) { transform-origin: 50% 0; animation: roll-out calc(var(--dur-roll) * 0.66) cubic-bezier(0.5, 0, 0.6, 1) both; }
+:root[data-flip="reel"]::view-transition-new(root) { transform-origin: 50% 100%; animation: roll-in var(--dur-roll) cubic-bezier(0.4, 0, 0.3, 1) both; }
+
+/* No room for five labels beside the button on the smallest phones. */
+@media (max-width: 359px) {
+  :root[data-switch="spread"] .bn-label { font-size: 0.5625rem; }
+}
+@media (prefers-reduced-motion: reduce) { .theme-glass { transition: none; } }
+@media print { .theme-glass, .cord, .switch-test { display: none; } }
+
+/* ----------------------------------------------------- TEST: the pill */
+.switch-test {
+  position: fixed; z-index: 55; top: 6px; left: 6px; display: flex; padding: 2px;
+  border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 0.6875rem / 1 var(--font-helvetica);
+}
+.switch-test button { position: relative; min-height: 24px; padding: 0 0.6rem; border: 0; border-radius: 999px; background: none; cursor: pointer; opacity: 0.75; }
+.switch-test button::before { content: ""; position: absolute; inset: -8px 0 -12px; }
+.switch-test button[aria-pressed="true"] { background: var(--paper); color: var(--ink); opacity: 1; }
+.switch-test button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; opacity: 1; }
+body:not([data-view="home"], [data-page]) .switch-test { top: 68px; }
+body:is([data-view="theatre"], [data-view="reveal"]) .switch-test { visibility: hidden; }

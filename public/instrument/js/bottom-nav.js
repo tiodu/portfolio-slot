@@ -25,7 +25,7 @@
   ];
 
   const nav = document.createElement('nav');
-  nav.className = 'bottom-nav';
+  nav.className = 'bottom-nav glass';
   nav.setAttribute('aria-label', 'Main menu');
   nav.style.setProperty('--tabs', tabs.length);
   nav.innerHTML = `<span class="bn-lens" aria-hidden="true"></span><ul class="bn-tabs">${tabs.map((t) => `
@@ -120,12 +120,13 @@
      Only Chromium can use an SVG filter as a backdrop; Safari and Firefox
      keep the frosted version in the CSS, which has the same shape and light. */
   const canBend = !!navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium');
-  let bentFor = '';
-  function refract() {
-    if (!canBend) return;
-    const w = nav.offsetWidth, h = nav.offsetHeight;
-    if (!w || bentFor === `${w}x${h}`) return;
-    bentFor = `${w}x${h}`;
+  const bent = new Map();   // element -> { id, size }
+  function refract(el) {
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const was = bent.get(el);
+    if (!w || was?.size === `${w}x${h}`) return;
+    const id = was?.id ?? `bend-${bent.size}`;
+    bent.set(el, { id, size: `${w}x${h}` });
     const RIM = 20;   // px of bent edge
     const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
     const ctx = c.getContext('2d');
@@ -145,26 +146,32 @@
       }
     }
     ctx.putImageData(img, 0, 0);
-    let svg = document.getElementById('bn-optics');
+    let svg = document.getElementById(`${id}-svg`);
     if (!svg) {
-      nav.insertAdjacentHTML('afterend', '<svg id="bn-optics" width="0" height="0" aria-hidden="true"></svg>');
-      svg = document.getElementById('bn-optics');
+      nav.insertAdjacentHTML('afterend', `<svg id="${id}-svg" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>`);
+      svg = document.getElementById(`${id}-svg`);
     }
-    svg.innerHTML = `<filter id="bn-bend" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    svg.innerHTML = `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
       <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="soft"/>
       <feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="map" preserveAspectRatio="none"/>
       <feDisplacementMap in="soft" in2="map" scale="44" xChannelSelector="R" yChannelSelector="G"/>
       <feColorMatrix type="saturate" values="1.6"/>
     </filter>`;
-    nav.classList.add('can-bend');
+    el.style.setProperty('--bend', `url(#${id})`);
+    el.classList.add('can-bend');
   }
+  /** Make el a piece of the same glass, and keep its rim right when it changes size. */
+  window.bendGlass = (el) => {
+    if (!canBend) return;
+    refract(el);
+    new ResizeObserver(() => refract(el)).observe(el);
+  };
 
   // -------------------------------------------------------------------- boot
   root.dataset.menu = '';
   document.currentScript.after(nav);
-  refract();
+  window.bendGlass(nav);
   mark();
-  new ResizeObserver(refract).observe(nav);
   addEventListener('DOMContentLoaded', mark);
   addEventListener('load', onScroll);
   if (onHomePage) {
