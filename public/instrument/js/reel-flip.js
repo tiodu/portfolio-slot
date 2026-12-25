@@ -3,9 +3,10 @@
  * page rolls up like a slot machine reel, to land on the next one. Used by
  * home.html (home.js) and the plain work/<slug>.html pages (case-page.js).
  *
- * Concept: direct manipulation with a detent. The scroll turns the reel
- * itself, a little at a time, and lets go like a spring. Only past a
- * threshold does it become an animation that finishes on its own.
+ * Concept: direct manipulation with a detent. The pull moves the page itself:
+ * it lifts on elastic, and a colour fills the strip below it like a loading
+ * bar. Let go early and it springs back. Only with the bar full does it
+ * become an animation that finishes on its own.
  *
  * Geometry: two flat faces on a drum as tall as the screen allows, hinged
  * where they meet. The page on screen is one face, turned in place (never
@@ -14,12 +15,11 @@
  * A pull has to start at the foot. The tail of the scroll that got the
  * reader there never counts, or a fast flick would skip the ending.
  *
- * What tells the reader it is there: the next page already shows a sliver
- * below this one (the peek, a real button). While they pull, the number in
- * its little window rolls like a reel and clicks home once they can let go.
+ * What tells the reader it is there: the strip already shows below the foot
+ * (the peek, a real button), with a number that rolls to the next one.
  *
  * Under reduced motion nobody should create one: the button or link in the
- * foot does the same job.
+ * foot, hidden while there is a peek, does the same job.
  */
 import { addTick, tween, clamp, lerp } from './motion.js';
 import { dur, easeFn } from './tokens.js';
@@ -30,18 +30,18 @@ const OVERSHOOT = 0.045;    // of a step, past the stop, like the reels
 const SPARE = 1.15;         // the next face is taller than the screen, so the overshoot shows more page, not a gap
 const SHADE = 0.42;         // how dark a face gets as it turns away
 
-const WHEEL_PULL = 300;     // px of wheel to let go of the page: three mouse notches
-const WHEEL_TURN = 0.2;     // how far the page has turned by then
+const WHEEL_PULL = 300;     // px of wheel that fill the bar: three mouse notches
 const WHEEL_REST = 320;     // ms without a wheel event before it springs back
 const WHEEL_GAP = 150;      // ms of quiet that separate two scrolls
-const DRAG_PULL = 0.2;      // of the screen, dragged by a finger
+const DRAG_PULL = 0.2;      // of the screen, dragged by a finger, that fills it
 const FLICK = 0.5;          // px per ms
+const ELASTIC = 0.55;       // how much of a pull the page gives way to, less and less as it goes on
 
-const PEEK = 76;            // px of the next page on show at the foot
-const NUDGE = 0.07;         // how far the page lifts, once, to say it can
+const PEEK = 76;            // px of the strip on show at the foot (.peek-row in css/reel-flip.css)
+const NUDGE = 0.2;          // how much of a pull the page makes by itself, once, to say it can
 const NUDGE_AFTER = 450;    // ms of standing still at the foot
 const NUDGE_KEY = 'site.flipNudge';
-const CLICK = 0.025;        // the small jump when the page is ready to go
+const CLICK = 0.08;         // the small jump when the bar is full
 
 const TOUCH = matchMedia('(pointer: coarse)');
 const words = {
@@ -63,7 +63,7 @@ const words = {
 export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLand }) {
   const root = document.documentElement;
   let mode = 'rest';        // rest | pull (following the reader) | flip (on its own)
-  let turn = 0;             // 0 = this page, 1 = the next one
+  let pullNow = 0;          // how far the page is pulled: 1 = the bar is full
   let target = 0;
   let grip = 18;            // how tightly the page follows
   let stopTick = null;
@@ -72,53 +72,54 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
   let ready = null;         // { key, done } for the page waiting in `face`
 
   // ------------------------------------------------------------ the drum
-  function draw(value) {
-    turn = value;
-    const { h, r } = box;    // h: from the top of the screen to the hinge
-    const pose = (deg) => `perspective(${h * LENS}px) translateZ(${-r}px) rotateX(${deg}deg) translateZ(${r}px)`;
-    const shade = (deg) => String(SHADE * Math.sin(Math.min(90, Math.abs(deg)) * Math.PI / 180));
+  /* While pulling, the page only slides up. */
+  function drawPull(value) {
+    pullNow = value;
+    const x = value * box.need * ELASTIC / innerHeight;
+    box.up = innerHeight * (1 - 1 / (1 + x));                  // the rubber band curve iOS scrolls with
+    page.style.transform = `translateY(${-box.up}px)`;
+    strip.style.transform = tag.style.transform = `translateY(${box.h - box.up}px)`;
+    strip.style.setProperty('--fill', String(clamp(value)));
+  }
+
+  function drawTurn(value) {
+    const { h, r } = box;    // h: from the top of the screen to where the pages meet
+    const up = box.up * (1 - clamp(value));                    // what the pull lifted settles as the drum turns
+    const pose = (deg) => `translateY(${-up}px) perspective(${h * LENS}px) translateZ(${-r}px) rotateX(${deg}deg) translateZ(${r}px)`;
+    const shade = (deg) => SHADE * Math.sin(Math.min(90, Math.abs(deg)) * Math.PI / 180);
     const away = STEP * value;
+    // The next page starts as the full bar, and its own paper comes through as it turns.
+    const paper = clamp((value - 0.1) / 0.35);
     page.style.transform = pose(away);
-    page.style.setProperty('--shade', shade(away));
+    page.style.setProperty('--shade', String(shade(away)));
     face.style.transform = pose(away - STEP);
-    face.style.setProperty('--shade', shade(away - STEP));
-    // The next page's text comes up as it turns to face us. Its number, title
-    // and back button wait: the tag stands in for them until the page is on its way.
-    face.style.setProperty('--show', String(clamp((value - 0.04) / 0.16)));
-    face.style.setProperty('--show-bar', String(clamp((value - 0.5) / 0.3)));
-    // The tag rides on the hinge.
+    face.style.setProperty('--shade', String(shade(away - STEP) * paper));
+    face.style.setProperty('--cover', String(1 - paper));
+    // The strip and its label ride on the hinge, and make way.
     const a = away * Math.PI / 180;
     const y = h / 2 * Math.cos(a) - r * Math.sin(a);
     const z = h / 2 * Math.sin(a) + r * Math.cos(a) - r;
-    tag.style.transform = `translateY(${h / 2 + y * h * LENS / (h * LENS - z)}px)`;
-    const handover = mode === 'flip' ? clamp((value - 0.2) / 0.25) : 0;
-    tag.style.opacity = String(1 - handover);
-    face.style.setProperty('--show-title', String(handover));
-  }
-
-  /* The outline of the next page, `size` px of it below the hinge. Drawn on
-     the peek, so the real face can take its place without a jump. */
-  function outline(h, size) {
-    const a = STEP * Math.PI / 180;
-    const lens = h * LENS;
-    const along = size * lens / (lens * Math.cos(a) - (h / 2 + size) * Math.sin(a));
-    const side = 50 * (1 - lens / (lens + along * Math.sin(a)));
-    return `polygon(0 0, 100% 0, ${100 - side}% 100%, ${side}% 100%)`;
+    strip.style.transform = tag.style.transform = `translateY(${h / 2 + y * h * LENS / (h * LENS - z) - up}px)`;
+    strip.style.opacity = String(1 - clamp(value / 0.3));
+    tag.style.opacity = String(1 - clamp(value / 0.2));
   }
 
   function lift() {
     const at = page.getBoundingClientRect();
     // The two pages meet where the peek begins, or below the screen if it is out of sight.
     const h = Math.min(innerHeight, peek?.isConnected ? peek.getBoundingClientRect().top : innerHeight);
-    box = { h, r: h / 2 / Math.tan(STEP / 2 * Math.PI / 180) };
-    // Only the part on screen turns, around the middle of what shows.
+    box = { h, r: h / 2 / Math.tan(STEP / 2 * Math.PI / 180), need: innerHeight * DRAG_PULL, up: 0 };
+    // Only the part on screen moves, and turns around the middle of what shows.
     page.style.clipPath = `inset(${Math.max(0, -at.top)}px 0 ${Math.max(0, at.bottom - h)}px)`;
     page.style.transformOrigin = `50% ${h / 2 - at.top}px`;
     face.style.height = `${innerHeight * SPARE}px`;
     face.style.transformOrigin = `50% ${h / 2}px`;
+    strip.style.opacity = tag.style.opacity = '';
     say('rest', 0);
-    page.after(tag);
-    root.dataset.flipping = '';
+    page.after(strip);                   // under the next page
+    face.after(tag);                     // and the label over it
+    root.dataset.flipping = 'pull';
+    drawPull(0);
   }
 
   /* Flat again, on this page. Safe to call at any time. */
@@ -127,7 +128,8 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
     stopTick = null;
     clearTimeout(restTimer);
     mode = 'rest';
-    turn = target = pulled = 0;
+    pullNow = target = pulled = 0;
+    strip.remove();
     tag.remove();
     delete root.dataset.flipping;
     for (const p of ['transform', 'clip-path', 'transform-origin', '--shade']) page.style.removeProperty(p);
@@ -135,7 +137,9 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
 
   // ------------------------------------------------------ peek and tag
   let peek = null;                       // in the page, below the foot
-  const tag = document.createElement('div');   // the same label, riding on the hinge during a pull
+  const strip = document.createElement('div'); // the same strip while the page moves, with its bar
+  strip.className = 'next-strip';
+  const tag = document.createElement('div');   // and the same label
   tag.className = 'next-tag';
   tag.setAttribute('aria-hidden', 'true');
   tag.addEventListener('click', () => flip());
@@ -155,7 +159,7 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
       tag.dataset.say = what;
       tag.querySelector('.peek-say').textContent = words[what]();
     }
-    // It only gets home with a click, once the page is ready to go.
+    // It only gets home with a click, once the bar is full.
     tag.style.setProperty('--roll', String(armed ? 1 : clamp(progress) * 0.65));
   }
 
@@ -163,11 +167,13 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
     peek = document.createElement('button');
     peek.type = 'button';
     peek.className = 'next-peek';
-    peek.innerHTML = `<span class="peek-face">${labelHTML()}</span>`;
+    peek.innerHTML = labelHTML();
     const { n, title } = label();
     peek.setAttribute('aria-label', `Flip to ${n}, ${title}`);
     peek.addEventListener('click', () => flip());
     page.append(peek);
+    const all = page.querySelector('.cs-all');
+    if (all) all.textContent = 'See all work';        // the button it was the "or" to is hidden
     tag.innerHTML = labelHTML();
     delete tag.dataset.say;
     sizePeek();
@@ -179,8 +185,6 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
     const under = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     peek.style.height = `${PEEK + under}px`;
     peek.style.marginBottom = `${-under}px`;
-    peek.firstElementChild.style.clipPath = outline(innerHeight - PEEK - under, PEEK + under);
-    peek.style.setProperty('--shade', String(SHADE * Math.sin(STEP * Math.PI / 180)));
   }
 
   /* The first time a visitor stops at the foot, the page lifts a little and
@@ -251,8 +255,8 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
       mode = 'pull';
       lift();
       stopTick = addTick((dt) => {
-        draw(lerp(turn, target, 1 - Math.exp(-dt * grip)));
-        if (target === 0 && turn < 0.0005) reset();
+        drawPull(lerp(pullNow, target, 1 - Math.exp(-dt * grip)));
+        if (target === 0 && pullNow < 0.002) reset();
       });
     }
     target = to;
@@ -264,7 +268,7 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
   async function flip() {
     if (mode === 'flip' || !canPull()) return false;
     if (!(await prepare()) || mode === 'flip' || !canPull()) return false;
-    const from = turn;
+    const from = pullNow;
     if (mode === 'rest') lift();
     stopTick?.();
     stopTick = null;
@@ -274,8 +278,11 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
     const signal = onFlip();
     signal.addEventListener('abort', reset, { once: true });
     const over = 1 + OVERSHOOT;
-    await tween(dur.pageRoll, easeFn.roll, (v) => draw(lerp(from, over, v)), signal);
-    await tween(dur.settle, easeFn.standard, (v) => draw(lerp(over, 1, v)), signal);
+    // A click or a flick has not filled the bar yet: finish it first.
+    if (from < 1) await tween(dur.barFill * (1 - from), easeFn.standard, (v) => drawPull(lerp(from, 1, v)), signal);
+    if (!signal.aborted) root.dataset.flipping = 'roll';
+    await tween(dur.pageRoll, easeFn.roll, (v) => drawTurn(over * v), signal);
+    await tween(dur.settle, easeFn.standard, (v) => drawTurn(lerp(over, 1, v)), signal);
     signal.removeEventListener('abort', reset);
     if (signal.aborted) return false;
 
@@ -321,7 +328,7 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
     e.preventDefault();
     pulled = Math.max(0, pulled + dy);
     if (pulled >= WHEEL_PULL) { flip(); return; }
-    pull(WHEEL_TURN * pulled / WHEEL_PULL, 18);
+    pull(pulled / WHEEL_PULL, 18);
     if (mode === 'pull') say('wheel', pulled / WHEEL_PULL);
     clearTimeout(restTimer);
     restTimer = setTimeout(letGo, WHEEL_REST);
@@ -351,9 +358,9 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
     drag.up = up;
     drag.at = e.timeStamp;
     clearTimeout(restTimer);                                   // a nudge may be on its way back
-    const armed = up > innerHeight * DRAG_PULL;
-    pull(clamp(up / innerHeight + (armed ? CLICK : 0), 0, 0.9), 40);
-    if (mode === 'pull') say(armed ? 'armed' : 'drag', up / (innerHeight * DRAG_PULL));
+    const part = up / (innerHeight * DRAG_PULL);
+    pull(part > 1 ? part + CLICK : Math.max(0, part), 40);
+    if (mode === 'pull') say(part > 1 ? 'armed' : 'drag', part);
   }
   function onTouchEnd(e) {
     if (!drag?.on || mode === 'flip') { drag = null; return; }

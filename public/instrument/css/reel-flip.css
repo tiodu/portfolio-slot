@@ -2,13 +2,19 @@
  * The reel flip (js/reel-flip.js): the page as one face of a reel.
  * The script turns the faces; this is only what they look like.
  */
-:root { --flip-well: #0b0b0c; }                 /* inside the machine, behind the faces */
+:root {
+  --flip-well: #0b0b0c;                         /* inside the machine, behind the faces */
+  --flip-fill: #ebe2cd;                         /* the bar: the beige of the day cabinet's case */
+  --flip-rest: color-mix(in srgb, var(--flip-fill) 35%, var(--paper));
+}
+/* In the dark, the purple of the night cabinet. */
+:root[data-theme="dark"] { --flip-fill: color-mix(in srgb, var(--machine-graphite) 70%, var(--paper)); }
 
 .next-face { position: fixed; inset: 0 0 auto; height: 100%; overflow: hidden; visibility: hidden; }
 .next-face > .bar { position: absolute; }
 
 :root[data-flipping], :root[data-flipping] body { background: var(--flip-well); overflow-x: clip; }
-:root[data-flipping] .next-face { visibility: visible; will-change: transform; }
+:root[data-flipping="roll"] .next-face { visibility: visible; will-change: transform; }
 :root[data-flipping] #case, :root[data-flipping] main > .view-case { position: relative; will-change: transform; }
 :root[data-flipping] main > .next-face { position: fixed; }
 
@@ -18,29 +24,34 @@
   background: #000; opacity: var(--shade, 0);
 }
 
-/* The next page's text comes up as it turns to face the reader. */
-:root[data-flipping] .next-face > * { opacity: var(--show, 1); }
-:root[data-flipping] .next-face > .bar { opacity: var(--show-bar, 1); }
-:root[data-flipping] .next-face :is(.cs-numeral, .cs-title) { opacity: var(--show-title, 1); }
+/* Until it turns to face the reader, the next page is the colour of the full bar. */
+:root[data-flipping] .next-face::before {
+  content: ""; position: absolute; inset: 0; z-index: 55; background: var(--flip-fill); opacity: var(--cover, 1);
+}
 
-/* --------------------------------------------------------------- the peek
-   A sliver of the next page below the foot, already turned away. The script
-   gives it the outline and shade of the real face, which replaces it as soon
-   as a pull begins. */
+/* -------------------------------------------------------------- the strip
+   At rest it is the peek, a button in the page below the foot. While the page
+   moves, .next-strip and .next-tag take its place on screen, and the strip
+   fills from the left. */
 .next-peek {
-  display: block; width: 100%; padding: 0; border: 0; text-align: left;
-  background: var(--flip-well); color: var(--ink); cursor: pointer; touch-action: manipulation;
+  display: grid; align-content: start; width: 100%; padding: 0; border: 0; text-align: left;
+  background: var(--flip-rest); color: var(--ink); cursor: pointer; touch-action: manipulation;
 }
-.peek-face { display: block; height: 100%; background: color-mix(in srgb, #000 calc(var(--shade) * 100%), var(--paper)); }
 .next-peek:focus-visible { outline: 3px solid var(--accent); outline-offset: -5px; }
-.next-tag {
-  position: fixed; inset: 0 0 auto; z-index: 2; pointer-events: auto; cursor: pointer;
-  color: var(--ink); will-change: transform;
+.next-strip, .next-tag { position: fixed; inset: 0 0 auto; cursor: pointer; pointer-events: auto; will-change: transform; }
+.next-strip { height: 100%; overflow: hidden; background: var(--flip-rest); }
+.next-strip::after {
+  content: ""; position: absolute; inset: 0; background: var(--flip-fill);
+  transform: scaleX(var(--fill, 0)); transform-origin: 0 50%;
 }
+.next-tag { z-index: 2; color: var(--ink); }
+
+/* The peek does the job of the big button, which stays for reduced motion. */
+.view-case:has(.next-peek) .pull-again { display: none; }
 
 .peek-row {
   display: flex; align-items: center; gap: 0.75rem; height: 76px;
-  max-width: calc(var(--column) + 2 * var(--col-pad)); margin: 0 auto; padding: 0 calc(var(--col-pad) + 0.25rem);
+  width: 100%; max-width: calc(var(--column) + 2 * var(--col-pad)); margin: 0 auto; padding: 0 calc(var(--col-pad) + 0.25rem);
 }
 .peek-text { display: grid; min-width: 0; line-height: 1.35; }
 .peek-title { font-weight: 500; }
@@ -52,11 +63,9 @@
 .peek-window {
   flex: none; height: 44px; width: 44px; overflow: hidden; border-radius: 6px;
   background: var(--machine-paper); color: var(--machine-ink);
-  box-shadow: inset 0 0 0 2px var(--machine-graphite), 0 0 0 0 var(--accent);
+  box-shadow: inset 0 0 0 2px var(--machine-graphite);
   font: 500 1.25rem / 28px var(--font-helvetica); letter-spacing: var(--reel-tracking); text-align: center;
-  transition: box-shadow 140ms var(--ease-settle);
 }
 .peek-strip { display: block; padding-top: 5px; transform: translateY(calc(var(--roll, 0) * -25px)); }
 .peek-strip > span { display: block; }
-.next-tag[data-say="armed"] .peek-window { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--accent); }
 .next-tag:is([data-say="armed"], [data-say="rest"]) .peek-strip { transition: transform 160ms cubic-bezier(0.3, 1.6, 0.5, 1); }

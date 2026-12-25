@@ -37,6 +37,7 @@ export const dur = {
   reveal: 680,
   pageOut: 280,
   shortEntrance: 560,
+  barFill: 260,        // the bar at the foot of a case study, filling by itself after a click
   pageRoll: 720,       // a case study rolls to the next one, then settles
   disk: 760,           // Lever jump: the floppy comes in from the side and into the drive
   blinkEvery: 8200,    // idle: the empty disk slot blinks until first used
