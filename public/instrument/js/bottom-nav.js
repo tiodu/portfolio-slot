@@ -87,20 +87,54 @@
     }
   }));
 
-  // -------------------------------------------------------- shrink on scroll
-  let lastY = 0;
+  /* ------------------------------------------------------ shrink on scroll
+     Concept: scroll-linked, not scroll-triggered. The size is a number from
+     0 (full) to 1 (small) that the scroll moves a little at a time, so a
+     nudge changes it a nudge. Once the page rests it goes to the nearest end.
+     A spring with no bounce smooths the steps, and pill, labels and round
+     button all read the same number (--small). */
+  const TRAVEL = 160;                  // px of scroll from one size to the other
+  const EASE = { k: 170, c: 26 };      // critically damped: never goes past
+  let lastY = null;
   let queued = false;
+  let want = 0, small = 0, vsmall = 0;
+  let sizing = 0, sizedAt = 0, restTimer = 0;
+  let near = false;                    // a mouse on the pill, or keyboard focus in it, keeps it full size
+  function size(now) {
+    let left = Math.min(0.05, (now - sizedAt) / 1000);
+    sizedAt = now;
+    const goal = near || held ? 0 : want;
+    for (; left > 0; left -= 1 / 240) {
+      const dt = Math.min(left, 1 / 240);
+      vsmall += (EASE.k * (goal - small) - EASE.c * vsmall) * dt; small += vsmall * dt;
+    }
+    const still = Math.abs(goal - small) < 0.001 && Math.abs(vsmall) < 0.01;
+    if (still) { small = goal; vsmall = 0; }
+    sizing = still ? 0 : requestAnimationFrame(size);
+    for (const el of [nav, theme]) el.style.setProperty('--small', small.toFixed(4));
+  }
+  function resize() { if (!sizing && !calm.matches) { sizedAt = performance.now(); sizing = requestAnimationFrame(size); } }
   function onScroll() {
     queued = false;
     mark();
-    const y = Math.max(0, scrollY);
+    const end = Math.max(0, root.scrollHeight - innerHeight);
+    const y = Math.min(end, Math.max(0, scrollY));     // iOS bounces past both ends: that is not reading
     root.style.setProperty('--light', `${(135 + y * 0.12) % 360}deg`);   // the light slides round the rim as the page moves
-    const end = innerHeight + y >= root.scrollHeight - 40;
-    if (y < 80 || end) nav.classList.remove('is-small');
-    else if (Math.abs(y - lastY) < 8) return;
-    else nav.classList.toggle('is-small', y > lastY);
+    const by = y - (lastY ?? y);
     lastY = y;
+    if (!by) return;
+    want = Math.min(1, Math.max(0, want + by / TRAVEL));
+    // Full size again by the time you reach the top or the foot.
+    want = Math.min(want, (by < 0 ? y : end - y) / TRAVEL);
+    resize();
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => { want = Math.round(want); resize(); }, 160);
   }
+  const stay = (on) => { near = on; resize(); };
+  nav.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stay(true); });
+  nav.addEventListener('pointerleave', () => stay(false));
+  nav.addEventListener('focusin', () => stay(nav.matches(':has(:focus-visible)')));
+  nav.addEventListener('focusout', () => stay(false));
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
   /* ------------------------------------------------------------- the lens
@@ -149,6 +183,8 @@
     copy.style.width = `${W}px`;
     copy.style.height = `${H}px`;
     copy.style.transform = `translate(${(w / 2 - x * zoom).toFixed(2)}px, ${(h / 2 - (H / 2) * zoom).toFixed(2)}px) scale(${zoom.toFixed(4)})`;
+    nav.style.setProperty('--lean', `${lean.toFixed(2)}px`);
+    nav.style.setProperty('--press', Math.max(0, lift).toFixed(3));
     // A page with no tab of its own (an article): no lens until you press.
     const away = current < 0;
     lens.style.opacity = away ? Math.max(0, Math.min(1, lift * 2)) : '';
@@ -156,8 +192,6 @@
     // The hole: everything, minus a pill where the lens is.
     const R = Math.min(r, w / 2), n = (v) => v.toFixed(2);
     list.style.clipPath = `path(evenodd, "M-20 -20H${n(W + 20)}V${n(H + 20)}H-20Z M${n(left + R)} ${n(top)}H${n(left + w - R)}A${n(R)} ${n(r)} 0 0 1 ${n(left + w - R)} ${n(top + h)}H${n(left + R)}A${n(R)} ${n(r)} 0 0 1 ${n(left + R)} ${n(top)}Z")`;
-    nav.style.setProperty('--lean', `${lean.toFixed(2)}px`);
-    nav.style.setProperty('--press', Math.max(0, lift).toFixed(3));
   }
   function step(now) {
     let left = Math.min(0.05, (now - then) / 1000);
@@ -195,7 +229,7 @@
     if (!e.isPrimary || e.button !== 0 || !plain(e)) return;
     press = { x: e.clientX, moved: false, away: false };
     held = true;
-    nav.classList.add('is-held');
+    resize();
     nav.setPointerCapture(e.pointerId);
     track(e);
     if (current < 0) x = target;
@@ -228,7 +262,7 @@
     held = false;
     over = 0;
     letGoAt = performance.now();
-    nav.classList.remove('is-held');
+    resize();
     if (e.type !== 'pointerup' || away) { aim(Math.max(0, current)); return; }
     aim(to);
     if (moved && to === current) return;
