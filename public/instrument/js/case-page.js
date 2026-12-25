@@ -17,7 +17,7 @@ const wire = () => {
   wireCase(root);
 };
 wire();
-initThemeToggle();   // no toggle here: it only follows the saved theme
+initThemeToggle();
 
 /* Scrolling on past the foot, or the link there, rolls to the next page.
    The next page is fetched and shown here, under its own address. */

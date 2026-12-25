@@ -58,17 +58,31 @@ function apply(theme) {
   listeners.forEach((fn) => fn(theme));
 }
 
+/* The new mode grows out of the button as a circle (css/theme-switch.css).
+   data-flip is on <html> only while it plays. */
+let playing = null;
+function flip(button) {
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(KEY, next); } catch { /* private mode */ }
+  // Instant where the browser cannot, and under reduced motion.
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(next); return; }
+  const r = button.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  root.style.setProperty('--flip-x', `${x}px`);
+  root.style.setProperty('--flip-y', `${y}px`);
+  root.style.setProperty('--flip-r', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+  root.dataset.flip = next;
+  const vt = playing = document.startViewTransition(() => apply(next));
+  vt.ready.catch(() => {});   // skipped by a faster second tap: fine
+  vt.finished.catch(() => {}).finally(() => {
+    if (playing !== vt) return;   // a newer flip owns the page now
+    delete root.dataset.flip;
+  });
+}
+
 export function initThemeToggle() {
   apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
-  document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem(KEY, next); } catch { /* private mode */ }
-    // Crossfade the whole page where the browser can; instant elsewhere
-    // and under reduced motion.
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !calm) document.startViewTransition(() => apply(next));
-    else apply(next);
-  }));
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => flip(b)));
   // Follow the system while the reader has not chosen.
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
     let saved = null;

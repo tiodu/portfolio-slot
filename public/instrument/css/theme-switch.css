@@ -1,0 +1,29 @@
+/*
+ * How dark and light change places: the new mode grows out of the glass
+ * button as a circle with a bright rim. :root[data-flip] ("dark" or "light",
+ * the mode it is going to) is there only while that plays (js/icon-bar.js).
+ *
+ * Concept: view transitions. The browser keeps a picture of the old page and
+ * lays the live new page over it. The effect is only a way of uncovering the
+ * new one, so the page itself never has to know.
+ */
+:root { --dur-spread: 700ms; }
+
+/* The whole page moves as one sheet: no part of it holds still by itself. */
+:root[data-flip] *, :root[data-flip] *::before { view-transition-name: none !important; }
+:root[data-flip]::view-transition-image-pair(root) { isolation: auto; }
+:root[data-flip]::view-transition-old(root), :root[data-flip]::view-transition-new(root) { mix-blend-mode: normal; }
+
+@keyframes spread { from { clip-path: circle(0 at var(--flip-x) var(--flip-y)); } to { clip-path: circle(calc(var(--flip-r) + 2px) at var(--flip-x) var(--flip-y)); } }
+@keyframes dim { to { filter: brightness(0.85); } }
+:root[data-flip]::view-transition-new(root) { animation: spread var(--dur-spread) cubic-bezier(0.45, 0, 0.2, 1) both; }
+:root[data-flip]::view-transition-old(root) { animation: dim var(--dur-spread) cubic-bezier(0.45, 0, 0.2, 1) both; }
+/* A bright rim rides the edge of the circle, as on the glass. */
+@keyframes rim { from { transform: scale(0); opacity: 1; } 70% { opacity: 1; } to { transform: scale(1); opacity: 0; } }
+:root[data-flip] body::after {
+  content: ""; position: fixed; z-index: 90; pointer-events: none; border-radius: 50%;
+  left: calc(var(--flip-x) - var(--flip-r)); top: calc(var(--flip-y) - var(--flip-r)); width: calc(2 * var(--flip-r)); height: calc(2 * var(--flip-r));
+  background: radial-gradient(closest-side, transparent 90%, rgba(255, 255, 255, 0.1) 95%, rgba(255, 255, 255, 0.7) 99%, rgba(255, 255, 255, 0.2) 100%, transparent);
+  animation: rim var(--dur-spread) cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+:root[data-flip="light"] body::after { background: radial-gradient(closest-side, transparent 92%, rgba(20, 20, 20, 0.05) 96%, rgba(20, 20, 20, 0.2) 99%, transparent); }

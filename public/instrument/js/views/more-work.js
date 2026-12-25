@@ -1,4 +1,4 @@
-/* The column home's "More work" and "Writing" sections, from more-work.js.
+/* The column home's "More work" and "Articles" sections, from more-work.js.
 
    Concept: progressive disclosure with a native <details>. Each row is a
    <summary>, so it is a button for free: focusable, Enter and Space open
@@ -15,7 +15,7 @@ import { more, writing } from '../more-work.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const img = ({ src, alt, width = 1200, height = 750 }, cls = '') => `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async">`;
 
-const fmtDate = (iso) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+export const fmtDate = (iso) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   .format(new Date(`${iso}T00:00:00Z`));
 
 function rowFace(w) {
@@ -86,16 +86,20 @@ export function renderMoreWork(list) {
   });
 }
 
-export function renderWriting(list) {
-  list.closest('section').hidden = writing.length === 0;
-  list.innerHTML = writing.map((a) => `
+/* The rows, for the home page and the foot of each article. `base` is the
+   way from the page to the articles folder. */
+export const articleRows = (list, base = 'articles/') => list.map((a) => `
     <li>
-      <a class="write-row" href="${esc(a.href)}" rel="noopener">
+      <a class="write-row" href="${base}${esc(a.slug)}.html">
         <span class="write-text">
-          <span class="work-title">${esc(a.title)} <span class="ext" aria-hidden="true">↗</span></span>
+          <span class="work-title">${esc(a.title)}</span>
           <span class="work-what">${esc(a.blurb)}</span>
         </span>
         <time class="work-year" datetime="${esc(a.date)}">${fmtDate(a.date)}</time>
       </a>
     </li>`).join('');
+
+export function renderWriting(list) {
+  list.closest('section').hidden = writing.length === 0;
+  list.innerHTML = articleRows(writing);
 }

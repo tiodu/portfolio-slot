@@ -346,6 +346,7 @@ export function createReelFlip({ page, canPull, next, label, fill, onFlip, onLan
     if (drag?.on) letGo();                                     // a second finger drops the page
     drag = null;
     if (e.touches.length !== 1 || !canPull() || !atFoot() || zoomed()) return;
+    if (e.target.closest?.('.bottom-nav, .theme-glass')) return;   // the glass menu has its own drag
     const { clientX: x, clientY: y } = e.touches[0];
     drag = { x, y, on: null, up: 0, speed: 0, at: e.timeStamp, tap: Boolean(e.target.closest?.('.next-peek, .next-tag')) };
   }

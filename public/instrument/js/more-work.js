@@ -1,8 +1,8 @@
 /*
  * Work that is not on the machine, and writing. Plain data, like content.js.
  * Rule: only facts Eduardo has stated. Anything else is a visible [TODO].
- * Source: eduardodesouza.me, read 20 Dec 2026 (Back Office case study,
- * home page card and article cards).
+ * Source: eduardodesouza.me, read 20 Dec 2026 (Back Office case study and
+ * home page card), articles brought over 25 Dec 2026.
  *
  * The home page renders these lists as they are: add or remove an entry
  * here and the sections follow. An entry with `detail` opens in place;
@@ -79,17 +79,19 @@ const all = [
 
 export const more = all.filter((w) => bySlug(w.slug) < 0);
 
+/* Articles, newest first. The text is content/articles/<slug>.md, and the
+   build writes articles/<slug>.html from it (scripts/site/articles.mjs). */
 export const writing = [
   {
     title: 'Design KPIs for iGaming',
     blurb: 'Revenue tells you that something broke. These seven iGaming KPIs tell you where, and each one costs you something when you push it.',
     date: '2026-12-19',
-    href: 'https://www.eduardodesouza.me/articles/the-numbers-i-design-for',
+    slug: 'the-numbers-i-design-for',
   },
   {
     title: 'Nobody hires a solid 7',
     blurb: "What a 2011 dating-site study taught me about portfolios, and why I'm rebuilding mine to be loved by some and skipped by others.",
     date: '2026-12-01',
-    href: 'https://www.eduardodesouza.me/articles/nobody-hires-a-solid-7',
+    slug: 'nobody-hires-a-solid-7',
   },
 ];
