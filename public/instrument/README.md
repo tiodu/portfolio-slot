@@ -36,6 +36,8 @@ Titles, descriptions, share images, JSON-LD, `llms.txt`, `robots.txt`, `sitemap.
 
 Vercel Web Analytics counts page views, without cookies or custom events. `js/analytics.js` does it for the static pages: the build puts it in the head of every page in `scripts/site/`, so a new page gets it for free. A case study opened by the machine counts as `work/<slug>.html`. `index.html` and `poc.html` are old prototypes and are not counted.
 
+The AI hand-off is counted as page views too: `/copied/<slug>`, `/downloaded/<slug>` and `/from-ai/<page>` (a visit through a link in a `.md`). They add to the total. A paste into an assistant cannot be seen.
+
 It needs Web Analytics switched on for the project in Vercel, then a new deployment.
 
 ## Themes

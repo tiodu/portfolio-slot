@@ -17,7 +17,8 @@ export const person = {
   role: "Senior Product Designer",
   employer: "Poligon",
   location: "Ireland / Remote Europe",
-  joining: "joining Poligon in 2027",
+  // Career figures, for the case study .md files. The same ones are typed in home.html and about.html: change all three.
+  proof: "Across his work at WA Technology: launched with 20+ operator brands, 7M+ players reached.",
   // The home page intro, minus its struck-through "gambling": change both.
   bio: "I design and code real-time interfaces and API-driven design systems, mostly in iGaming. I build AI agent skills for Claude Code and Figma to take work straight from concept to working code.",
   previously: "Product Design Manager at WA Technology and at FIM",

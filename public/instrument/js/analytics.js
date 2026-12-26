@@ -7,6 +7,12 @@
  * changes the hash, which Vercel's script ignores, so this file sends the
  * views itself. They are filed under work/<slug>.html, the address of the
  * plain page, so each case study has one number however it was opened.
+ *
+ * Three more are actions filed as pages, because custom events need a paid plan:
+ *   /copied/<slug>      "Copy for your AI" was pressed
+ *   /downloaded/<slug>  the .md was downloaded
+ *   /from-ai/<page>     someone followed a link inside a .md (they end in ?from=ai)
+ * They add to the total view count. What happens in the assistant stays private.
  */
 function currentPath() {
   const page = location.pathname;
@@ -31,6 +37,23 @@ if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
   view();
   addEventListener('hashchange', view);
   addEventListener('caseflip', view);   // a plain case page rolled to the next one (js/case-page.js)
+
+  // One count per action and page load, however often it is pressed.
+  const counted = new Set();
+  const action = (path) => {
+    if (counted.has(path)) return;
+    counted.add(path);
+    window.va('pageview', { path });
+  };
+  addEventListener('handoff', ({ detail }) => action(`/${detail.how}/${detail.slug}`));
+
+  const here = new URL(location.href);
+  if (here.searchParams.get('from') === 'ai') {
+    action(`/from-ai/${here.pathname.match(/([\w-]+)\.html$/)?.[1] ?? 'home'}`);
+    // Drop the tag, so a link shared from here is not counted as an assistant's.
+    here.searchParams.delete('from');
+    history.replaceState(history.state, '', here);
+  }
 
   const script = document.createElement('script');
   script.src = '/_vercel/insights/script.js';

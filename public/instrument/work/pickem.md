@@ -12,7 +12,7 @@
 - Company: WA Technology
 - Team: 3 designers, 1 product manager, 6 engineers
 - Live product: https://f12.bet.br/modules/pickem/
-- Page: https://www.eduardodesouza.me/instrument/work/pickem.html
+- Page: https://www.eduardodesouza.me/instrument/work/pickem.html?from=ai
 
 ## Screens
 
@@ -45,8 +45,11 @@
 
 ## Author
 
-Eduardo de Souza, Senior Product Designer (joining Poligon in 2027). Ireland / Remote Europe.
+Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
 
+Across his work at WA Technology: launched with 20+ operator brands, 7M+ players reached.
+
+- All work and contact: https://www.eduardodesouza.me/instrument/home.html?from=ai
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu
 - LinkedIn: https://www.linkedin.com/in/eduardo-freire-de-souza-74643231/

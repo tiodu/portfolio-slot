@@ -147,10 +147,15 @@ export function wireShow(root) {
      straight inside the click, not after a wait. */
   const copy = root.querySelector('[data-copy]');
   const note = root.querySelector('.handoff-note');
-  fetch(root.querySelector('.handoff a[download]').href).then((r) => (r.ok ? r.text() : Promise.reject())).then((md) => {
+  const file = root.querySelector('.handoff a[download]');
+  const slug = file.href.match(/([\w-]+)\.md$/)[1];
+  // js/analytics.js listens for this, so the view does not know who counts.
+  const tell = (how) => dispatchEvent(new CustomEvent('handoff', { detail: { how, slug } }));
+  file.addEventListener('click', () => tell('downloaded'));
+  fetch(file.href).then((r) => (r.ok ? r.text() : Promise.reject())).then((md) => {
     copy.hidden = false;
     copy.addEventListener('click', () => navigator.clipboard.writeText(`${copy.dataset.copy}\n\n---\n\n${md}`).then(
-      () => { note.textContent = 'Copied. Paste it into Claude, ChatGPT or any other assistant.'; },
+      () => { note.textContent = 'Copied. Paste it into Claude, ChatGPT or any other assistant.'; tell('copied'); },
       () => { note.textContent = 'Your browser blocked the copy. Download the file instead.'; },
     ));
   }).catch(() => { /* no file, no button: the download link stays */ });
