@@ -7,6 +7,9 @@ const FACTS_MAX = 5;
 const INSIGHTS_MAX = 5;
 const CAPTION_MAX = 60;   // two lines under a phone-width slide
 
+/* Marks a visit that came from a link inside the .md, so js/analytics.js can count it. */
+const FROM_AI = "?from=ai";
+
 const holds = (...text) => text.some((t) => String(t).includes(TODO));
 
 /* The .md states facts only: anything with a gap in it is left out. */
@@ -26,14 +29,14 @@ export function toMarkdown(s, { base, author }) {
     "## Key facts",
     [
       ...s.facts.filter((it) => !holds(it.value)).map((it) => `- ${it.label}: ${it.value}`),
-      ...[["Title", s.role], ["Company", s.company], ["Team", s.team], ["Live product", s.link?.href], ["Page", `${base}/work/${s.slug}.html`]]
+      ...[["Title", s.role], ["Company", s.company], ["Team", s.team], ["Live product", s.link?.href], ["Page", `${base}/work/${s.slug}.html${FROM_AI}`]]
         .filter(([, v]) => v && !holds(v)).map(([k, v]) => `- ${k}: ${v}`),
     ].join("\n"),
     "## Screens",
     s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
     ...(insights.length ? ["## What shaped it", insights.filter((it) => !holds(it.title, it.text)).map((it) => `- **${it.title}.** ${it.text}`).join("\n")] : []),
     "## Author",
-    [`${author.name}, ${author.role} (${author.joining}). ${author.location}.`, "", ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
+    [`${author.name}, ${author.role}, now at ${author.employer}. ${author.location}.`, "", author.proof, "", `- All work and contact: ${base}/home.html${FROM_AI}`, ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
   ];
   const md = `${parts.join("\n\n")}\n`;
   if (holds(md)) throw new Error(`${s.slug}.md: a ${TODO} got through`);

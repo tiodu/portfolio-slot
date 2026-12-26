@@ -11,7 +11,7 @@
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 2 designers, 1 product owner, 1 developer
-- Page: https://www.eduardodesouza.me/instrument/work/casino.html
+- Page: https://www.eduardodesouza.me/instrument/work/casino.html?from=ai
 
 ## Screens
 
@@ -43,8 +43,11 @@
 
 ## Author
 
-Eduardo de Souza, Senior Product Designer (joining Poligon in 2027). Ireland / Remote Europe.
+Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
 
+Across his work at WA Technology: launched with 20+ operator brands, 7M+ players reached.
+
+- All work and contact: https://www.eduardodesouza.me/instrument/home.html?from=ai
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu
 - LinkedIn: https://www.linkedin.com/in/eduardo-freire-de-souza-74643231/
