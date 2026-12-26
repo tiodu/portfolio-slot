@@ -58,7 +58,7 @@
   const top = document.createElement('nav');
   top.className = 'top-nav';
   top.setAttribute('aria-label', 'Main menu');
-  const word = (t) => `<li><a class="tn-link${t.id === 'home' ? ' tn-home' : ''}" href="${new URL(t.href, base).href}" data-tab="${t.id}"${t.id === 'home' ? ` aria-label="${t.label}"` : ''}>${t.id === 'home' ? icon(t.icon) : t.label}</a></li>`;
+  const word = (t, i) => `<li><a class="tn-link${t.id === 'home' ? ' tn-home' : ''}" href="${links[i].href}" data-tab="${t.id}"${t.id === 'home' ? ` aria-label="${t.label}"` : ''}>${t.id === 'home' ? icon(t.icon) : t.label}</a></li>`;
   top.innerHTML = `<div class="tn-pill">${glass}<ul class="tn-links">${tabs.map(word).join('')}</ul>
     <button type="button" class="tn-theme" data-theme-toggle aria-label="Dark mode" aria-pressed="${root.dataset.theme === 'dark'}">${faces}</button></div>`;
   const words = [...top.querySelectorAll('a')];
