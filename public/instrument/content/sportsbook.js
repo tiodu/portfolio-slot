@@ -1,8 +1,8 @@
 /*
  * Sportsbook, case study 02. Eduardo owns this copy: edit freely.
  * Show-first layout: see "The show layout" in README.md.
- * Facts are Eduardo's (22 Dec 2026). Nothing went live, so there is no
- * result to show: the page says so. Screens are the Figma designs, cropped,
+ * Facts are Eduardo's (22 Dec 2026). It is a working demo:
+ * quote no live figures. Screens are the Figma designs, cropped,
  * with their sample data. Gaps are [TODO].
  */
 const S = 'media/sportsbook/';
@@ -16,7 +16,7 @@ const sportsbook = {
 
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Make live betting clear on a phone' },
-    { icon: 'live', label: 'Status', value: 'Working React demo, not launched' },
+    { icon: 'live', label: 'Status', value: 'Working React demo' },
     { icon: 'role', label: 'My role', value: 'Design lead, in Figma and Claude Code' },
     { icon: 'brand', label: 'Built as', value: "White label, any operator's brand" },
   ],

@@ -5,7 +5,7 @@
 ## Key facts
 
 - Goal: Let operators run their own lobby
-- Status: Working React demo, not launched
+- Status: Working React demo
 - My role: Led two designers, designed core widgets, reviewed the back office
 - Built as: One template, any operator's brand
 - Title: Product Design Manager
@@ -45,7 +45,7 @@
 
 Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
 
-Across his work at WA Technology: launched with 20+ operator brands, 7M+ players reached.
+Across all his work at WA Technology, not this project alone: launched with 20+ operator brands, 7M+ players reached.
 
 - All work and contact: https://www.eduardodesouza.me/instrument/home.html?from=ai
 - X: https://x.com/tiodu

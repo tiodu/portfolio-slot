@@ -47,7 +47,7 @@
 
 Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
 
-Across his work at WA Technology: launched with 20+ operator brands, 7M+ players reached.
+Across all his work at WA Technology, not this project alone: launched with 20+ operator brands, 7M+ players reached.
 
 - All work and contact: https://www.eduardodesouza.me/instrument/home.html?from=ai
 - X: https://x.com/tiodu

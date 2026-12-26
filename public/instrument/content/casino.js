@@ -5,7 +5,7 @@
  * answers of 22 Dec 2026 and the lobby's design file. He confirmed
  * the game artwork can be shown, and that operators rearrange the lobby in a
  * back office the team built and he reviewed.
- * It never launched, so there is no result to state.
+ * It is a working demo: quote no live figures.
  */
 const C = 'media/casino/';
 
@@ -20,7 +20,7 @@ const casino = {
   /* Up to 5. icon: goal, live, role, brand or result (js/views/show.js). */
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Let operators run their own lobby' },
-    { icon: 'live', label: 'Status', value: 'Working React demo, not launched' },
+    { icon: 'live', label: 'Status', value: 'Working React demo' },
     { icon: 'role', label: 'My role', value: 'Led two designers, designed core widgets, reviewed the back office' },
     { icon: 'brand', label: 'Built as', value: "One template, any operator's brand" },
   ],
