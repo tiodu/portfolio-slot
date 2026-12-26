@@ -61,7 +61,6 @@
   const word = (t) => `<li><a class="tn-link${t.id === 'home' ? ' tn-home' : ''}" href="${new URL(t.href, base).href}" data-tab="${t.id}"${t.id === 'home' ? ` aria-label="${t.label}"` : ''}>${t.id === 'home' ? icon(t.icon) : t.label}</a></li>`;
   top.innerHTML = `<div class="tn-pill">${glass}<ul class="tn-links">${tabs.map(word).join('')}</ul>
     <button type="button" class="tn-theme" data-theme-toggle aria-label="Dark mode" aria-pressed="${root.dataset.theme === 'dark'}">${faces}</button></div>`;
-  const pill = top.querySelector('.tn-pill');
   const words = [...top.querySelectorAll('a')];
 
   // ------------------------------------------------------------- where am I
@@ -92,7 +91,6 @@
     const { tab } = a.dataset;
     if (tab !== 'home' && tab !== 'work') return;
     e.preventDefault();
-    keepUntil = performance.now() + 2500;      // the scroll to come is the menu's own: the row stays
     if (body.dataset.view !== 'home') { location.hash = tab; return; }   // #home and #work are both ids on the page
     const behavior = calm.matches ? 'auto' : 'smooth';
     if (tab === 'home') scrollTo({ top: 0, behavior });
@@ -105,17 +103,10 @@
   /* ----------------------------------------------- the desktop row on scroll
      Concept: position: sticky. The row starts level with the name and sticks
      near the top edge, so the browser does the moving. The script only says
-     whether it is stuck (then it gets its glass) and which way you are going:
-     down to read, it leaves; up to look for something, it is back. */
-  const TURN = 8;                      // px in one direction before it counts
-  let keepUntil = 0;
-  let turned = 0;
-  function float(by) {
+     when it is stuck, and then it gets its glass. */
+  function float() {
     const stuck = scrollY > 0 && top.getBoundingClientRect().top <= parseFloat(getComputedStyle(top).top) + 0.5;
     top.toggleAttribute('data-floating', stuck);
-    turned = Math.sign(by) === Math.sign(turned) ? turned + by : by;
-    if (!stuck || turned < -TURN) top.removeAttribute('data-away');
-    else if (turned > TURN && performance.now() > keepUntil && !pill.matches(':hover')) top.setAttribute('data-away', '');
   }
 
   /* ------------------------------------------------------ shrink on scroll
@@ -153,7 +144,7 @@
     root.style.setProperty('--light', `${(135 + y * 0.12) % 360}deg`);   // the light slides round the rim as the page moves
     const by = y - (lastY ?? y);
     lastY = y;
-    float(by);
+    float();
     if (!by) return;
     want = Math.min(1, Math.max(0, want + by / TRAVEL));
     // Full size again by the time you reach the top or the foot.

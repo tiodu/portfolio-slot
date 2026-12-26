@@ -187,11 +187,8 @@ body:is([data-view="theatre"], [data-view="reveal"]) :is(.bottom-nav, .theme-gla
   .tn-link[aria-current] { background: var(--lens-rest); }
   .tn-link:focus-visible, .tn-theme:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
-  /* Out of the way going down the page, and while the machine zooms. Moved,
-     never faded: opacity on the pill would switch its glass off. Tab still
-     reaches it, and brings it back. */
-  .top-nav[data-away]:not(:has(:focus-visible)) .tn-pill, body:is([data-view="theatre"], [data-view="reveal"]) .tn-pill { translate: 0 -6.5rem; }
-  body:is([data-view="theatre"], [data-view="reveal"]) .tn-pill { visibility: hidden; transition: translate 240ms var(--ease-standard), visibility 0s 240ms; }
+  /* Out of the way while the machine zooms. */
+  body:is([data-view="theatre"], [data-view="reveal"]) .tn-pill { translate: 0 -6.5rem; visibility: hidden; transition: translate 240ms var(--ease-standard), visibility 0s 240ms; }
 
   /* It holds still while one page fades into the next. */
   .tn-links { view-transition-name: menu-words; }
