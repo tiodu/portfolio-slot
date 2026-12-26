@@ -1,5 +1,5 @@
 /*
- * work/<slug>.html: the plain page for one case study, written by
+ * /work/<slug>: the plain page for one case study, written by
  * scripts/site/build.mjs. The copy is already in the HTML, so this only
  * adds what the case view adds on the home page: clips that play on
  * screen, "On this page" jumps, the theme, and the roll to the next page.
@@ -31,7 +31,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     canPull: () => Boolean(nextLink()),
     next: () => nextLink().href,
     label() {
-      const slug = (url) => url.match(/([\w-]+)\.html/)[1];
+      const slug = (url) => url.match(/\/work\/([\w-]+)/)[1];
       const { n, title } = studies[bySlug(slug(nextLink().href))];
       return { from: studies[bySlug(slug(location.pathname))].n, n, title };
     },
@@ -50,7 +50,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       history.pushState(null, '', href);
       shown = location.pathname;
       document.title = doc.title;
-      for (const [sel, name] of [['link[rel="canonical"]', 'href'], ['link[type="text/markdown"]', 'href'], ['meta[name="description"]', 'content']]) {
+      for (const [sel, name] of [['link[rel="canonical"]', 'href'], ['link[type="text/markdown"]', 'href'], ['meta[name="description"]', 'content'], ['.skip-link', 'href']]) {
         const now = document.querySelector(sel), then = doc.querySelector(sel);
         if (now && then) now.setAttribute(name, then.getAttribute(name));
       }

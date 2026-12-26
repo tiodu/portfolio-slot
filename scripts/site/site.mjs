@@ -11,6 +11,11 @@
    so previews point at the real site too. SITE_URL overrides it. */
 export const ORIGIN = (process.env.SITE_URL ?? "https://www.eduardodesouza.me").replace(/\/$/, "");
 export const BASE = `${ORIGIN}/instrument`;
+/* The address a file is served at. next.config.ts holds the matching rewrites. */
+const named = { "home.html": "/", "resources.html": "/links" };
+export const pathOf = (file) => named[file] ?? `/${file.replace(/\.html$/, "")}`;
+export const urlOf = (file) => ORIGIN + pathOf(file);
+export const HOME = urlOf("home.html");
 
 export const person = {
   name: "Eduardo de Souza",
