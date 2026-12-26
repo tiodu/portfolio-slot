@@ -5,7 +5,7 @@
 ## Key facts
 
 - Goal: Make live betting clear on a phone
-- Status: Working React demo, not launched
+- Status: Working React demo
 - My role: Design lead, in Figma and Claude Code
 - Built as: White label, any operator's brand
 - Title: Product Design Manager
@@ -46,7 +46,7 @@
 
 Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Europe.
 
-Across his work at WA Technology: launched with 20+ operator brands, 7M+ players reached.
+Across all his work at WA Technology, not this project alone: launched with 20+ operator brands, 7M+ players reached.
 
 - All work and contact: https://www.eduardodesouza.me/?from=ai
 - X: https://x.com/tiodu

@@ -4,7 +4,7 @@ So I keep a second list, and I keep it short on purpose. Seven numbers a player 
 
 *The flows and figures in the replays are illustrative.*
 
-Where I quote real numbers in the text, they come from case studies I wrote with [Will Booth](https://www.willbooth.dev), and I say when they're early. The numbers inside the replays are not measurements.
+Where I quote real numbers in the text, they come from case studies I wrote with [Will Booth](https://www.willbooth.dev). The numbers inside the replays are not measurements.
 
 ## Getting in
 
@@ -46,7 +46,7 @@ The time from tapping a price to seeing "Bet placed". It's the single most hones
 
 **What moves it:** quick-stake buttons, remembering the last stake, keeping the slip open on the same screen, and faster acceptance on the backend. In the replay above, quick stakes take the flow from 6 taps to 3.
 
-When we rebuilt our sportsbook, the research said roughly 65% of betting was in-play and over 80% of sessions were on a phone. That's why a selection lands in the slip without a page reload, and why tap targets are at least 44pt. We turned on tracking for time to first bet and betslip completion at launch. The first numbers aren't in yet.
+When we rebuilt our sportsbook, the research said roughly 65% of betting was in-play and over 80% of sessions were on a phone. That's why a selection lands in the slip without a page reload, and why tap targets are at least 44pt. The two numbers I'd judge it on are time to first bet and betslip completion.
 
 **What it costs:** the one-tap stake that saves you three taps also removes the pause where a player might have reconsidered. I treat speed as a dial, not a goal, and I'd rather add a small, deliberate step at high stakes than make everything equally fast.
 
@@ -106,4 +106,4 @@ The share of new players who set a deposit limit early on. I treat this as a des
 
 ## How I use it
 
-The best use I've found for this list is as a brief, not a report. When we rebuilt our casino on Belloa, the legacy front end told us what to keep and what to fix. Every lobby change needed a developer, search was basic, and players scrolled rows of games to find one. So we designed the new lobby around the moments a player feels: how long it takes to find a game and launch it, and how much an operator can change without raising a ticket. Each widget went through Figma with a spec for its states and what operators could configure, and the front end and CMS were built to match. A month later, early figures from the first brands show lobby changes about 85% faster for operators and game discovery 20 to 30% faster for players. Those are early numbers, not a verdict. But for the first time I could point at a KPI and say which screen to open.
+The best use I've found for this list is as a brief, not a report. When we rebuilt our casino on Belloa, the legacy front end told us what to keep and what to fix. Every lobby change needed a developer, search was basic, and players scrolled rows of games to find one. So we designed the new lobby around the moments a player feels: how long it takes to find a game and launch it, and how much an operator can change without raising a ticket. Each widget went through Figma with a spec for its states and what operators could configure, and the front end and CMS were built to match. For the first time I could point at a KPI and say which screen to open.

@@ -135,7 +135,7 @@
 <p>Most iGaming dashboards open with GGR, deposits and active players. Those numbers matter, but they arrive late and they don&#39;t point anywhere. When GGR dips, nobody on the design team knows which screen to open.</p>
 <p>So I keep a second list, and I keep it short on purpose. Seven numbers a player feels before they ever show up in revenue, each one something a design decision can move. Each has a small replay of what it measures. Because none of them is free, each also has a note on what it costs.</p>
 <p><em>The flows and figures in the replays are illustrative.</em></p>
-<p>Where I quote real numbers in the text, they come from case studies I wrote with <a href="https://www.willbooth.dev">Will Booth</a>, and I say when they&#39;re early. The numbers inside the replays are not measurements.</p>
+<p>Where I quote real numbers in the text, they come from case studies I wrote with <a href="https://www.willbooth.dev">Will Booth</a>. The numbers inside the replays are not measurements.</p>
 <h2>Getting in</h2>
 <h3>Time to first bet</h3>
 <p>The clock starts when someone opens sign-up and stops when their first bet is accepted. It&#39;s the whole onboarding funnel as one number, and it&#39;s often the ID check and the first deposit that eat most of it.</p>
@@ -222,7 +222,7 @@
     <div class="kpi-foot"><figcaption>Illustrative timings.</figcaption><button type="button" class="kpi-replay" data-replay hidden>Replay</button></div>
   </figure><p><strong>How to measure it:</strong> timestamp the first selection added to the slip and the bet-accepted response, per session. Track the median and the 90th percentile, and count the taps in between.</p>
 <p><strong>What moves it:</strong> quick-stake buttons, remembering the last stake, keeping the slip open on the same screen, and faster acceptance on the backend. In the replay above, quick stakes take the flow from 6 taps to 3.</p>
-<p>When we rebuilt our sportsbook, the research said roughly 65% of betting was in-play and over 80% of sessions were on a phone. That&#39;s why a selection lands in the slip without a page reload, and why tap targets are at least 44pt. We turned on tracking for time to first bet and betslip completion at launch. The first numbers aren&#39;t in yet.</p>
+<p>When we rebuilt our sportsbook, the research said roughly 65% of betting was in-play and over 80% of sessions were on a phone. That&#39;s why a selection lands in the slip without a page reload, and why tap targets are at least 44pt. The two numbers I&#39;d judge it on are time to first bet and betslip completion.</p>
 <p><strong>What it costs:</strong> the one-tap stake that saves you three taps also removes the pause where a player might have reconsidered. I treat speed as a dial, not a goal, and I&#39;d rather add a small, deliberate step at high stakes than make everything equally fast.</p>
 <h3>Bet acceptance rate</h3>
 <p>Of the bets players try to place, how many go through on the first attempt. The rest bounce off a price change or a suspended market. To the player, a rejected bet feels like the product broke, even when the trading team did exactly the right thing.</p>
@@ -310,7 +310,7 @@
 <p><strong>What moves it:</strong> offering limits during sign-up and the first deposit, sensible presets, and making the tool as easy to use as the deposit button.</p>
 <p><strong>What it costs:</strong> putting limits into sign-up adds a step, so it pushes against time to first bet. I&#39;d accept a slower first bet to get this one, but you should know you&#39;re making that trade.</p>
 <h2>How I use it</h2>
-<p>The best use I&#39;ve found for this list is as a brief, not a report. When we rebuilt our casino on Belloa, the legacy front end told us what to keep and what to fix. Every lobby change needed a developer, search was basic, and players scrolled rows of games to find one. So we designed the new lobby around the moments a player feels: how long it takes to find a game and launch it, and how much an operator can change without raising a ticket. Each widget went through Figma with a spec for its states and what operators could configure, and the front end and CMS were built to match. A month later, early figures from the first brands show lobby changes about 85% faster for operators and game discovery 20 to 30% faster for players. Those are early numbers, not a verdict. But for the first time I could point at a KPI and say which screen to open.</p>
+<p>The best use I&#39;ve found for this list is as a brief, not a report. When we rebuilt our casino on Belloa, the legacy front end told us what to keep and what to fix. Every lobby change needed a developer, search was basic, and players scrolled rows of games to find one. So we designed the new lobby around the moments a player feels: how long it takes to find a game and launch it, and how much an operator can change without raising a ticket. Each widget went through Figma with a spec for its states and what operators could configure, and the front end and CMS were built to match. For the first time I could point at a KPI and say which screen to open.</p>
 
       </article>
 
