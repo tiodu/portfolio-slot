@@ -1,6 +1,7 @@
 /*
- * The bottom menu: a pill of Liquid Glass, and the dark and light switch
- * beside it (js/bottom-nav.js). The script sets :root[data-menu], so without
+ * The menu (js/bottom-nav.js). Below 900px: a pill of Liquid Glass at the
+ * bottom, and the dark and light switch beside it. From 900px: a row of words
+ * top right, at the end of this file. The script sets :root[data-menu], so without
  * it the icon bar keeps its links.
  */
 :root {
@@ -100,8 +101,10 @@
 .bottom-nav:has(.bn-tab[aria-current]:focus-visible) .bn-lens { outline: 2px solid var(--ink); outline-offset: -2px; }
 
 /* The page ends above the menu, never under it. */
-:root[data-menu] body { padding-bottom: calc(var(--menu-height) + 2 * var(--menu-inset) + var(--menu-safe)); }
-:root[data-menu] { scroll-padding-bottom: calc(var(--menu-height) + 2 * var(--menu-inset) + var(--menu-safe)); }
+@media (max-width: 899.98px) {
+  :root[data-menu] body { padding-bottom: calc(var(--menu-height) + 2 * var(--menu-inset) + var(--menu-safe)); }
+  :root[data-menu] { scroll-padding-bottom: calc(var(--menu-height) + 2 * var(--menu-inset) + var(--menu-safe)); }
+}
 /* The menu and the round button do this job now. */
 :root[data-menu] .icon-bar { display: none; }
 
@@ -141,4 +144,54 @@ body:is([data-view="theatre"], [data-view="reveal"]) :is(.bottom-nav, .theme-gla
   .bottom-nav, .bottom-nav *, .theme-glass { transition: none !important; }
   .bottom-nav { transform: translateX(-50%); }
 }
-@media print { .bottom-nav, .theme-glass { display: none; } }
+@media print { .bottom-nav, .theme-glass, .top-nav { display: none; } }
+
+/* ------------------------------------------------------ desktop: top right
+   Level with the name (or the back button on a case study), on the right edge
+   of the page's column. The nav itself has no height, so it moves nothing. */
+.top-nav { display: none; }
+@media (min-width: 900px) {
+  .bottom-nav, .theme-glass { display: none; }
+  :root[data-menu] { scroll-padding-top: 4.5rem; }
+  .top-nav {
+    --tn-height: 2.75rem;
+    --tn-column: var(--column);
+    --tn-rest: calc(clamp(2.5rem, 1.5rem + 5vw, 3.125rem) + (3rem - var(--tn-height)) / 2);   /* .col's padding, then the middle of the avatar */
+    position: sticky; z-index: 45; top: 0.75rem; height: 0; margin-top: var(--tn-rest); margin-bottom: calc(-1 * var(--tn-rest));
+    display: flex; justify-content: flex-end; padding-inline: max(var(--col-pad), calc((100% - var(--tn-column)) / 2));
+    font: 400 0.9375rem / 1 var(--font-helvetica); pointer-events: none;
+    --glass-body: linear-gradient(180deg, rgba(250, 251, 253, 0.8), rgba(232, 235, 240, 0.72));     /* a touch more body: words are thinner than icons */
+  }
+  :root[data-theme="dark"] .top-nav { --glass-body: linear-gradient(180deg, rgba(62, 62, 60, 0.7), rgba(30, 30, 29, 0.76)); }
+  [data-page="resources"] .top-nav { --tn-column: 56rem; }      /* .col-wide */
+  [data-view="case"] .top-nav { --tn-rest: var(--s-2); }        /* .bar's padding */
+
+  .tn-pill {
+    position: relative; display: flex; flex: none; align-items: center; height: var(--tn-height); padding: 0 4px; border-radius: 999px;
+    margin-right: -12px;                  /* the icon, not its button, sits on the column's edge */
+    color: var(--ink-2); pointer-events: auto; transition: translate 280ms var(--ease-settle);
+  }
+  .tn-pill > :is(.glass, .glass-edge, .glass-light) { opacity: 0; transition: opacity 200ms var(--ease-standard); }
+  .top-nav[data-floating] .tn-pill > :is(.glass, .glass-edge, .glass-light) { opacity: 1; }
+  .tn-links { position: relative; display: flex; margin: 0; padding: 0; list-style: none; }
+  .tn-link, .tn-theme {
+    position: relative; display: grid; place-items: center; height: 36px; padding: 0 0.7rem; border: 0; border-radius: 999px; background: none;
+    color: inherit; text-decoration: none; cursor: pointer; transition: color 160ms var(--ease-standard), background 160ms var(--ease-standard);
+  }
+  .tn-link::before, .tn-theme::before { content: ""; position: absolute; inset: -4px 0; }     /* 44px tall to hit */
+  .tn-home, .tn-theme { width: 36px; padding: 0; }
+  .tn-pill svg { width: 20px; height: 20px; }
+  .tn-home { visibility: hidden; }
+  .top-nav[data-floating] .tn-home { visibility: visible; }
+  .top-nav[data-floating] .tn-pill, .tn-link:is(:hover, [aria-current]), .tn-theme:hover { color: var(--ink); }
+  .tn-link[aria-current] { background: var(--lens-rest); }
+  .tn-link:focus-visible, .tn-theme:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+  /* Out of the way while the machine zooms. */
+  body:is([data-view="theatre"], [data-view="reveal"]) .tn-pill { translate: 0 -6.5rem; visibility: hidden; transition: translate 240ms var(--ease-standard), visibility 0s 240ms; }
+
+  /* It holds still while one page fades into the next. */
+  .tn-links { view-transition-name: menu-words; }
+  .tn-theme { view-transition-name: menu-theme; }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) { .tn-pill, .tn-pill * { transition: none !important; } }
