@@ -12,7 +12,7 @@
  */
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { BASE, ORIGIN, pages, person } from "./site.mjs";
+import { BASE, HOME, ORIGIN, pages, person, urlOf } from "./site.mjs";
 import { articleRows, cases, experience, fmtDate, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
 import { readArticle } from "./articles.mjs";
 import { toMarkdown } from "./markdown.mjs";
@@ -24,7 +24,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 // ------------------------------------------------------------------ head
 function head({ id, file, title, description, card, type = "website" }, graph) {
   const up = file.includes("/") ? "../" : "";
-  const url = `${BASE}/${file}`;
+  const url = urlOf(file);
   const image = `${BASE}/media/share/${id}.jpg`;
   // "<" is escaped so no string can close the script tag.
   const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 1).replaceAll("<", "\\u003c");
@@ -59,10 +59,10 @@ ${ld}
 }
 
 // --------------------------------------------------------------- JSON-LD
-const personId = `${BASE}/home.html#person`;
+const personId = `${HOME}#person`;
 const personNode = {
   "@type": "Person", "@id": personId, name: person.name, jobTitle: person.role, description: person.bio,
-  url: `${BASE}/home.html`, image: `${BASE}/media/avatar.webp`,
+  url: HOME, image: `${BASE}/media/avatar.webp`,
   worksFor: { "@type": "Organization", name: person.employer },
   homeLocation: { "@type": "Country", name: "Ireland" },
   knowsAbout: person.topics, sameAs: person.profiles.map(([, href]) => href),
@@ -74,7 +74,7 @@ const work = cases.map((c) => ({
 }));
 const caseNode = (p) => ({
   "@type": "CreativeWork", "@id": `${BASE}/${p.file}#work`, name: p.study.title, description: p.description,
-  url: `${BASE}/${p.file}`, image: `${BASE}/media/share/${p.id}.jpg`, genre: "Case study", inLanguage: "en-GB",
+  url: urlOf(p.file), image: `${BASE}/media/share/${p.id}.jpg`, genre: "Case study", inLanguage: "en-GB",
   about: p.study.platform, ...(/^\d{4}$/.test(p.study.year) && { dateCreated: p.study.year }),
   author: { "@id": personId },
 });
@@ -85,16 +85,16 @@ const articles = writing.map((a) => ({
 }));
 const articleNode = (p) => ({
   "@type": "BlogPosting", "@id": `${BASE}/${p.file}#article`, headline: p.article.title, description: p.description,
-  url: `${BASE}/${p.file}`, image: `${BASE}/media/share/${p.id}.jpg`, inLanguage: "en-GB",
+  url: urlOf(p.file), image: `${BASE}/media/share/${p.id}.jpg`, inLanguage: "en-GB",
   datePublished: p.article.date, author: { "@id": personId },
 });
 const homeGraph = (p) => [
-  { "@type": "ProfilePage", url: `${BASE}/${p.file}`, name: p.title, inLanguage: "en-GB", mainEntity: { "@id": personId } },
+  { "@type": "ProfilePage", url: urlOf(p.file), name: p.title, inLanguage: "en-GB", mainEntity: { "@id": personId } },
   personNode,
   { "@type": "ItemList", name: "Case studies", itemListElement: work.map((w, i) => ({ "@type": "ListItem", position: i + 1, name: w.study.title, url: `${BASE}/${w.file}` })) },
 ];
 const pageGraph = (p) => [
-  { "@type": p.schema ?? "CollectionPage", url: `${BASE}/${p.file}`, name: p.title, description: p.description, inLanguage: "en-GB", author: { "@id": personId } },
+  { "@type": p.schema ?? "CollectionPage", url: urlOf(p.file), name: p.title, description: p.description, inLanguage: "en-GB", author: { "@id": personId } },
   personNode,
 ];
 
@@ -130,7 +130,7 @@ function plainPage(html, next) {
     .replace(/href="work\//g, 'href="')
     // Hash routes become plain links.
     .replace(/href="#\/work\/([\w-]+)"/g, 'href="$1.html"')
-    .replace('href="#work"', 'href="../home.html#work"')
+    .replace('href="#work"', 'href="/#work"')
     // Clips need a play button until the page's script takes over.
     .replaceAll("<video ", "<video controls ")
     // There is no machine on this page, so the last button is a link.
@@ -144,7 +144,7 @@ function plainPage(html, next) {
 for (const p of work) {
   const { index, next, styles, slug } = p.study;
   const body = plainPage(renderCase(index), next);
-  if (p.study.show) writeFileSync(resolve(dir, `work/${slug}.md`), toMarkdown({ ...p.study.show, slug }, { base: BASE, author: person }));
+  if (p.study.show) writeFileSync(resolve(dir, `work/${slug}.md`), toMarkdown({ ...p.study.show, slug }, { base: BASE, home: HOME, author: person }));
   const fill = {
     markdown: p.study.show ? `<link rel="alternate" type="text/markdown" href="${slug}.md">\n  ` : "",
     head: head(p, [caseNode(p), personNode]),
@@ -177,7 +177,7 @@ if (all.some((p) => /\[TODO\]/.test(p.title + p.description))) throw new Error("
 
 writeFileSync(resolve(pub, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${all.map((p) => `  <url><loc>${BASE}/${p.file}</loc></url>`).join("\n")}
+${all.map((p) => `  <url><loc>${urlOf(p.file)}</loc></url>`).join("\n")}
 </urlset>
 `);
 
@@ -208,7 +208,7 @@ ${work.map((w) => line(w.study.title, `${BASE}/${w.study.show ? w.file.replace("
 
 ## More work
 
-${more.map((m) => line(m.title, `${BASE}/home.html#more`, `${m.what}, ${m.year}`)).join("\n")}
+${more.map((m) => line(m.title, `${HOME}#more`, `${m.what}, ${m.year}`)).join("\n")}
 
 ## Side projects
 
@@ -220,11 +220,11 @@ ${articles.map((p) => line(p.article.title, `${BASE}/${p.file}`, p.description))
 
 ## Pages
 
-${pages.map((p) => line(p.title, `${BASE}/${p.file}`, p.description)).join("\n")}
+${pages.map((p) => line(p.title, urlOf(p.file), p.description)).join("\n")}
 
 ## Contact
 
-${line("Contact links", `${BASE}/home.html`, "on the home page")}
+${line("Contact links", HOME, "on the home page")}
 ${person.profiles.map(([name, href]) => `- ${name}: ${href}`).join("\n")}
 `);
 

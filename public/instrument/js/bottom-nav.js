@@ -17,8 +17,8 @@
   /* The one list of tabs. The pill shares its width out between however many there are. */
   const icon = (d) => `<svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const tabs = [
-    { id: 'home', label: 'Home', href: 'home.html', icon: '<path d="M3.25 8.75 10 3l6.75 5.75v8h-4.5V12h-4.5v4.75h-4.5z"/>' },
-    { id: 'work', label: 'Work', href: 'home.html#work', icon: '<path d="M2.75 6.5h14.5v10H2.75zM7 6.5V4h6v2.5M2.75 11h14.5"/>' },
+    { id: 'home', label: 'Home', href: '/', icon: '<path d="M3.25 8.75 10 3l6.75 5.75v8h-4.5V12h-4.5v4.75h-4.5z"/>' },
+    { id: 'work', label: 'Work', href: '/#work', icon: '<path d="M2.75 6.5h14.5v10H2.75zM7 6.5V4h6v2.5M2.75 11h14.5"/>' },
     { id: 'about', label: 'About', href: 'about.html', icon: '<circle cx="10" cy="6.75" r="3.5"/><path d="M3.5 17.25c.4-3.4 3-5.25 6.5-5.25s6.1 1.85 6.5 5.25"/>' },
     { id: 'skills', label: 'Skills', href: 'skills.html', icon: '<path d="M5.5 2.75h6l3 3v11.5h-9zM11.5 2.75v3h3M8 10h4.5M8 13h4.5"/>' },
     { id: 'resources', label: 'Links', href: 'resources.html', icon: '<path d="M5.5 2.75h9v14.5L10 13.5l-4.5 3.75z"/>' },
@@ -346,7 +346,10 @@
   addEventListener('load', onScroll);
   if (onHomePage) {
     new MutationObserver(() => {
-      if (body.dataset.view === 'home' && location.hash === '#home') scrollTo(0, 0);   // the tab means the very top
+      if (body.dataset.view === 'home' && location.hash === '#home') {   // the tab means the very top, at the bare address
+        scrollTo(0, 0);
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
       mark();
     }).observe(body, { attributeFilter: ['data-view'] });
   }

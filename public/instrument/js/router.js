@@ -19,11 +19,20 @@ export function parse(hash = location.hash) {
 export const caseHref = (slug) => CASE + slug;
 export const homeHref = '#/';
 
+/* A link within this page, as an href. The home page has a <base>, so a bare
+   "#work" would point into /instrument/. At build time there is no address
+   yet, and the hash alone is right. */
+export const inPage = (hash) => (globalThis.location ? location.pathname + location.search : '') + hash;
+
 export function createRouter(onRoute) {
   let expected = null;
   addEventListener('hashchange', () => {
     // Kept, not cleared: two quick pushes send two events, both for the last one.
-    if (location.hash === expected) return;
+    if (location.hash === expected) {
+      // Home needs no hash: leave the bare address in the bar.
+      if (expected === homeHref) { history.replaceState(history.state, '', location.pathname + location.search); expected = ''; }
+      return;
+    }
     expected = null;
     onRoute(parse());
   });

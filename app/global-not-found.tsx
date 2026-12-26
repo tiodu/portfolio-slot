@@ -2,7 +2,8 @@
    instrument site's own stylesheets, so it follows the tokens and the
    saved light or dark theme. Its only client JavaScript is
    the page view count. */
-/* eslint-disable @next/next/no-sync-scripts, @next/next/no-img-element */
+/* Links to / are plain on purpose: <Link> would open app/page.tsx, the old cabinet. */
+/* eslint-disable @next/next/no-sync-scripts, @next/next/no-img-element, @next/next/no-html-link-for-pages */
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 
@@ -31,7 +32,7 @@ export default function GlobalNotFound() {
         <div className="col">
           <header className="intro">
             <div className="intro-id">
-              <a className="home-link" href="/instrument/home.html" aria-label="Eduardo de Souza, back to home">
+              <a className="home-link" href="/" aria-label="Eduardo de Souza, back to home">
                 <img className="avatar" src="/instrument/media/avatar.webp" alt="" width={128} height={128} />
                 <span className="intro-text">
                   <span className="name">Eduardo de Souza</span>
@@ -49,8 +50,8 @@ export default function GlobalNotFound() {
             <h1 className="nf-title">Page not found</h1>
             <p className="nf-note">That address is not on this site.</p>
             <ul className="links">
-              <li><a href="/instrument/home.html">Back to the machine</a></li>
-              <li><a href="/instrument/home.html#work">All work</a></li>
+              <li><a href="/">Back to the machine</a></li>
+              <li><a href="/#work">All work</a></li>
               <li><a href="/instrument/skills.html">Skills</a></li>
               <li><a href="/instrument/resources.html">Links</a></li>
             </ul>

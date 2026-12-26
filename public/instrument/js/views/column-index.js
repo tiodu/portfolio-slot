@@ -6,7 +6,7 @@
    data-layout on the section; CSS does the rest. The choice is kept in
    localStorage, so a reader who prefers the list gets it next time. */
 import { studies } from '../content.js';
-import { caseHref } from '../router.js';
+import { caseHref, inPage } from '../router.js';
 
 const KEY = 'home.work.layout';
 const LAYOUTS = ['grid', 'list'];
@@ -20,7 +20,7 @@ function thumb(s, cls) {
 export function renderColumnIndex(list) {
   list.innerHTML = studies.map((s, i) => `
     <li>
-      <a class="work-row" href="${caseHref(s.slug)}" data-study="${i}">
+      <a class="work-row" href="${inPage(caseHref(s.slug))}" data-study="${i}">
         ${thumb(s, 'cover')}
         <span class="work-text">
           <span class="work-title">${s.title}</span>

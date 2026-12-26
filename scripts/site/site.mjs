@@ -11,6 +11,9 @@
    so previews point at the real site too. SITE_URL overrides it. */
 export const ORIGIN = (process.env.SITE_URL ?? "https://www.eduardodesouza.me").replace(/\/$/, "");
 export const BASE = `${ORIGIN}/instrument`;
+/* The home page is served at the root (next.config.ts), whatever its file is called. */
+export const HOME = `${ORIGIN}/`;
+export const urlOf = (file) => (file === "home.html" ? HOME : `${BASE}/${file}`);
 
 export const person = {
   name: "Eduardo de Souza",

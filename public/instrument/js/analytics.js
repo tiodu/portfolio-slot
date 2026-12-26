@@ -16,8 +16,8 @@
  */
 function currentPath() {
   const page = location.pathname;
-  const slug = page.endsWith('/home.html') && location.hash.match(/^#\/work\/([\w-]+)$/)?.[1];
-  return slug ? new URL(`work/${slug}.html`, location.origin + page).pathname : page;
+  const slug = page === '/' && location.hash.match(/^#\/work\/([\w-]+)$/)?.[1];
+  return slug ? `/instrument/work/${slug}.html` : page;
 }
 
 // Vercel serves the script, so there is nothing to load on a local server.
