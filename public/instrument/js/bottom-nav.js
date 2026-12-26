@@ -1,5 +1,7 @@
 /*
- * The bottom menu: a floating pill of Liquid Glass, on every page.
+ * The menu, on every page. Phones and tablets: a floating pill of Liquid
+ * Glass at the bottom. From 900px: a row of words top right, beside the name.
+ * Both come from one list of tabs, and css/bottom-nav.css shows one of them.
  *
  * Concept: progressive enhancement. The page's own links sit in the icon
  * bar. This script adds the menu and marks <html data-menu>, and only then
@@ -46,9 +48,21 @@
   theme.dataset.themeToggle = '';
   theme.setAttribute('aria-label', 'Dark mode');
   theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
-  theme.innerHTML = `${glass}
+  const faces = `
     <svg class="i-moon" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
     <svg class="i-sun" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><circle cx="10" cy="10" r="3.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.5v1.75M10 15.75v1.75M2.5 10h1.75M15.75 10h1.75M4.7 4.7l1.25 1.25M14.05 14.05l1.25 1.25M4.7 15.3l1.25-1.25M14.05 5.95l1.25-1.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  theme.innerHTML = glass + faces;
+
+  /* The desktop row. Home is an icon, and only there once the row floats:
+     at the top of the page your name, right beside it, is the way home. */
+  const top = document.createElement('nav');
+  top.className = 'top-nav';
+  top.setAttribute('aria-label', 'Main menu');
+  const word = (t) => `<li><a class="tn-link${t.id === 'home' ? ' tn-home' : ''}" href="${new URL(t.href, base).href}" data-tab="${t.id}"${t.id === 'home' ? ` aria-label="${t.label}"` : ''}>${t.id === 'home' ? icon(t.icon) : t.label}</a></li>`;
+  top.innerHTML = `<div class="tn-pill">${glass}<ul class="tn-links">${tabs.map(word).join('')}</ul>
+    <button type="button" class="tn-theme" data-theme-toggle aria-label="Dark mode" aria-pressed="${root.dataset.theme === 'dark'}">${faces}</button></div>`;
+  const pill = top.querySelector('.tn-pill');
+  const words = [...top.querySelectorAll('a')];
 
   // ------------------------------------------------------------- where am I
   const onHomePage = body.dataset.view === 'home';
@@ -64,20 +78,21 @@
     const now = tabs.findIndex((t) => t.id === here());
     if (now === current) return;
     current = now;
-    links.forEach((a, i) => {
+    [links, words].forEach((set) => set.forEach((a, i) => {
       if (i === now) a.setAttribute('aria-current', onHomePage ? 'true' : 'page');
       else a.removeAttribute('aria-current');
-    });
+    }));
     if (now >= 0 && !held) aim(now);
   }
 
   /* Home and Work on the home page itself: no reload. From a case study
      opened by the machine, the router does the trip back. */
-  links.forEach((a) => a.addEventListener('click', (e) => {
+  [...links, ...words].forEach((a) => a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !onHomePage) return;
     const { tab } = a.dataset;
     if (tab !== 'home' && tab !== 'work') return;
     e.preventDefault();
+    keepUntil = performance.now() + 2500;      // the scroll to come is the menu's own: the row stays
     if (body.dataset.view !== 'home') { location.hash = tab; return; }   // #home and #work are both ids on the page
     const behavior = calm.matches ? 'auto' : 'smooth';
     if (tab === 'home') scrollTo({ top: 0, behavior });
@@ -86,6 +101,22 @@
       document.getElementById('work-title').focus({ preventScroll: true });
     }
   }));
+
+  /* ----------------------------------------------- the desktop row on scroll
+     Concept: position: sticky. The row starts level with the name and sticks
+     near the top edge, so the browser does the moving. The script only says
+     whether it is stuck (then it gets its glass) and which way you are going:
+     down to read, it leaves; up to look for something, it is back. */
+  const TURN = 8;                      // px in one direction before it counts
+  let keepUntil = 0;
+  let turned = 0;
+  function float(by) {
+    const stuck = scrollY > 0 && top.getBoundingClientRect().top <= parseFloat(getComputedStyle(top).top) + 0.5;
+    top.toggleAttribute('data-floating', stuck);
+    turned = Math.sign(by) === Math.sign(turned) ? turned + by : by;
+    if (!stuck || turned < -TURN) top.removeAttribute('data-away');
+    else if (turned > TURN && performance.now() > keepUntil && !pill.matches(':hover')) top.setAttribute('data-away', '');
+  }
 
   /* ------------------------------------------------------ shrink on scroll
      Concept: scroll-linked, not scroll-triggered. The size is a number from
@@ -122,6 +153,7 @@
     root.style.setProperty('--light', `${(135 + y * 0.12) % 360}deg`);   // the light slides round the rim as the page moves
     const by = y - (lastY ?? y);
     lastY = y;
+    float(by);
     if (!by) return;
     want = Math.min(1, Math.max(0, want + by / TRAVEL));
     // Full size again by the time you reach the top or the foot.
@@ -244,10 +276,10 @@
   addEventListener('pointerdown', (e) => {
     if (e.target !== root) return;
     const on = (el) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
-    const mine = on(nav), light = on(theme);
-    if (!mine && !light) return;
+    const mine = on(nav), hit = [theme, ...top.querySelectorAll('a, button')].find(on);
+    if (!mine && !hit) return;
     (document.activeViewTransition ?? fading)?.skipTransition();
-    if (mine) grab(e); else if (e.isPrimary && e.button === 0) theme.click();
+    if (mine) grab(e); else if (e.isPrimary && e.button === 0 && plain(e)) hit.click();
   });
   nav.addEventListener('pointermove', (e) => {
     if (!press || !e.isPrimary) return;
@@ -330,14 +362,14 @@
 
   // -------------------------------------------------------------------- boot
   root.dataset.menu = '';
-  document.currentScript.after(nav, theme);
+  document.currentScript.after(top, nav, theme);
   measure();
   mark();
   measure();                                   // first paint: already on the right tab, no slide
   new ResizeObserver(measure).observe(list);
   if (canBend) {
     root.dataset.bend = '';
-    const pieces = document.querySelectorAll('.bottom-nav .glass, .theme-glass .glass');
+    const pieces = document.querySelectorAll('.bottom-nav .glass, .theme-glass .glass, .top-nav .glass');
     pieces.forEach(refract);
     const watch = new ResizeObserver((all) => all.forEach((one) => refract(one.target)));
     pieces.forEach((el) => watch.observe(el));
