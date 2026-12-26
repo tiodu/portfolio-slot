@@ -488,12 +488,12 @@ els.caseView.addEventListener('click', (e) => {
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && body.dataset.view !== 'home') goHome();
 });
-document.querySelectorAll('a[href="#work"]').forEach((a) => a.addEventListener('click', (e) => {
+$('.skip-link').addEventListener('click', (e) => {
   if (body.dataset.view !== 'home') return;      // from a case page the router handles it
   e.preventDefault();
   $('#work').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
   $('#work-title').focus({ preventScroll: true });
-}));
+});
 addEventListener('pagehide', (e) => { if (!e.persisted) machine?.destroy(); });
 
 // ------------------------------------------------------------------- boot

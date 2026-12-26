@@ -4,17 +4,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Served at a short address (next.config.ts), but its files live here. An in-page link must name the page too, or it would point into this folder. -->
+  <base href="/instrument/">
   <meta name="theme-color" content="#ffffff">
   <title>Sportsbook redesign, Eduardo de Souza</title>
   <meta name="description" content="A white-label sportsbook template built around live betting: find a match, read the odds, place the bet, track it.">
   <meta name="author" content="Eduardo de Souza">
-  <link rel="canonical" href="https://www.eduardodesouza.me/instrument/work/sportsbook.html">
-  <link rel="icon" type="image/png" sizes="96x96" href="../media/icons/favicon-96.png">
-  <link rel="apple-touch-icon" href="../media/icons/touch-icon.png">
+  <link rel="canonical" href="https://www.eduardodesouza.me/work/sportsbook">
+  <link rel="icon" type="image/png" sizes="96x96" href="media/icons/favicon-96.png">
+  <link rel="apple-touch-icon" href="media/icons/touch-icon.png">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Eduardo de Souza">
   <meta property="og:locale" content="en_GB">
-  <meta property="og:url" content="https://www.eduardodesouza.me/instrument/work/sportsbook.html">
+  <meta property="og:url" content="https://www.eduardodesouza.me/work/sportsbook">
   <meta property="og:title" content="Sportsbook redesign, Eduardo de Souza">
   <meta property="og:description" content="A white-label sportsbook template built around live betting: find a match, read the odds, place the bet, track it.">
   <meta property="og:image" content="https://www.eduardodesouza.me/instrument/media/share/sportsbook.jpg">
@@ -33,26 +35,26 @@
  "@graph": [
   {
    "@type": "CreativeWork",
-   "@id": "https://www.eduardodesouza.me/instrument/work/sportsbook.html#work",
+   "@id": "https://www.eduardodesouza.me/work/sportsbook#work",
    "name": "Sportsbook redesign",
    "description": "A white-label sportsbook template built around live betting: find a match, read the odds, place the bet, track it.",
-   "url": "https://www.eduardodesouza.me/instrument/work/sportsbook.html",
+   "url": "https://www.eduardodesouza.me/work/sportsbook",
    "image": "https://www.eduardodesouza.me/instrument/media/share/sportsbook.jpg",
    "genre": "Case study",
    "inLanguage": "en-GB",
    "about": "Mobile-first live betting template",
    "dateCreated": "2026",
    "author": {
-    "@id": "https://www.eduardodesouza.me/instrument/home.html#person"
+    "@id": "https://www.eduardodesouza.me/#person"
    }
   },
   {
    "@type": "Person",
-   "@id": "https://www.eduardodesouza.me/instrument/home.html#person",
+   "@id": "https://www.eduardodesouza.me/#person",
    "name": "Eduardo de Souza",
    "jobTitle": "Senior Product Designer",
    "description": "I design and code real-time interfaces and API-driven design systems, mostly in iGaming. I build AI agent skills for Claude Code and Figma to take work straight from concept to working code.",
-   "url": "https://www.eduardodesouza.me/instrument/home.html",
+   "url": "https://www.eduardodesouza.me/",
    "image": "https://www.eduardodesouza.me/instrument/media/avatar.webp",
    "worksFor": {
     "@type": "Organization",
@@ -79,26 +81,26 @@
  ]
 }
   </script>
-  <script type="module" src="../js/analytics.js"></script>
-  <link rel="alternate" type="text/markdown" href="sportsbook.md">
-  <script src="../js/theme-init.js"></script>
-  <link rel="stylesheet" href="../css/tokens.css">
-  <link rel="stylesheet" href="../css/site.css">
-  <link rel="stylesheet" href="../css/home.css">
-  <link rel="stylesheet" href="../css/case.css">
-  <link rel="stylesheet" href="../css/show.css">
-  <link rel="stylesheet" href="../css/pages.css">
-  <link rel="stylesheet" href="../css/reel-flip.css">
-  <link rel="stylesheet" href="../css/bottom-nav.css">
-  <link rel="stylesheet" href="../css/theme-switch.css">
+  <script type="module" src="js/analytics.js"></script>
+  <link rel="alternate" type="text/markdown" href="work/sportsbook.md">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/case.css">
+  <link rel="stylesheet" href="css/show.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/reel-flip.css">
+  <link rel="stylesheet" href="css/bottom-nav.css">
+  <link rel="stylesheet" href="css/theme-switch.css">
   
-  <script type="module" src="../js/case-page.js"></script>
+  <script type="module" src="js/case-page.js"></script>
 </head>
 <body class="column-home" data-view="case">
-  <a class="skip-link" href="#cs-title">Skip to content</a>
-  <script src="../js/bottom-nav.js"></script>
+  <a class="skip-link" href="/work/sportsbook#cs-title">Skip to content</a>
+  <script src="js/bottom-nav.js"></script>
   <header class="bar">
-    <a class="back" href="../home.html"><span aria-hidden="true">←</span> Back to the machine</a>
+    <a class="back" href="/"><span aria-hidden="true">←</span> Back to the machine</a>
   </header>
   <main>
     <div class="view-case">
@@ -126,43 +128,43 @@
       </div>
       <div class="reel-track" tabindex="0" role="group" aria-label="10 screens, scroll sideways">
         <figure class="shot" style="--r:0.4782">
-          <div class="shot-media"><img src="../media/sportsbook/live-betslip.webp" alt="Live football on a phone, with Arsenal at 2.05 selected. The betslip floats above the navigation as one slim bar, so the matches stay in view." width="900" height="1882" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/sportsbook/live-betslip.webp" alt="Live football on a phone, with Arsenal at 2.05 selected. The betslip floats above the navigation as one slim bar, so the matches stay in view." width="900" height="1882" loading="lazy" decoding="async"></div>
           <figcaption>The betslip floats, the game stays in view</figcaption>
         </figure>
         <figure class="shot" style="--r:0.4782">
-          <div class="shot-media"><img src="../media/sportsbook/odds-changed.webp" alt="A pick in the betslip marked Odds changed, with an up arrow beside the new price. The button reads Accept odds and place bet." width="900" height="1882" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/sportsbook/odds-changed.webp" alt="A pick in the betslip marked Odds changed, with an up arrow beside the new price. The button reads Accept odds and place bet." width="900" height="1882" loading="lazy" decoding="async"></div>
           <figcaption>If the odds move, the player decides</figcaption>
         </figure><div class="shot-stack">
         <figure class="shot" style="--r:1.5879">
-          <div class="shot-media"><img src="../media/sportsbook/in-play-desktop.webp" alt="Live football on desktop, with the betslip fixed on the right. Chelsea at 3.10 is selected in the list and sits first in the betslip." width="2096" height="1320" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/sportsbook/in-play-desktop.webp" alt="Live football on desktop, with the betslip fixed on the right. Chelsea at 3.10 is selected in the list and sits first in the betslip." width="2096" height="1320" loading="lazy" decoding="async"></div>
           <figcaption>On desktop, it stays fixed on the right</figcaption>
         </figure>
         <figure class="shot" style="--r:1.5879">
-          <div class="shot-media"><img src="../media/sportsbook/in-play-desktop-brand.webp" alt="The same desktop screen in an operator's yellow and purple theme." width="2096" height="1320" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/sportsbook/in-play-desktop-brand.webp" alt="The same desktop screen in an operator's yellow and purple theme." width="2096" height="1320" loading="lazy" decoding="async"></div>
           <figcaption>The same page in an operator's brand</figcaption>
         </figure></div>
         <figure class="shot" style="--r:0.4782">
-          <div class="shot-media"><img src="../media/sportsbook/betslip-multiple.webp" alt="The betslip with four picks in one multiple bet, from football, tennis and basketball. Each pick shows the selection, its odds, the market and the match." width="900" height="1882" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/sportsbook/betslip-multiple.webp" alt="The betslip with four picks in one multiple bet, from football, tennis and basketball. Each pick shows the selection, its odds, the market and the match." width="900" height="1882" loading="lazy" decoding="async"></div>
           <figcaption>Every sport follows the same three lines</figcaption>
         </figure>
         <figure class="shot" style="--r:0.4597">
-          <div class="shot-media"><img src="../media/sportsbook/in-play-tennis.webp" alt="Live tennis matches with odds for the current game, the next game and the server. One price is green with an up arrow, one is red with a down arrow, and one is selected." width="900" height="1958" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/sportsbook/in-play-tennis.webp" alt="Live tennis matches with odds for the current game, the next game and the server. One price is green with an up arrow, one is red with a down arrow, and one is selected." width="900" height="1958" loading="lazy" decoding="async"></div>
           <figcaption>Arrows show which way the odds moved</figcaption>
         </figure>
         <figure class="shot" style="--r:0.4852">
-          <div class="shot-media"><img src="../media/sportsbook/home-default.webp" alt="The sportsbook home page in the default green theme: search, a banner, sports, featured matches and live matches." width="900" height="1855" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/sportsbook/home-default.webp" alt="The sportsbook home page in the default green theme: search, a banner, sports, featured matches and live matches." width="900" height="1855" loading="lazy" decoding="async"></div>
           <figcaption>The default theme</figcaption>
         </figure>
         <figure class="shot" style="--r:0.4852">
-          <div class="shot-media"><img src="../media/sportsbook/home-brand.webp" alt="The same home page in an operator's yellow and purple theme." width="900" height="1855" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/sportsbook/home-brand.webp" alt="The same home page in an operator's yellow and purple theme." width="900" height="1855" loading="lazy" decoding="async"></div>
           <figcaption>The same screen in an operator's brand</figcaption>
         </figure>
         <figure class="shot" style="--r:0.4782">
-          <div class="shot-media"><img src="../media/sportsbook/my-bets.webp" alt="A live match page with a My Bets tab. The first open bet shows the pick, the score, the stake, the possible return and a cash-out button." width="900" height="1882" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/sportsbook/my-bets.webp" alt="A live match page with a My Bets tab. The first open bet shows the pick, the score, the stake, the possible return and a cash-out button." width="900" height="1882" loading="lazy" decoding="async"></div>
           <figcaption>Track a bet, or cash out in one tap</figcaption>
         </figure>
         <figure class="shot" style="--r:0.4782">
-          <div class="shot-media"><img src="../media/sportsbook/suspended.webp" alt="A suspended pick, struck through but still in the betslip. The bet button is disabled and reads Remove suspended selections." width="900" height="1882" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/sportsbook/suspended.webp" alt="A suspended pick, struck through but still in the betslip. The bet button is disabled and reads Remove suspended selections." width="900" height="1882" loading="lazy" decoding="async"></div>
           <figcaption>A suspended pick never disappears</figcaption>
         </figure>
       </div>
@@ -183,17 +185,17 @@
       <p>Give this case study to your AI assistant. It comes with a prompt that asks for a five-point summary and interview questions.</p>
       <div class="handoff-actions">
         <button type="button" class="handoff-copy" data-copy="Below is a case study from Eduardo de Souza's design portfolio. In five short bullets, tell me what was built, who it was for, Eduardo's role, what shipped or was built, and what I should ask about in an interview. Use only what is written here." hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/></svg>Copy for your AI</button>
-        <a href="sportsbook.md" download="eduardo-de-souza-sportsbook.md">Download the file (.md)</a>
+        <a href="work/sportsbook.md" download="eduardo-de-souza-sportsbook.md">Download the file (.md)</a>
       </div>
       <p class="handoff-note" role="status"></p>
     </section>
 
     <footer class="cs-foot">
-      <a class="pull-again" href="casino.html">
+      <a class="pull-again" href="/work/casino">
         <span class="pa-label">Next case study</span>
         <span class="pa-next mono">03, Casino redesign</span>
       </a>
-      <a class="mono cs-all" href="../home.html#work" data-action="all-work">Or see all work</a>
+      <a class="mono cs-all" href="/#work" data-action="all-work">Or see all work</a>
     </footer>
   </article></div>
   </main>

@@ -7,6 +7,8 @@
  * sideways, with CSS scroll snapping: swipe, trackpad and touch come for
  * free. JavaScript only adds the arrows, the progress line and playback.
  */
+import { inPage } from '../router.js';
+
 const TODO = '[TODO]';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const rich = (s) => esc(s).replaceAll(TODO, `<span class="todo">${TODO}</span>`);
@@ -102,7 +104,7 @@ export function renderShow(d, studies, index) {
         <span class="pa-label">Pull again</span>
         <span class="pa-next mono">Lands ${next.n}, ${next.title}</span>
       </button>
-      <a class="mono cs-all" href="#work" data-action="all-work">Or see all work</a>
+      <a class="mono cs-all" href="${inPage('#work')}" data-action="all-work">Or see all work</a>
     </footer>
   </article>`;
 }

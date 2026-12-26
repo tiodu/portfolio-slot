@@ -12,7 +12,7 @@
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 3 designers, 2 product managers, 3 engineers
-- Page: https://www.eduardodesouza.me/instrument/work/belloa-design-system.html?from=ai
+- Page: https://www.eduardodesouza.me/work/belloa-design-system?from=ai
 
 ## Screens
 
@@ -44,7 +44,7 @@ Eduardo de Souza, Senior Product Designer, now at Poligon. Ireland / Remote Euro
 
 Across his work at WA Technology: launched with 20+ operator brands, 7M+ players reached.
 
-- All work and contact: https://www.eduardodesouza.me/instrument/home.html?from=ai
+- All work and contact: https://www.eduardodesouza.me/?from=ai
 - X: https://x.com/tiodu
 - GitHub: https://github.com/tiodu
 - LinkedIn: https://www.linkedin.com/in/eduardo-freire-de-souza-74643231/

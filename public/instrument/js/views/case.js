@@ -8,6 +8,7 @@
 import { studies, awards, TODO } from '../content.js';
 import { dur, cssEase } from '../tokens.js';
 import { animate } from '../motion.js';
+import { inPage } from '../router.js';
 import { renderShow, wireShow } from './show.js';
 
 /* Per-study detail files: content/<slug>.js, one per case, owned by that
@@ -111,7 +112,7 @@ function toc(sections) {
   const marks = sections.filter((b) => b.anchor);
   if (marks.length < 3) return '';
   return `<nav class="cs-toc" aria-label="On this page" data-reveal><ol>${marks.map((b) =>
-    `<li><a href="#${anchorId(b.anchor)}" data-jump>${rich(b.toc ?? b.heading)}</a></li>`).join('')}</ol></nav>`;
+    `<li><a href="${inPage(`#${anchorId(b.anchor)}`)}" data-jump>${rich(b.toc ?? b.heading)}</a></li>`).join('')}</ol></nav>`;
 }
 function wireJumps(root) {
   if (root.dataset.jumps) return;
@@ -119,7 +120,7 @@ function wireJumps(root) {
   root.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-jump]');
     if (!a) return;
-    const target = root.querySelector(a.getAttribute('href'));
+    const target = root.querySelector(a.hash);
     if (!target) return;
     e.preventDefault();
     target.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
@@ -176,7 +177,7 @@ function renderDetail(s, d, index) {
         <span class="pa-label">Pull again</span>
         <span class="pa-next mono">Lands ${next.n}, ${next.title}</span>
       </button>
-      <a class="mono cs-all" href="#work" data-action="all-work">Or see all work</a>
+      <a class="mono cs-all" href="${inPage('#work')}" data-action="all-work">Or see all work</a>
     </footer>
   </article>`;
 }
@@ -295,7 +296,7 @@ export function renderCase(index, { wire = true } = {}) {
         <span class="pa-label">Pull again</span>
         <span class="pa-next mono">Lands ${next.n}, ${next.title}</span>
       </button>
-      <a class="mono cs-all" href="#work" data-action="all-work">Or see all work</a>
+      <a class="mono cs-all" href="${inPage('#work')}" data-action="all-work">Or see all work</a>
     </footer>
   </article>`;
 }
