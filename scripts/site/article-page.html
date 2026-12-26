@@ -4,26 +4,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">{{head}}<script src="../js/theme-init.js"></script>
-  <link rel="stylesheet" href="../css/tokens.css">
-  <link rel="stylesheet" href="../css/site.css">
-  <link rel="stylesheet" href="../css/home.css">
-  <link rel="stylesheet" href="../css/pages.css">
-  <link rel="stylesheet" href="../css/bottom-nav.css">
-  <link rel="stylesheet" href="../css/theme-switch.css">
-  <link rel="stylesheet" href="../css/more-work.css">
-  <link rel="stylesheet" href="../css/about.css">
-  <link rel="stylesheet" href="../css/article.css">
-  <script type="module" src="../js/article-page.js"></script>
+  <!-- Served at a short address (next.config.ts), but its files live here. An in-page link must name the page too, or it would point into this folder. -->
+  <base href="/instrument/">
+  <meta name="theme-color" content="#ffffff">{{head}}<script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/bottom-nav.css">
+  <link rel="stylesheet" href="css/theme-switch.css">
+  <link rel="stylesheet" href="css/more-work.css">
+  <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/article.css">
+  <script type="module" src="js/article-page.js"></script>
 </head>
 <body class="column-home sub-page article" data-page="article">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <script src="../js/bottom-nav.js"></script>
+  <a class="skip-link" href="/articles/{{slug}}#main">Skip to content</a>
+  <script src="js/bottom-nav.js"></script>
   <div class="col">
     <header class="intro">
       <div class="intro-id">
         <a class="home-link" href="/" aria-label="Eduardo de Souza, back to home">
-          <img class="avatar" src="../media/avatar.webp" alt="" width="128" height="128">
+          <img class="avatar" src="media/avatar.webp" alt="" width="128" height="128">
           <span class="intro-text">
             <span class="name">Eduardo de Souza</span>
             <span class="role">Articles</span>

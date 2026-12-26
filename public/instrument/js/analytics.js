@@ -5,7 +5,7 @@
  *
  * Concept: a virtual page view. A case study opened by the machine only
  * changes the hash, which Vercel's script ignores, so this file sends the
- * views itself. They are filed under work/<slug>.html, the address of the
+ * views itself. They are filed under /work/<slug>, the address of the
  * plain page, so each case study has one number however it was opened.
  *
  * Three more are actions filed as pages, because custom events need a paid plan:
@@ -17,7 +17,7 @@
 function currentPath() {
   const page = location.pathname;
   const slug = page === '/' && location.hash.match(/^#\/work\/([\w-]+)$/)?.[1];
-  return slug ? `/instrument/work/${slug}.html` : page;
+  return slug ? `/work/${slug}` : page;
 }
 
 // Vercel serves the script, so there is nothing to load on a local server.
@@ -49,7 +49,7 @@ if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
 
   const here = new URL(location.href);
   if (here.searchParams.get('from') === 'ai') {
-    action(`/from-ai/${here.pathname.match(/([\w-]+)\.html$/)?.[1] ?? 'home'}`);
+    action(`/from-ai/${here.pathname.match(/([\w-]+)$/)?.[1] ?? 'home'}`);
     // Drop the tag, so a link shared from here is not counted as an assistant's.
     here.searchParams.delete('from');
     history.replaceState(history.state, '', here);

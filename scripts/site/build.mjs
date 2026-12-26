@@ -12,7 +12,7 @@
  */
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { BASE, HOME, ORIGIN, pages, person, urlOf } from "./site.mjs";
+import { BASE, HOME, ORIGIN, pages, pathOf, person, urlOf } from "./site.mjs";
 import { articleRows, cases, experience, fmtDate, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
 import { readArticle } from "./articles.mjs";
 import { toMarkdown } from "./markdown.mjs";
@@ -23,7 +23,6 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 // ------------------------------------------------------------------ head
 function head({ id, file, title, description, card, type = "website" }, graph) {
-  const up = file.includes("/") ? "../" : "";
   const url = urlOf(file);
   const image = `${BASE}/media/share/${id}.jpg`;
   // "<" is escaped so no string can close the script tag.
@@ -33,8 +32,8 @@ function head({ id, file, title, description, card, type = "website" }, graph) {
   <meta name="description" content="${esc(description)}">
   <meta name="author" content="${esc(person.name)}">
   <link rel="canonical" href="${url}">
-  <link rel="icon" type="image/png" sizes="96x96" href="${up}media/icons/favicon-96.png">
-  <link rel="apple-touch-icon" href="${up}media/icons/touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="media/icons/favicon-96.png">
+  <link rel="apple-touch-icon" href="media/icons/touch-icon.png">
   <meta property="og:type" content="${type}">
   <meta property="og:site_name" content="${esc(person.name)}">
   <meta property="og:locale" content="en_GB">
@@ -54,7 +53,7 @@ function head({ id, file, title, description, card, type = "website" }, graph) {
   <script type="application/ld+json">
 ${ld}
   </script>
-  <script type="module" src="${up}js/analytics.js"></script>
+  <script type="module" src="js/analytics.js"></script>
   `;
 }
 
@@ -73,7 +72,7 @@ const work = cases.map((c) => ({
   card: { title: c.title, note: "Case study", cover: c.cover }, study: c,
 }));
 const caseNode = (p) => ({
-  "@type": "CreativeWork", "@id": `${BASE}/${p.file}#work`, name: p.study.title, description: p.description,
+  "@type": "CreativeWork", "@id": `${urlOf(p.file)}#work`, name: p.study.title, description: p.description,
   url: urlOf(p.file), image: `${BASE}/media/share/${p.id}.jpg`, genre: "Case study", inLanguage: "en-GB",
   about: p.study.platform, ...(/^\d{4}$/.test(p.study.year) && { dateCreated: p.study.year }),
   author: { "@id": personId },
@@ -84,14 +83,14 @@ const articles = writing.map((a) => ({
   card: { title: a.title, note: "Article", look: "day" }, article: a,
 }));
 const articleNode = (p) => ({
-  "@type": "BlogPosting", "@id": `${BASE}/${p.file}#article`, headline: p.article.title, description: p.description,
+  "@type": "BlogPosting", "@id": `${urlOf(p.file)}#article`, headline: p.article.title, description: p.description,
   url: urlOf(p.file), image: `${BASE}/media/share/${p.id}.jpg`, inLanguage: "en-GB",
   datePublished: p.article.date, author: { "@id": personId },
 });
 const homeGraph = (p) => [
   { "@type": "ProfilePage", url: urlOf(p.file), name: p.title, inLanguage: "en-GB", mainEntity: { "@id": personId } },
   personNode,
-  { "@type": "ItemList", name: "Case studies", itemListElement: work.map((w, i) => ({ "@type": "ListItem", position: i + 1, name: w.study.title, url: `${BASE}/${w.file}` })) },
+  { "@type": "ItemList", name: "Case studies", itemListElement: work.map((w, i) => ({ "@type": "ListItem", position: i + 1, name: w.study.title, url: urlOf(w.file) })) },
 ];
 const pageGraph = (p) => [
   { "@type": p.schema ?? "CollectionPage", url: urlOf(p.file), name: p.title, description: p.description, inLanguage: "en-GB", author: { "@id": personId } },
@@ -123,19 +122,18 @@ mkdirSync(resolve(dir, "work"), { recursive: true });
 for (const f of readdirSync(resolve(dir, "work"))) if (/\.(html|md)$/.test(f)) rmSync(resolve(dir, "work", f));
 
 /* The case view, as rendered for home.html, turned into a page of its own. */
-function plainPage(html, next) {
+function plainPage(html, path, next) {
   return html
-    // This page sits one folder deeper than home.html.
-    .replace(/\b(src|srcset|poster)="media\//g, '$1="../media/')
-    .replace(/href="work\//g, 'href="')
     // Hash routes become plain links.
-    .replace(/href="#\/work\/([\w-]+)"/g, 'href="$1.html"')
+    .replace(/href="#\/work\/([\w-]+)"/g, 'href="/work/$1"')
     .replace('href="#work"', 'href="/#work"')
+    // The rest are links within this page. Its <base> means they must name it.
+    .replace(/href="#(?!\/)/g, `href="${path}#`)
     // Clips need a play button until the page's script takes over.
     .replaceAll("<video ", "<video controls ")
     // There is no machine on this page, so the last button is a link.
     .replace(/<button type="button" class="pull-again"[\s\S]*?<\/button>/,
-      `<a class="pull-again" href="${next.slug}.html">
+      `<a class="pull-again" href="/work/${next.slug}">
         <span class="pa-label">Next case study</span>
         <span class="pa-next mono">${next.n}, ${next.title}</span>
       </a>`);
@@ -143,12 +141,12 @@ function plainPage(html, next) {
 
 for (const p of work) {
   const { index, next, styles, slug } = p.study;
-  const body = plainPage(renderCase(index), next);
-  if (p.study.show) writeFileSync(resolve(dir, `work/${slug}.md`), toMarkdown({ ...p.study.show, slug }, { base: BASE, home: HOME, author: person }));
+  const body = plainPage(renderCase(index), pathOf(p.file), next);
+  if (p.study.show) writeFileSync(resolve(dir, `work/${slug}.md`), toMarkdown({ ...p.study.show, slug }, { base: BASE, home: HOME, page: urlOf(p.file), author: person }));
   const fill = {
-    markdown: p.study.show ? `<link rel="alternate" type="text/markdown" href="${slug}.md">\n  ` : "",
+    markdown: p.study.show ? `<link rel="alternate" type="text/markdown" href="work/${slug}.md">\n  ` : "",
     head: head(p, [caseNode(p), personNode]),
-    styles: styles ? `<link rel="stylesheet" href="../${styles}">` : "",
+    styles: styles ? `<link rel="stylesheet" href="${styles}">` : "",
     slug, body,
   };
   writeFileSync(resolve(dir, p.file), template.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));
@@ -158,15 +156,15 @@ for (const p of work) {
 const articleTemplate = readFileSync(resolve(import.meta.dirname, "article-page.html"), "utf8");
 mkdirSync(resolve(dir, "articles"), { recursive: true });
 for (const f of readdirSync(resolve(dir, "articles"))) if (f.endsWith(".html")) rmSync(resolve(dir, "articles", f));
-// The icon bar is the about page's own, one folder up.
-const nav = readFileSync(resolve(dir, "about.html"), "utf8").match(/<nav class="icon-bar"[\s\S]*?<\/nav>/)[0].replace(/href="/g, 'href="../');
+// The icon bar is the about page's own.
+const nav = readFileSync(resolve(dir, "about.html"), "utf8").match(/<nav class="icon-bar"[\s\S]*?<\/nav>/)[0];
 
 for (const p of articles) {
   const { slug, title, blurb, date } = p.article;
   const fill = {
     ...readArticle(slug), slug, date, nav, title: esc(title), blurb: esc(blurb), day: fmtDate(date),
     head: head(p, [articleNode(p), personNode]),
-    more: articleRows(writing.filter((a) => a.slug !== slug), ""),
+    more: articleRows(writing.filter((a) => a.slug !== slug)),
   };
   writeFileSync(resolve(dir, p.file), articleTemplate.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));
 }
@@ -204,7 +202,7 @@ ${experience.map((j) => `- ${j.role}, ${j.company} (${years(j)})`).join("\n")}
 
 ## Case studies
 
-${work.map((w) => line(w.study.title, `${BASE}/${w.study.show ? w.file.replace(".html", ".md") : w.file}`, w.description)).join("\n")}
+${work.map((w) => line(w.study.title, w.study.show ? `${BASE}/${w.file.replace(".html", ".md")}` : urlOf(w.file), w.description)).join("\n")}
 
 ## More work
 
@@ -216,7 +214,7 @@ ${sideProjects.map((s) => line(s.title, s.href, s.blurb)).join("\n")}
 
 ## Articles
 
-${articles.map((p) => line(p.article.title, `${BASE}/${p.file}`, p.description)).join("\n")}
+${articles.map((p) => line(p.article.title, urlOf(p.file), p.description)).join("\n")}
 
 ## Pages
 

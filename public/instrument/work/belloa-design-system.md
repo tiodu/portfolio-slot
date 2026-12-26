@@ -12,7 +12,7 @@
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 3 designers, 2 product managers, 3 engineers
-- Page: https://www.eduardodesouza.me/instrument/work/belloa-design-system.html?from=ai
+- Page: https://www.eduardodesouza.me/work/belloa-design-system?from=ai
 
 ## Screens
 

@@ -4,17 +4,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Served at a short address (next.config.ts), but its files live here. An in-page link must name the page too, or it would point into this folder. -->
+  <base href="/instrument/">
   <meta name="theme-color" content="#ffffff">
   <title>Casino redesign, Eduardo de Souza</title>
   <meta name="description" content="A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.">
   <meta name="author" content="Eduardo de Souza">
-  <link rel="canonical" href="https://www.eduardodesouza.me/instrument/work/casino.html">
-  <link rel="icon" type="image/png" sizes="96x96" href="../media/icons/favicon-96.png">
-  <link rel="apple-touch-icon" href="../media/icons/touch-icon.png">
+  <link rel="canonical" href="https://www.eduardodesouza.me/work/casino">
+  <link rel="icon" type="image/png" sizes="96x96" href="media/icons/favicon-96.png">
+  <link rel="apple-touch-icon" href="media/icons/touch-icon.png">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Eduardo de Souza">
   <meta property="og:locale" content="en_GB">
-  <meta property="og:url" content="https://www.eduardodesouza.me/instrument/work/casino.html">
+  <meta property="og:url" content="https://www.eduardodesouza.me/work/casino">
   <meta property="og:title" content="Casino redesign, Eduardo de Souza">
   <meta property="og:description" content="A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.">
   <meta property="og:image" content="https://www.eduardodesouza.me/instrument/media/share/casino.jpg">
@@ -33,10 +35,10 @@
  "@graph": [
   {
    "@type": "CreativeWork",
-   "@id": "https://www.eduardodesouza.me/instrument/work/casino.html#work",
+   "@id": "https://www.eduardodesouza.me/work/casino#work",
    "name": "Casino redesign",
    "description": "A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.",
-   "url": "https://www.eduardodesouza.me/instrument/work/casino.html",
+   "url": "https://www.eduardodesouza.me/work/casino",
    "image": "https://www.eduardodesouza.me/instrument/media/share/casino.jpg",
    "genre": "Case study",
    "inLanguage": "en-GB",
@@ -79,24 +81,24 @@
  ]
 }
   </script>
-  <script type="module" src="../js/analytics.js"></script>
-  <link rel="alternate" type="text/markdown" href="casino.md">
-  <script src="../js/theme-init.js"></script>
-  <link rel="stylesheet" href="../css/tokens.css">
-  <link rel="stylesheet" href="../css/site.css">
-  <link rel="stylesheet" href="../css/home.css">
-  <link rel="stylesheet" href="../css/case.css">
-  <link rel="stylesheet" href="../css/show.css">
-  <link rel="stylesheet" href="../css/pages.css">
-  <link rel="stylesheet" href="../css/reel-flip.css">
-  <link rel="stylesheet" href="../css/bottom-nav.css">
-  <link rel="stylesheet" href="../css/theme-switch.css">
+  <script type="module" src="js/analytics.js"></script>
+  <link rel="alternate" type="text/markdown" href="work/casino.md">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/case.css">
+  <link rel="stylesheet" href="css/show.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/reel-flip.css">
+  <link rel="stylesheet" href="css/bottom-nav.css">
+  <link rel="stylesheet" href="css/theme-switch.css">
   
-  <script type="module" src="../js/case-page.js"></script>
+  <script type="module" src="js/case-page.js"></script>
 </head>
 <body class="column-home" data-view="case">
-  <a class="skip-link" href="#cs-title">Skip to content</a>
-  <script src="../js/bottom-nav.js"></script>
+  <a class="skip-link" href="/work/casino#cs-title">Skip to content</a>
+  <script src="js/bottom-nav.js"></script>
   <header class="bar">
     <a class="back" href="/"><span aria-hidden="true">←</span> Back to the machine</a>
   </header>
@@ -126,39 +128,39 @@
       </div>
       <div class="reel-track" tabindex="0" role="group" aria-label="9 screens, scroll sideways">
         <figure class="shot" style="--r:1.4358;--r-phone:0.7292">
-          <div class="shot-media"><picture><source media="(max-width: 600px)" srcset="../media/casino/spotlight-phone.webp" width="1050" height="1440"><img src="../media/casino/spotlight.webp" alt="Two lobby widgets, one above the other: a video spotlight with three games beside it, then a numbered top 10 row. Both open with the same header, a title and two arrows." width="2000" height="1393" loading="lazy" decoding="async"></picture></div>
+          <div class="shot-media"><picture><source media="(max-width: 600px)" srcset="media/casino/spotlight-phone.webp" width="1050" height="1440"><img src="media/casino/spotlight.webp" alt="Two lobby widgets, one above the other: a video spotlight with three games beside it, then a numbered top 10 row. Both open with the same header, a title and two arrows." width="2000" height="1393" loading="lazy" decoding="async"></picture></div>
           <figcaption>Every widget opens with the same header</figcaption>
         </figure>
         <figure class="shot" style="--r:1.5504;--r-phone:0.7000">
-          <div class="shot-media"><picture><source media="(max-width: 600px)" srcset="../media/casino/rows-phone.webp" width="1050" height="1500"><img src="../media/casino/rows.webp" alt="The five shapes a game row can take, each filled with game art: single square, double square, single wide, double wide and vertical." width="2200" height="1419" loading="lazy" decoding="async"></picture></div>
+          <div class="shot-media"><picture><source media="(max-width: 600px)" srcset="media/casino/rows-phone.webp" width="1050" height="1500"><img src="media/casino/rows.webp" alt="The five shapes a game row can take, each filled with game art: single square, double square, single wide, double wide and vertical." width="2200" height="1419" loading="lazy" decoding="async"></picture></div>
           <figcaption>Game rows come in five shapes</figcaption>
         </figure>
         <figure class="shot" style="--r:0.8889;--r-phone:0.7675">
-          <div class="shot-media"><picture><source media="(max-width: 600px)" srcset="../media/casino/jackpots-phone.webp" width="1050" height="1368"><img src="../media/casino/jackpots.webp" alt="The jackpots widget: diamond, gold, silver and bronze cards, each with its prize and three games." width="1312" height="1476" loading="lazy" decoding="async"></picture></div>
+          <div class="shot-media"><picture><source media="(max-width: 600px)" srcset="media/casino/jackpots-phone.webp" width="1050" height="1368"><img src="media/casino/jackpots.webp" alt="The jackpots widget: diamond, gold, silver and bronze cards, each with its prize and three games." width="1312" height="1476" loading="lazy" decoding="async"></picture></div>
           <figcaption>Jackpots get a widget of their own</figcaption>
         </figure>
         <figure class="shot" style="--r:1.5924;--r-phone:0.7292">
-          <div class="shot-media"><picture><source media="(max-width: 600px)" srcset="../media/casino/themed-phone.webp" width="1050" height="1440"><img src="../media/casino/themed.webp" alt="A themed widget, with a large 3 Witches banner and smaller game tiles over a painted night forest, above a plain row of new games." width="2000" height="1256" loading="lazy" decoding="async"></picture></div>
+          <div class="shot-media"><picture><source media="(max-width: 600px)" srcset="media/casino/themed-phone.webp" width="1050" height="1440"><img src="media/casino/themed.webp" alt="A themed widget, with a large 3 Witches banner and smaller game tiles over a painted night forest, above a plain row of new games." width="2000" height="1256" loading="lazy" decoding="async"></picture></div>
           <figcaption>A themed widget breaks up the rows</figcaption>
         </figure>
         <figure class="shot" style="--r:0.5085">
-          <div class="shot-media"><img src="../media/casino/theme-teal.webp" alt="The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row." width="900" height="1770" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/casino/theme-teal.webp" alt="The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row." width="900" height="1770" loading="lazy" decoding="async"></div>
           <figcaption>The lobby in its default theme</figcaption>
         </figure>
         <figure class="shot" style="--r:0.5085">
-          <div class="shot-media"><img src="../media/casino/theme-yellow.webp" alt="The same lobby in a yellow and purple theme." width="900" height="1770" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/casino/theme-yellow.webp" alt="The same lobby in a yellow and purple theme." width="900" height="1770" loading="lazy" decoding="async"></div>
           <figcaption>The same lobby in another brand</figcaption>
         </figure>
         <figure class="shot" style="--r:0.5085">
-          <div class="shot-media"><img src="../media/casino/search-casino.webp" alt="Casino search on a phone. Typing &quot;olym&quot; finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club." width="900" height="1770" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/casino/search-casino.webp" alt="Casino search on a phone. Typing &quot;olym&quot; finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club." width="900" height="1770" loading="lazy" decoding="async"></div>
           <figcaption>Casino search: &quot;olym&quot; returns slots, not Olympique Marseille</figcaption>
         </figure>
         <figure class="shot" style="--r:0.5085">
-          <div class="shot-media"><img src="../media/casino/search-sports.webp" alt="Sportsbook search on a phone. Typing &quot;Galatasaray&quot; shows their next two matches with odds, then three competitions." width="900" height="1770" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/casino/search-sports.webp" alt="Sportsbook search on a phone. Typing &quot;Galatasaray&quot; shows their next two matches with odds, then three competitions." width="900" height="1770" loading="lazy" decoding="async"></div>
           <figcaption>Sports search finds matches and leagues</figcaption>
         </figure>
         <figure class="shot" style="--r:0.5085">
-          <div class="shot-media"><img src="../media/casino/filter.webp" alt="The game filter on a phone, open over the lobby, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts." width="900" height="1770" loading="lazy" decoding="async"></div>
+          <div class="shot-media"><img src="media/casino/filter.webp" alt="The game filter on a phone, open over the lobby, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts." width="900" height="1770" loading="lazy" decoding="async"></div>
           <figcaption>Filters explain volatility in plain words</figcaption>
         </figure>
       </div>
@@ -179,13 +181,13 @@
       <p>Give this case study to your AI assistant. It comes with a prompt that asks for a five-point summary and interview questions.</p>
       <div class="handoff-actions">
         <button type="button" class="handoff-copy" data-copy="Below is a case study from Eduardo de Souza's design portfolio. In five short bullets, tell me what was built, who it was for, Eduardo's role, what shipped or was built, and what I should ask about in an interview. Use only what is written here." hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/></svg>Copy for your AI</button>
-        <a href="casino.md" download="eduardo-de-souza-casino.md">Download the file (.md)</a>
+        <a href="work/casino.md" download="eduardo-de-souza-casino.md">Download the file (.md)</a>
       </div>
       <p class="handoff-note" role="status"></p>
     </section>
 
     <footer class="cs-foot">
-      <a class="pull-again" href="belloa-design-system.html">
+      <a class="pull-again" href="/work/belloa-design-system">
         <span class="pa-label">Next case study</span>
         <span class="pa-next mono">04, Belloa Design System</span>
       </a>

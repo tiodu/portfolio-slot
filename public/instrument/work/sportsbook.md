@@ -10,7 +10,7 @@
 - Built as: White label, any operator's brand
 - Title: Product Design Manager
 - Company: WA Technology
-- Page: https://www.eduardodesouza.me/instrument/work/sportsbook.html?from=ai
+- Page: https://www.eduardodesouza.me/work/sportsbook?from=ai
 
 ## Screens
 

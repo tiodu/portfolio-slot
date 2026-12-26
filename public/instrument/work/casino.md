@@ -11,7 +11,7 @@
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 2 designers, 1 product owner, 1 developer
-- Page: https://www.eduardodesouza.me/instrument/work/casino.html?from=ai
+- Page: https://www.eduardodesouza.me/work/casino?from=ai
 
 ## Screens
 

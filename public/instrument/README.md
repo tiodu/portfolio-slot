@@ -21,9 +21,11 @@ Query flags for testing:
 - `?3d` skips the low-power guess (devices with 2 cores or less, 2 GB memory or Save-Data get 2D by default). Reduced motion always gets 2D.
 - `?theme=vegas` (or `instrument`, `aero`) opens in that theme and saves it.
 
-## The home address
+## Addresses
 
-`home.html` is served at `/` by a rewrite in `next.config.ts`, and `/instrument/home.html` redirects there. Its `<base href="/instrument/">` keeps relative paths working, but it also catches bare `#links`: write `/#work` in the HTML, or `inPage('#work')` from `js/router.js` in a view. Links to home are `/`, so test with `npm run dev`, not a plain static server.
+Visitors see short addresses: `/`, `/about`, `/skills`, `/links`, `/work/<slug>` and `/articles/<slug>`. The files keep their names here, `next.config.ts` maps one to the other, and the old `/instrument/...html` addresses redirect. A new page needs an entry in `pages` there as well as in `scripts/site/site.mjs`.
+
+Every page has `<base href="/instrument/">`, so relative paths to files work from any address. It also catches bare `#links`: write `/about#main` in the HTML, or `inPage('#main')` from `js/router.js` in a view. Links to pages are the short addresses, so test with `npm run dev`, not a plain static server.
 
 ## What machines read
 
@@ -33,12 +35,12 @@ Titles, descriptions, share images, JSON-LD, `llms.txt`, `robots.txt`, `sitemap.
 - `npm run site:images` redraws the share images from `scripts/site/card.html` (needs Chrome).
 - `npm run site:cabinet` re-photographs the 3D cabinets those images use. Run it after changing a cabinet, then `site:images`.
 - To add an article: write `content/articles/<slug>.md`, add its title, blurb and date to `writing` in `js/more-work.js`, then run `npm run site` and `npm run site:images`. A figure is a line, `[figure: name] Caption.`, drawn by `js/views/figures.js`.
-- **To share a case study, use `work/<slug>.html`.** Link previews never see what follows a `#`, so `/#/work/<slug>` always shows the home card.
+- **To share a case study, use `/work/<slug>`.** Link previews never see what follows a `#`, so `/#/work/<slug>` always shows the home card.
 - Links and share images point at `https://www.eduardodesouza.me` (`ORIGIN` in `site.mjs`; `SITE_URL` overrides it). Search engines are kept out by a `noindex` header on every other host (`next.config.ts`), which also redirects the previous portfolio's addresses.
 
 ## Page views
 
-Vercel Web Analytics counts page views, without cookies or custom events. `js/analytics.js` does it for the static pages: the build puts it in the head of every page in `scripts/site/`, so a new page gets it for free. A case study opened by the machine counts as `work/<slug>.html`. `index.html` and `poc.html` are old prototypes and are not counted.
+Vercel Web Analytics counts page views, without cookies or custom events. `js/analytics.js` does it for the static pages: the build puts it in the head of every page in `scripts/site/`, so a new page gets it for free. A case study opened by the machine counts as `/work/<slug>`. `index.html` and `poc.html` are old prototypes and are not counted.
 
 The AI hand-off is counted as page views too: `/copied/<slug>`, `/downloaded/<slug>` and `/from-ai/<page>` (a visit through a link in a `.md`). They add to the total. A paste into an assistant cannot be seen.
 

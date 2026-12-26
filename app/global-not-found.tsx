@@ -52,8 +52,8 @@ export default function GlobalNotFound() {
             <ul className="links">
               <li><a href="/">Back to the machine</a></li>
               <li><a href="/#work">All work</a></li>
-              <li><a href="/instrument/skills.html">Skills</a></li>
-              <li><a href="/instrument/resources.html">Links</a></li>
+              <li><a href="/skills">Skills</a></li>
+              <li><a href="/links">Links</a></li>
             </ul>
           </main>
         </div>

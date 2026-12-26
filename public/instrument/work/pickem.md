@@ -12,7 +12,7 @@
 - Company: WA Technology
 - Team: 3 designers, 1 product manager, 6 engineers
 - Live product: https://f12.bet.br/modules/pickem/
-- Page: https://www.eduardodesouza.me/instrument/work/pickem.html?from=ai
+- Page: https://www.eduardodesouza.me/work/pickem?from=ai
 
 ## Screens
 

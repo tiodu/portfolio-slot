@@ -11,7 +11,6 @@
 (function () {
   const root = document.documentElement;
   const body = document.body;
-  const base = new URL('../', document.currentScript.src);   // work/ pages sit one level down
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* The one list of tabs. The pill shares its width out between however many there are. */
@@ -19,9 +18,9 @@
   const tabs = [
     { id: 'home', label: 'Home', href: '/', icon: '<path d="M3.25 8.75 10 3l6.75 5.75v8h-4.5V12h-4.5v4.75h-4.5z"/>' },
     { id: 'work', label: 'Work', href: '/#work', icon: '<path d="M2.75 6.5h14.5v10H2.75zM7 6.5V4h6v2.5M2.75 11h14.5"/>' },
-    { id: 'about', label: 'About', href: 'about.html', icon: '<circle cx="10" cy="6.75" r="3.5"/><path d="M3.5 17.25c.4-3.4 3-5.25 6.5-5.25s6.1 1.85 6.5 5.25"/>' },
-    { id: 'skills', label: 'Skills', href: 'skills.html', icon: '<path d="M5.5 2.75h6l3 3v11.5h-9zM11.5 2.75v3h3M8 10h4.5M8 13h4.5"/>' },
-    { id: 'resources', label: 'Links', href: 'resources.html', icon: '<path d="M5.5 2.75h9v14.5L10 13.5l-4.5 3.75z"/>' },
+    { id: 'about', label: 'About', href: '/about', icon: '<circle cx="10" cy="6.75" r="3.5"/><path d="M3.5 17.25c.4-3.4 3-5.25 6.5-5.25s6.1 1.85 6.5 5.25"/>' },
+    { id: 'skills', label: 'Skills', href: '/skills', icon: '<path d="M5.5 2.75h6l3 3v11.5h-9zM11.5 2.75v3h3M8 10h4.5M8 13h4.5"/>' },
+    { id: 'resources', label: 'Links', href: '/links', icon: '<path d="M5.5 2.75h9v14.5L10 13.5l-4.5 3.75z"/>' },
   ];
 
   /* A piece of glass is three layers behind the content: the body, its thick
@@ -34,7 +33,7 @@
   nav.style.setProperty('--tabs', tabs.length);
   const face = (t) => `${icon(t.icon)}<span class="bn-label">${t.label}</span>`;
   nav.innerHTML = `${glass}
-    <ul class="bn-tabs">${tabs.map((t) => `<li><a class="bn-tab" href="${new URL(t.href, base).href}" data-tab="${t.id}" draggable="false">${face(t)}</a></li>`).join('')}</ul>
+    <ul class="bn-tabs">${tabs.map((t) => `<li><a class="bn-tab" href="${t.href}" data-tab="${t.id}" draggable="false">${face(t)}</a></li>`).join('')}</ul>
     <span class="bn-lens" aria-hidden="true"><span class="bn-lens-rest"></span><span class="bn-lens-glass"></span><span class="bn-lens-view"><span class="bn-copy">${tabs.map((t) => `<span class="bn-tab">${face(t)}</span>`).join('')}</span></span><span class="bn-lens-light"></span></span>`;
   const list = nav.querySelector('.bn-tabs');
   const links = [...nav.querySelectorAll('a')];

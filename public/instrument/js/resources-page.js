@@ -7,6 +7,7 @@
  * lists you opened, and a reload lands where you were. The page only ever
  * reads the hash and renders; clicking a list just changes the hash.
  */
+import { inPage } from './router.js';
 import { lists } from './resources.js';
 import { markCurrentPage, initThemeToggle, initHomeLink } from './icon-bar.js';
 
@@ -25,7 +26,7 @@ const section = $('.res-links');
 const status = $('#res-status');
 
 nav.innerHTML = lists.map((l) => `
-  <li><a class="res-list" href="#${esc(l.slug)}" data-slug="${esc(l.slug)}">
+  <li><a class="res-list" href="${esc(inPage(`#${l.slug}`))}" data-slug="${esc(l.slug)}">
     <span>${esc(l.title)}</span><span class="res-count">${l.links.length || ''}</span>
   </a></li>`).join('');
 

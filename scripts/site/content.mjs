@@ -49,7 +49,7 @@ export { cases, experience, years, more, writing, sideProjects, lists, renderCas
 
 export const prerendered = {
   // Without JavaScript the list links to the plain pages, not the hash routes.
-  "work-list": capture(renderColumnIndex).replace(/href="#\/work\/([\w-]+)"/g, 'href="work/$1.html"'),
+  "work-list": capture(renderColumnIndex).replace(/href="#\/work\/([\w-]+)"/g, 'href="/work/$1"'),
   "more-list": capture(renderMoreWork),
   "writing-list": capture(renderWriting),
   "side-list": capture(renderSideProjects),

@@ -86,11 +86,10 @@ export function renderMoreWork(list) {
   });
 }
 
-/* The rows, for the home page and the foot of each article. `base` is the
-   way from the page to the articles folder. */
-export const articleRows = (list, base = 'articles/') => list.map((a) => `
+/* The rows, for the home page and the foot of each article. */
+export const articleRows = (list) => list.map((a) => `
     <li>
-      <a class="write-row" href="${base}${esc(a.slug)}.html">
+      <a class="write-row" href="/articles/${esc(a.slug)}">
         <span class="write-text">
           <span class="work-title">${esc(a.title)}</span>
           <span class="work-what">${esc(a.blurb)}</span>
