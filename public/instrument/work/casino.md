@@ -37,10 +37,12 @@
 
 ## Compared with the legacy casino
 
-- **Finding a game is nearly 60% faster.** Tap the search bar and it shows recently played and featured games. Results then appear as you type.
-- **Less waiting.** The whole casino loads much faster than before, which also helps players reach a game sooner.
-- **Easier to scan.** Each game's name and provider sit outside the artwork. Internal testing found games easier to scan this way.
-- **Themed rows instead of a lone arrow.** The legacy casino relied on an arrow to move sideways through games. Themed rows of thumbnails fixed that.
+- **Nearly 60% faster to find a game**
+- Tested by our design and product team.
+- **Search helps before you type.** One tap shows recently played and featured games. Results then appear with each letter.
+- **Less waiting.** The whole casino loads much faster than before, so players reach a game sooner.
+- **Easier to scan.** Each game's name and provider sit outside the artwork, which our tests found easier to scan.
+- **Themed rows of games.** Moving sideways with an arrow was a flaw in the legacy casino. Themed rows of thumbnails fixed it.
 
 ## What shaped it
 

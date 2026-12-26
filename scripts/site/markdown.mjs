@@ -2,6 +2,8 @@
  * The .md twin of a show-first case page, for a recruiter's AI assistant.
  * One content file in (content/<slug>.js), the page and work/<slug>.md out.
  */
+import { metricLine } from "../../public/instrument/js/views/metrics.js";
+
 const TODO = "[TODO]";
 const FACTS_MAX = 5;
 const INSIGHTS_MAX = 5;
@@ -12,9 +14,10 @@ const FROM_AI = "?from=ai";
 
 const holds = (...text) => text.some((t) => String(t).includes(TODO));
 
-const points = (heading, items = []) => {
+const points = (heading, items = [], { metrics = [], note } = {}) => {
   const done = items.filter((it) => !holds(it.title, it.text));
-  return done.length ? [`## ${heading}`, done.map((it) => `- **${it.title}.** ${it.text}`).join("\n")] : [];
+  const lines = [...metrics.map((m) => `- **${metricLine(m)}**`), ...(note ? [`- ${note}`] : []), ...done.map((it) => `- **${it.title}.** ${it.text}`)];
+  return lines.length ? [`## ${heading}`, lines.join("\n")] : [];
 };
 
 /* The .md states facts only: anything with a gap in it is left out. */
@@ -39,7 +42,7 @@ export function toMarkdown(s, { base, home, page, author }) {
     ].join("\n"),
     "## Screens",
     s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
-    ...points(s.results?.heading, s.results?.items),
+    ...points(s.results?.heading, s.results?.items, s.results),
     ...points("What shaped it", insights),
     "## Author",
     [`${author.name}, ${author.role}, now at ${author.employer}. ${author.location}.`, "", author.proof, "", `- All work and contact: ${home}${FROM_AI}`, ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),

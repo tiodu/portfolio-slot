@@ -63,10 +63,13 @@ const pickem = {
   /* Measured results only. An expected effect does not belong here. */
   results: {
     heading: 'Results with F12',
+    metrics: [
+      { value: '+12%', label: 'deposits in the first month' },
+      { value: '+6%', label: 'traffic to F12' },
+      { value: '4%', label: 'went on to bet on the sportsbook' },
+    ],
+    note: "Deposits are F12's total. The 4% bet on both in the same session.",
     items: [
-      { title: 'Deposits rose 12%', text: "Measured in the first month after launch." },
-      { title: '4% crossed over to the sportsbook', text: "They bet on Pick'em, then on the sportsbook, in the same session." },
-      { title: "F12's traffic grew 6%", text: "With Pick'em on the site." },
       { title: "What I'd measure next", text: "Player satisfaction and retention. There wasn't time to track either." },
     ],
   },

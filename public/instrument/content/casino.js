@@ -67,11 +67,15 @@ const casino = {
   /* Eduardo's account (26 Dec 2026): the working demo against the legacy casino. */
   results: {
     heading: 'Compared with the legacy casino',
+    metrics: [
+      { value: 'Nearly 60%', label: 'faster to find a game' },
+    ],
+    note: 'Tested by our design and product team.',
     items: [
-      { title: 'Finding a game is nearly 60% faster', text: 'Tap the search bar and it shows recently played and featured games. Results then appear as you type.' },
-      { title: 'Less waiting', text: 'The whole casino loads much faster than before, which also helps players reach a game sooner.' },
-      { title: 'Easier to scan', text: "Each game's name and provider sit outside the artwork. Internal testing found games easier to scan this way." },
-      { title: 'Themed rows instead of a lone arrow', text: 'The legacy casino relied on an arrow to move sideways through games. Themed rows of thumbnails fixed that.' },
+      { title: 'Search helps before you type', text: 'One tap shows recently played and featured games. Results then appear with each letter.' },
+      { title: 'Less waiting', text: 'The whole casino loads much faster than before, so players reach a game sooner.' },
+      { title: 'Easier to scan', text: "Each game's name and provider sit outside the artwork, which our tests found easier to scan." },
+      { title: 'Themed rows of games', text: 'Moving sideways with an arrow was a flaw in the legacy casino. Themed rows of thumbnails fixed it.' },
     ],
   },
 

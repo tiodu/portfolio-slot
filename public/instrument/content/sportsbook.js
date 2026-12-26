@@ -63,9 +63,12 @@ const sportsbook = {
      Betslip abandonment was not measured, so it is never a result. */
   results: {
     heading: 'Compared with the legacy template',
+    metrics: [
+      { label: 'Average time to bet on over 2.5 goals', from: { name: 'Legacy', n: 12 }, to: { name: 'New', n: 7 }, unit: 's' },
+    ],
+    note: 'Tested by our design and product team.',
     items: [
-      { title: 'A bet takes 7 seconds, down from 12', text: 'Average time to bet on over 2.5 goals. The legacy template sent players to the match page first.' },
-      { title: 'Less scrolling, faster loading', text: 'Players scroll less, both down the page and sideways.' },
+      { title: 'Fewer steps to a bet', text: 'The legacy template sent players to the match page first. Now they scroll less, both down and sideways, and pages load faster.' },
       { title: 'Easier live bets and multiples', text: 'Both were design goals from the start, and the flow now takes less work.' },
       { title: 'Clearer odds changes', text: "The price shows when it moves, and it's clearer what to tap next." },
       { title: "What I'd measure next", text: 'Betslip abandonment. That needs real players, not a demo.' },

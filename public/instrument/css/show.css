@@ -46,6 +46,22 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
 .insights li { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
 .insights strong { display: block; color: var(--ink); font-weight: 500; }
 
+/* -------------------------------------------------------------- metrics
+   The numbers in the page's largest text after the title (js/views/metrics.js). */
+.metrics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-2); margin-top: var(--s-2); }
+.metric { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.35rem; }
+.metric dt { color: var(--ink-2); font-size: 0.875rem; line-height: 1.4; text-wrap: balance; }
+.metric dd { font-size: clamp(1.875rem, 1.45rem + 2vw, 2.5rem); font-weight: 500; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.metric-vs { flex-direction: column; gap: var(--s-1); }
+.metric-vs dd { display: grid; gap: var(--s-1); }
+.vs-row { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr) auto; align-items: center; gap: var(--s-1); color: var(--ink-2); }
+.vs-row.is-now { color: var(--ink); }
+.vs-name { font-size: 0.875rem; font-weight: 400; letter-spacing: 0; }
+.vs-track > span { display: block; height: 1.5rem; border-radius: 4px; background: var(--ink-2); opacity: 0.35; }
+.is-now .vs-track > span { background: var(--ink); opacity: 1; }
+.vs-n { min-width: 1.75em; text-align: right; }   /* the same for both rows, so the bars share a scale */
+.metrics-note { margin-top: var(--s-2); color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; }
+
 /* ------------------------------------------------------------- hand-off */
 .handoff { margin-top: var(--s-4); padding: var(--s-3); border-radius: 10px; background: var(--paper-2); }
 .handoff h2 { font: 500 1rem / 1.4 var(--font-body); }

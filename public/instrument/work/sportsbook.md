@@ -38,8 +38,9 @@
 
 ## Compared with the legacy template
 
-- **A bet takes 7 seconds, down from 12.** Average time to bet on over 2.5 goals. The legacy template sent players to the match page first.
-- **Less scrolling, faster loading.** Players scroll less, both down the page and sideways.
+- **Average time to bet on over 2.5 goals: 12s (Legacy) to 7s (New)**
+- Tested by our design and product team.
+- **Fewer steps to a bet.** The legacy template sent players to the match page first. Now they scroll less, both down and sideways, and pages load faster.
 - **Easier live bets and multiples.** Both were design goals from the start, and the flow now takes less work.
 - **Clearer odds changes.** The price shows when it moves, and it's clearer what to tap next.
 - **What I'd measure next.** Betslip abandonment. That needs real players, not a demo.

@@ -55,6 +55,15 @@ const belloa = {
       caption: 'The audit it started from [TODO]' },
   ],
 
+  results: {
+    heading: 'The system in numbers',
+    metrics: [
+      { value: '44', label: 'colour tokens, after two rounds of cuts' },
+      { value: '7', label: 'brands' },
+      { value: '12', label: 'colour themes' },
+    ],
+  },
+
   /* What shaped it: up to 5, below the carousel. The why, not the what. */
   insights: [
     { title: 'It started with a merger', text: 'Fantasy, sportsbook and casino each had their own tech stack, so I had to make the case for one system first.' },

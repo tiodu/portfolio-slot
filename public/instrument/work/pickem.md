@@ -37,9 +37,10 @@
 
 ## Results with F12
 
-- **Deposits rose 12%.** Measured in the first month after launch.
-- **4% crossed over to the sportsbook.** They bet on Pick'em, then on the sportsbook, in the same session.
-- **F12's traffic grew 6%.** With Pick'em on the site.
+- **+12% deposits in the first month**
+- **+6% traffic to F12**
+- **4% went on to bet on the sportsbook**
+- Deposits are F12's total. The 4% bet on both in the same session.
 - **What I'd measure next.** Player satisfaction and retention. There wasn't time to track either.
 
 ## What shaped it

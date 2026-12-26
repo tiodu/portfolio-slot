@@ -31,6 +31,12 @@
 - **Only the icon, words and colour change.** The same pop-up asking the player to set session limits, with a yellow warning icon and a green Confirm button.
   - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/dialog-limits.webp
 
+## The system in numbers
+
+- **44 colour tokens, after two rounds of cuts**
+- **7 brands**
+- **12 colour themes**
+
 ## What shaped it
 
 - **It started with a merger.** Fantasy, sportsbook and casino each had their own tech stack, so I had to make the case for one system first.

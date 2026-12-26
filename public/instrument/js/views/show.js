@@ -9,6 +9,8 @@
  */
 import { inPage } from '../router.js';
 
+import { renderMetrics } from './metrics.js';
+
 const TODO = '[TODO]';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const rich = (s) => esc(s).replaceAll(TODO, `<span class="todo">${TODO}</span>`);
@@ -57,13 +59,14 @@ export function renderShow(d, studies, index) {
   const next = studies[(index + 1) % studies.length];
   const facts = d.facts.filter((it) => ready(it.value));
   const shots = d.shots.filter((it) => it.kind !== 'placeholder' && ready(it.caption));
-  const points = (id, heading, items = []) => {
+  const points = (id, heading, items = [], { metrics, note } = {}) => {
     const done = items.filter((it) => ready(it.title, it.text));
-    return done.length ? `<section class="insights" aria-labelledby="${id}" data-reveal>
+    return done.length || metrics ? `<section class="insights" aria-labelledby="${id}" data-reveal>
       <h2 id="${id}">${rich(heading)}</h2>
-      <ul role="list">
+      ${metrics ? renderMetrics(metrics) : ''}${note ? `\n      <p class="metrics-note">${rich(note)}</p>` : ''}
+      ${done.length ? `<ul role="list">
         ${done.map((it) => `<li><strong>${rich(it.title)}.</strong> ${rich(it.text)}</li>`).join('\n        ')}
-      </ul>
+      </ul>` : ''}
     </section>` : '';
   };
   return `
@@ -90,7 +93,7 @@ export function renderShow(d, studies, index) {
       </div>
     </section>
 
-    ${[points('results-h', d.results?.heading, d.results?.items), points('insights-h', 'What shaped it', d.insights)].filter(Boolean).join('\n\n    ')}
+    ${[points('results-h', d.results?.heading, d.results?.items, d.results), points('insights-h', 'What shaped it', d.insights)].filter(Boolean).join('\n\n    ')}
 
     <section class="handoff" aria-labelledby="handoff-h" data-reveal>
       <h2 id="handoff-h">Hiring and short on time?</h2>
