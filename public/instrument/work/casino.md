@@ -8,6 +8,7 @@
 - Status: Working React demo
 - My role: Led two designers, designed core widgets, reviewed the back office
 - Built as: One template, any operator's brand
+- Result: Finding a game is nearly 60% faster
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 2 designers, 1 product owner, 1 developer
@@ -33,6 +34,15 @@
   - Image: https://www.eduardodesouza.me/instrument/media/casino/search-sports.webp
 - **Filters explain volatility in plain words.** The game filter on a phone, open over the lobby, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts.
   - Image: https://www.eduardodesouza.me/instrument/media/casino/filter.webp
+
+## Compared with the legacy casino
+
+- **Nearly 60% faster to find a game**
+- Tested by our design and product team.
+- **Search helps before you type.** One tap shows recently played and featured games. Results then appear with each letter.
+- **Less waiting.** The whole casino loads much faster than before, so players reach a game sooner.
+- **Easier to scan.** Each game's name and provider sit outside the artwork, which our tests found easier to scan.
+- **Themed rows of games.** Moving sideways with an arrow was a flaw in the legacy casino. Themed rows of thumbnails fixed it.
 
 ## What shaped it
 

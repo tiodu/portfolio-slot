@@ -23,6 +23,7 @@ const casino = {
     { icon: 'live', label: 'Status', value: 'Working React demo' },
     { icon: 'role', label: 'My role', value: 'Led two designers, designed core widgets, reviewed the back office' },
     { icon: 'brand', label: 'Built as', value: "One template, any operator's brand" },
+    { icon: 'result', label: 'Result', value: 'Finding a game is nearly 60% faster' },
   ],
 
   /* The carousel, in order. */
@@ -62,6 +63,21 @@ const casino = {
       alt: 'Recording of the casino lobby in the working demo',
       caption: 'The lobby in motion [TODO]' },
   ],
+
+  /* Eduardo's account (26 Dec 2026): the working demo against the legacy casino. */
+  results: {
+    heading: 'Compared with the legacy casino',
+    metrics: [
+      { value: 'Nearly 60%', label: 'faster to find a game' },
+    ],
+    note: 'Tested by our design and product team.',
+    items: [
+      { title: 'Search helps before you type', text: 'One tap shows recently played and featured games. Results then appear with each letter.' },
+      { title: 'Less waiting', text: 'The whole casino loads much faster than before, so players reach a game sooner.' },
+      { title: 'Easier to scan', text: "Each game's name and provider sit outside the artwork, which our tests found easier to scan." },
+      { title: 'Themed rows of games', text: 'Moving sideways with an arrow was a flaw in the legacy casino. Themed rows of thumbnails fixed it.' },
+    ],
+  },
 
   /* What shaped it: up to 5, below the carousel. The why, not the what. */
   insights: [
