@@ -2,7 +2,8 @@
  * Pick'em, case study 01. Eduardo owns this copy: edit freely.
  * Show-first layout: see "The show layout" in README.md.
  * Nothing here is invented: gaps are [TODO]. The opening line and the goal
- * are Eduardo's words (22 Dec 2026), tidied.
+ * are Eduardo's words (22 Dec 2026), tidied. The results are his (26 Dec 2026).
+ * F12's site closed with Brazil's 2026 betting ban, so there is no live link.
  */
 const P = 'media/pickem/';
 const F = 'media/free-to-play/';
@@ -14,15 +15,14 @@ const pickem = {
   role: 'Product Design Manager',
   team: '3 designers, 1 product manager, 6 engineers',
   company: 'WA Technology',
-  link: { href: 'https://f12.bet.br/modules/pickem/', label: 'See it live' },
 
   /* Up to 5. icon: goal, live, role, brand or result (js/views/show.js). */
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Bring in new sportsbook players' },
-    { icon: 'live', label: 'Live', value: 'With F12 in Brazil, since late 2025' },
+    { icon: 'live', label: 'Ran', value: 'With F12 in Brazil, 2025 to 2026' },
     { icon: 'role', label: 'My role', value: 'Design lead, first screen to launch' },
     { icon: 'brand', label: 'Built as', value: "White label, any operator's brand" },
-    { icon: 'result', label: 'Result', value: '[TODO] after launch' },
+    { icon: 'result', label: 'Result', value: 'Deposits up 12% in the first month' },
   ],
 
   /* The carousel, in order. */
@@ -46,8 +46,8 @@ const pickem = {
       alt: "The same Pick'em screen in the F12 green theme.",
       caption: "The same screen in F12's brand", briefMd: true },
     { kind: 'placeholder', width: 540, height: 1062,
-      alt: "Recording of Chute Certo on F12's live site",
-      caption: 'Chute Certo, live on F12 [TODO]' },
+      alt: "Recording of Chute Certo on F12's site",
+      caption: 'Chute Certo on F12 [TODO]' },
     { kind: 'image', src: `${P}ice.webp`, width: 800, height: 600,
       alt: "The WA Technology booth at the ICE convention, seen from an escalator, with Pick'em on the screens.",
       caption: 'On the WA Technology booth at ICE' },
@@ -59,6 +59,17 @@ const pickem = {
       alt: 'Predict 6 on a phone: a countdown, then a score picker for each match.',
       caption: 'Same system, free game: Predict 6' },
   ],
+
+  /* Measured results only. An expected effect does not belong here. */
+  results: {
+    heading: 'Results with F12',
+    items: [
+      { title: 'Deposits rose 12%', text: "Measured in the first month after launch." },
+      { title: '4% crossed over to the sportsbook', text: "They bet on Pick'em, then on the sportsbook, in the same session." },
+      { title: "F12's traffic grew 6%", text: "With Pick'em on the site." },
+      { title: "What I'd measure next", text: "Player satisfaction and retention. There wasn't time to track either." },
+    ],
+  },
 
   /* What shaped it: up to 5, below the carousel. The why, not the what. */
   insights: [

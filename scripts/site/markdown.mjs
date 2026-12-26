@@ -12,6 +12,11 @@ const FROM_AI = "?from=ai";
 
 const holds = (...text) => text.some((t) => String(t).includes(TODO));
 
+const points = (heading, items = []) => {
+  const done = items.filter((it) => !holds(it.title, it.text));
+  return done.length ? [`## ${heading}`, done.map((it) => `- **${it.title}.** ${it.text}`).join("\n")] : [];
+};
+
 /* The .md states facts only: anything with a gap in it is left out. */
 export function toMarkdown(s, { base, home, page, author }) {
   if (s.facts.length > FACTS_MAX) throw new Error(`${s.slug}: ${FACTS_MAX} key facts at most`);
@@ -34,7 +39,8 @@ export function toMarkdown(s, { base, home, page, author }) {
     ].join("\n"),
     "## Screens",
     s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
-    ...(insights.length ? ["## What shaped it", insights.filter((it) => !holds(it.title, it.text)).map((it) => `- **${it.title}.** ${it.text}`).join("\n")] : []),
+    ...points(s.results?.heading, s.results?.items),
+    ...points("What shaped it", insights),
     "## Author",
     [`${author.name}, ${author.role}, now at ${author.employer}. ${author.location}.`, "", author.proof, "", `- All work and contact: ${home}${FROM_AI}`, ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
   ];

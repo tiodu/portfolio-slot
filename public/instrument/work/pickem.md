@@ -5,13 +5,13 @@
 ## Key facts
 
 - Goal: Bring in new sportsbook players
-- Live: With F12 in Brazil, since late 2025
+- Ran: With F12 in Brazil, 2025 to 2026
 - My role: Design lead, first screen to launch
 - Built as: White label, any operator's brand
+- Result: Deposits up 12% in the first month
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 3 designers, 1 product manager, 6 engineers
-- Live product: https://f12.bet.br/modules/pickem/
 - Page: https://www.eduardodesouza.me/work/pickem?from=ai
 
 ## Screens
@@ -34,6 +34,13 @@
   - Clip: https://www.eduardodesouza.me/instrument/media/free-to-play/reveal.webm
 - **Same system, free game: Predict 6.** Predict 6 on a phone: a countdown, then a score picker for each match.
   - Image: https://www.eduardodesouza.me/instrument/media/free-to-play/predict6-entry.webp
+
+## Results with F12
+
+- **Deposits rose 12%.** Measured in the first month after launch.
+- **4% crossed over to the sportsbook.** They bet on Pick'em, then on the sportsbook, in the same session.
+- **F12's traffic grew 6%.** With Pick'em on the site.
+- **What I'd measure next.** Player satisfaction and retention. There wasn't time to track either.
 
 ## What shaped it
 

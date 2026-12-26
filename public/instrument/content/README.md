@@ -56,6 +56,7 @@ const study = {
     { kind: 'video', src, poster, width, height, alt, caption },
     { kind: 'placeholder', width, height, alt, caption },   // caption holds [TODO]
   ],
+  results: { heading, items: [{ title, text }] },   // optional, above the insights: measured results only
   insights: [{ title, text }],              // optional, up to 5: why it went this way. No full stop on title
 };
 ```
