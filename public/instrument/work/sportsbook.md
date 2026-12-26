@@ -8,6 +8,7 @@
 - Status: Working React demo, not launched
 - My role: Design lead, in Figma and Claude Code
 - Built as: White label, any operator's brand
+- Result: Time to bet down from 12s to 7s
 - Title: Product Design Manager
 - Company: WA Technology
 - Page: https://www.eduardodesouza.me/work/sportsbook?from=ai
@@ -34,6 +35,14 @@
   - Image: https://www.eduardodesouza.me/instrument/media/sportsbook/my-bets.webp
 - **A suspended pick never disappears.** A suspended pick, struck through but still in the betslip. The bet button is disabled and reads Remove suspended selections.
   - Image: https://www.eduardodesouza.me/instrument/media/sportsbook/suspended.webp
+
+## Compared with the legacy template
+
+- **A bet takes 7 seconds, down from 12.** Average time to bet on over 2.5 goals. The legacy template sent players to the match page first.
+- **Less scrolling, faster loading.** Players scroll less, both down the page and sideways.
+- **Easier live bets and multiples.** Both were design goals from the start, and the flow now takes less work.
+- **Clearer odds changes.** The price shows when it moves, and it's clearer what to tap next.
+- **What I'd measure next.** Betslip abandonment. That needs real players, not a demo.
 
 ## What shaped it
 

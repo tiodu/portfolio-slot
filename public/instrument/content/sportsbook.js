@@ -19,6 +19,7 @@ const sportsbook = {
     { icon: 'live', label: 'Status', value: 'Working React demo, not launched' },
     { icon: 'role', label: 'My role', value: 'Design lead, in Figma and Claude Code' },
     { icon: 'brand', label: 'Built as', value: "White label, any operator's brand" },
+    { icon: 'result', label: 'Result', value: 'Time to bet down from 12s to 7s' },
   ],
 
   shots: [
@@ -57,6 +58,19 @@ const sportsbook = {
       alt: 'Recording of the working demo, from home page to placed bet',
       caption: 'The working demo, recorded [TODO]' },
   ],
+
+  /* Eduardo's figures (26 Dec 2026): the working demo against the legacy template.
+     Betslip abandonment was not measured, so it is never a result. */
+  results: {
+    heading: 'Compared with the legacy template',
+    items: [
+      { title: 'A bet takes 7 seconds, down from 12', text: 'Average time to bet on over 2.5 goals. The legacy template sent players to the match page first.' },
+      { title: 'Less scrolling, faster loading', text: 'Players scroll less, both down the page and sideways.' },
+      { title: 'Easier live bets and multiples', text: 'Both were design goals from the start, and the flow now takes less work.' },
+      { title: 'Clearer odds changes', text: "The price shows when it moves, and it's clearer what to tap next." },
+      { title: "What I'd measure next", text: 'Betslip abandonment. That needs real players, not a demo.' },
+    ],
+  },
 
   /* What shaped it: up to 5, below the carousel. The why, not the what. */
   insights: [
