@@ -160,8 +160,9 @@ function clearCase() {
 function focusCaseTitle() { $('#cs-title')?.focus({ preventScroll: true }); }
 
 /* A first visit in light mode: once the name has rolled in, the cabinet is
-   sketched, coloured in and put together (machine/sketch.js). Any input
-   finishes it at once and still does what it was meant to do. */
+   sketched, coloured in and put together (machine/sketch.js). Scrolling leaves
+   it running. A click, a tap or Escape finishes it at once and still does what
+   it was meant to do; so does a hand on the lever (stage.js). */
 const NAME_ROLLED = 1100;                      // ms from the start of the page
 async function prepareSketch() {
   if (!window.nameReel?.firstVisit || !fsm.is('idle') || machine.theme !== day.name) return false;
@@ -173,7 +174,9 @@ async function prepareSketch() {
 async function playSketch() {
   const done = new AbortController();
   const skip = () => { machine.skipSketch(); done.abort(); };
-  for (const type of ['pointerdown', 'wheel', 'touchmove', 'keydown', 'click']) addEventListener(type, skip, { capture: true, passive: true, signal: done.signal });
+  // Not pointerdown: on a phone every scroll starts with one. A key that presses a button clicks it too.
+  addEventListener('click', skip, { capture: true, signal: done.signal });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') skip(); }, { capture: true, signal: done.signal });
   await wait(Math.max(0, NAME_ROLLED - performance.now()), done.signal);
   await machine.playSketch();
   done.abort();

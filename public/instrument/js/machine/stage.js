@@ -336,6 +336,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (sketch && hitLever(e)) sketch.end();       // grabbed before it was finished: finish it now
     if (view.blend > 0.05 || swapping) return;
     if (game) { gamePress(e); return; }
     if (!hitLever(e)) { press = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; return; }
@@ -763,6 +764,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     prepareSketch,
     playSketch,
     skipSketch() { sketch?.end(); },
+    get sketching() { return !!sketch; },
 
     // ------------------------------------------------------ the room colour
     /* Study i's colour is on (null: off). lit: the reels wear it already. */
