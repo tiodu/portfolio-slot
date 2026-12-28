@@ -174,6 +174,7 @@ async function buildupBar(ready) {
     #buildup-bar button { appearance: none; border: 0; border-radius: 99px; padding: 9px 11px; min-height: 32px; background: none; color: #fff; font: inherit; cursor: pointer; }
     #buildup-bar button[aria-pressed="true"] { background: #fff; color: #151514; }
     #buildup-bar button:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; }
+    @media (max-width: 640px) { #buildup-bar { position: absolute; top: 284px; right: auto; left: 50%; translate: -50% 0; white-space: nowrap; } }
     body:not([data-view="home"]) #buildup-bar { display: none; }
   </style>${BUILDS.map(([k, name], i) => `<button type="button" data-build="${k}">${i + 1} ${name}</button>`).join('')}<button type="button" data-slow aria-pressed="false">Slow</button>`;
   body.append(bar);
