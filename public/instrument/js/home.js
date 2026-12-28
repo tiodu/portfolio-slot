@@ -25,7 +25,6 @@ import { renderColumnIndex } from './views/column-index.js';
 import { renderMoreWork, renderWriting } from './views/more-work.js';
 import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
-import { initReactions } from './reactions.js';
 import { initThemeToggle, onThemeChange, underTheme } from './icon-bar.js';
 import { createReelFlip } from './reel-flip.js';
 import { initHints } from './hints.js';
@@ -51,7 +50,6 @@ renderColumnIndex($('#work-list'));
 renderMoreWork($('#more-list'));
 renderWriting($('#writing-list'));
 renderSideProjects($('#side-list'));
-initReactions();
 initActivity();
 initThemeToggle();
 

@@ -24,7 +24,7 @@ export const person = {
   location: "Ireland / Remote Europe",
   // Career figures, for the case study .md files. The same ones are typed in home.html and about.html: change all three.
   proof: "Across all his work at WA Technology, not this project alone: launched with 20+ operator brands, 7M+ players reached.",
-  // The home page intro, minus its struck-through "gambling": change both.
+  // The home page intro (home.html): change both.
   bio: "I design and code real-time interfaces and API-driven design systems, mostly in iGaming. I build AI agent skills for Claude Code and Figma to take work straight from concept to working code.",
   previously: "Product Design Manager at WA Technology and at FIM",
   profiles: [
