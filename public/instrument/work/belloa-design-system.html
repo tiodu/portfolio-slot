@@ -185,42 +185,32 @@
 
     <section class="brand" aria-labelledby="brand-h" data-reveal>
       <h2 id="brand-h">Pick any brand colour</h2>
-      <p class="br-text">There is no fixed list of brands. Choose a colour, and the Radix scales work out the rest of the theme.</p>
-      <fieldset class="br-colours"><legend class="sr-only">Brand colour</legend>
-        <label class="br-swatch" style="--dot:#e54d2e" title="Tomato"><input type="radio" name="br-colour" value="tomato" aria-label="Tomato"><span></span></label>
-        <label class="br-swatch" style="--dot:#e5484d" title="Red"><input type="radio" name="br-colour" value="red" aria-label="Red"><span></span></label>
-        <label class="br-swatch" style="--dot:#e54666" title="Ruby"><input type="radio" name="br-colour" value="ruby" aria-label="Ruby"><span></span></label>
-        <label class="br-swatch" style="--dot:#e93d82" title="Crimson"><input type="radio" name="br-colour" value="crimson" aria-label="Crimson"><span></span></label>
-        <label class="br-swatch" style="--dot:#d6409f" title="Pink"><input type="radio" name="br-colour" value="pink" aria-label="Pink"><span></span></label>
-        <label class="br-swatch" style="--dot:#ab4aba" title="Plum"><input type="radio" name="br-colour" value="plum" aria-label="Plum"><span></span></label>
-        <label class="br-swatch" style="--dot:#8e4ec6" title="Purple"><input type="radio" name="br-colour" value="purple" aria-label="Purple"><span></span></label>
-        <label class="br-swatch" style="--dot:#6e56cf" title="Violet"><input type="radio" name="br-colour" value="violet" aria-label="Violet"><span></span></label>
-        <label class="br-swatch" style="--dot:#5b5bd6" title="Iris"><input type="radio" name="br-colour" value="iris" aria-label="Iris"><span></span></label>
-        <label class="br-swatch" style="--dot:#3e63dd" title="Indigo"><input type="radio" name="br-colour" value="indigo" aria-label="Indigo"><span></span></label>
-        <label class="br-swatch" style="--dot:#0090ff" title="Blue"><input type="radio" name="br-colour" value="blue" aria-label="Blue"><span></span></label>
-        <label class="br-swatch" style="--dot:#7ce2fe" title="Sky"><input type="radio" name="br-colour" value="sky" aria-label="Sky"><span></span></label>
-        <label class="br-swatch" style="--dot:#00a2c7" title="Cyan"><input type="radio" name="br-colour" value="cyan" aria-label="Cyan"><span></span></label>
-        <label class="br-swatch" style="--dot:#12a594" title="Teal"><input type="radio" name="br-colour" value="teal" aria-label="Teal" checked><span></span></label>
-        <label class="br-swatch" style="--dot:#86ead4" title="Mint"><input type="radio" name="br-colour" value="mint" aria-label="Mint"><span></span></label>
-        <label class="br-swatch" style="--dot:#29a383" title="Jade"><input type="radio" name="br-colour" value="jade" aria-label="Jade"><span></span></label>
-        <label class="br-swatch" style="--dot:#30a46c" title="Green"><input type="radio" name="br-colour" value="green" aria-label="Green"><span></span></label>
-        <label class="br-swatch" style="--dot:#46a758" title="Grass"><input type="radio" name="br-colour" value="grass" aria-label="Grass"><span></span></label>
-        <label class="br-swatch" style="--dot:#bdee63" title="Lime"><input type="radio" name="br-colour" value="lime" aria-label="Lime"><span></span></label>
-        <label class="br-swatch" style="--dot:#ffe629" title="Yellow"><input type="radio" name="br-colour" value="yellow" aria-label="Yellow"><span></span></label>
-        <label class="br-swatch" style="--dot:#ffc53d" title="Amber"><input type="radio" name="br-colour" value="amber" aria-label="Amber"><span></span></label>
-        <label class="br-swatch" style="--dot:#f76b15" title="Orange"><input type="radio" name="br-colour" value="orange" aria-label="Orange"><span></span></label>
-        <label class="br-swatch" style="--dot:#ad7f58" title="Brown"><input type="radio" name="br-colour" value="brown" aria-label="Brown"><span></span></label>
-        <label class="br-swatch" style="--dot:#a18072" title="Bronze"><input type="radio" name="br-colour" value="bronze" aria-label="Bronze"><span></span></label>
-      </fieldset>
-      <div class="br-card" role="img" aria-label="A live match card for a teal brand, in dark mode: two teams, the score, three prices and a Place bet button." style="--b-page:#101211;--b-card:#171918;--b-soft:#272a29;--b-soft-ink:#adb5b2;--b-ink:#eceeed;--b-action:#12a594;--b-on-action:#111111">
+      <p class="br-text">There is no fixed list of brands. Slide to a colour and a neutral, and the card follows.</p>
+      <div class="br-card" role="img" aria-label="A live match card for a teal brand on sage neutrals, in dark mode: two teams, the score, three prices and a Place bet button." style="--b-page:#101211;--b-card:#171918;--b-soft:#272a29;--b-soft-ink:#adb5b2;--b-ink:#eceeed;--b-action:#12a594;--b-on-action:#111111">
         <div class="br-match">
           <div class="br-teams"><span>Northfield</span><b>2</b><span>Riverside</span><b>1</b></div>
           <div class="br-odds"><span class="is-on"><small>1</small>1.49</span><span><small>X</small>3.20</span><span><small>2</small>6.75</span></div>
         </div>
         <span class="br-button">Place bet</span>
       </div>
+      <div class="br-strip" data-strip="colour" style="--n:22;--i:14;--now:#12a594">
+        <p class="br-label"><label for="br-colour">Colour</label><output for="br-colour">Teal</output></p>
+        <div class="br-track">
+          <span class="br-stops" aria-hidden="true"><i style="background:#e54d2e"></i><i style="background:#e5484d"></i><i style="background:#e54666"></i><i style="background:#e93d82"></i><i style="background:#d6409f"></i><i style="background:#ab4aba"></i><i style="background:#8e4ec6"></i><i style="background:#6e56cf"></i><i style="background:#5b5bd6"></i><i style="background:#3e63dd"></i><i style="background:#0090ff"></i><i style="background:#00a2c7"></i><i style="background:#7ce2fe"></i><i style="background:#86ead4"></i><i style="background:#12a594"></i><i style="background:#29a383"></i><i style="background:#30a46c"></i><i style="background:#46a758"></i><i style="background:#bdee63"></i><i style="background:#ffe629"></i><i style="background:#ffc53d"></i><i style="background:#f76b15"></i></span>
+          <input type="range" id="br-colour" min="0" max="21" value="14" aria-valuetext="Teal">
+          <span class="br-thumb" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="br-strip" data-strip="neutral" style="--n:6;--i:3;--now:#868e8b">
+        <p class="br-label"><label for="br-neutral">Neutral</label><output for="br-neutral">Sage</output></p>
+        <div class="br-track">
+          <span class="br-stops" aria-hidden="true"><i style="background:#8d8d8d"></i><i style="background:#8e8c99"></i><i style="background:#8b8d98"></i><i style="background:#868e8b"></i><i style="background:#898e87"></i><i style="background:#8d8d86"></i></span>
+          <input type="range" id="br-neutral" min="0" max="5" value="3" aria-valuetext="Sage">
+          <span class="br-thumb" aria-hidden="true"></span>
+        </div>
+      </div>
       <div class="br-foot">
-        <p class="br-note" role="status">Teal on sage greys. Button text contrast: 6.1 to 1.</p>
+        <p class="br-note">Button text contrast: 6.1 to 1</p>
         <label class="br-mode"><input type="checkbox" name="br-light"><span>Light mode</span></label>
       </div>
     </section>

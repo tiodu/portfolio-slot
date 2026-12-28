@@ -118,7 +118,7 @@ You can try a [sportsbook built with it](https://igaming-design-system.vercel.ap
 
 ## Pick any brand colour
 
-There is no fixed list of brands. Choose a colour, and the Radix scales work out the rest of the theme. On the page, a visitor can switch one match card to any of 24 colours, in light and dark. The text on its button is always black or white, whichever has more contrast.
+There is no fixed list of brands. Slide to a colour and a neutral, and the card follows. On the page, a visitor can give one match card any of 22 Radix colours and six neutrals, in light and dark. The text on its button is always black or white, whichever has more contrast.
 
 ## Author
 

@@ -78,7 +78,7 @@ const belloa = {
   /* The brand colour picker (js/views/brand-colour.js). start: a colour in js/radix-colors.js. */
   brand: {
     heading: 'Pick any brand colour',
-    text: 'There is no fixed list of brands. Choose a colour, and the Radix scales work out the rest of the theme.',
+    text: 'There is no fixed list of brands. Slide to a colour and a neutral, and the card follows.',
     start: 'teal',
   },
 
