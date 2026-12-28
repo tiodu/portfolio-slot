@@ -7,7 +7,7 @@
  * sideways, with CSS scroll snapping: swipe, trackpad and touch come for
  * free. JavaScript only adds the arrows, the progress line and playback.
  */
-import { inPage } from '../router.js';
+import { caseHref, inPage } from '../router.js';
 
 import { renderMetrics } from './metrics.js';
 
@@ -57,6 +57,8 @@ const PROMPT = "Below is a case study from Eduardo de Souza's design portfolio. 
 export function renderShow(d, studies, index) {
   const s = studies[index];
   const next = studies[(index + 1) % studies.length];
+  const prev = studies.at(index - 1);          // 01 goes back to 04, as 04 rolls on to 01
+  const prevHref = inPage(caseHref(prev.slug));
   const facts = d.facts.filter((it) => ready(it.value));
   const shots = d.shots.filter((it) => it.kind !== 'placeholder' && ready(it.caption));
   const points = (id, heading, items = [], { metrics, note } = {}) => {
@@ -71,6 +73,7 @@ export function renderShow(d, studies, index) {
   };
   return `
   <article class="cs show" data-case="${esc(s.slug)}" aria-labelledby="cs-title">
+    <a class="back show-prev" href="${prevHref}">Previous: ${prev.n}<span class="show-prev-title">, ${esc(prev.title)}</span></a>
     <header class="cs-hero show-hero">
       <span class="cs-numeral" data-flip aria-hidden="true">${s.n}</span>
       <h1 id="cs-title" class="cs-title" tabindex="-1" data-reveal>${rich(d.title)}<span class="sr-only">, case study ${s.n} of 0${studies.length}</span></h1>
@@ -111,6 +114,7 @@ export function renderShow(d, studies, index) {
         <span class="pa-next mono">Lands ${next.n}, ${next.title}</span>
       </button>
       <a class="mono cs-all" href="${inPage('#work')}" data-action="all-work">Or see all work</a>
+      <a class="mono cs-prev" href="${prevHref}">Previous: ${prev.n}, ${esc(prev.title)}</a>
     </footer>
   </article>`;
 }

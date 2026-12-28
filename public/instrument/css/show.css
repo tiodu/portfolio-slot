@@ -16,6 +16,26 @@
 /* The back button joins the column, and scrolls away with this short page. */
 body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), calc((100% - var(--column)) / 2)); }
 
+/* The way back to the case study before this one, level with the back button.
+   It is part of the page, so it rolls with it. A phone has room for the number only. */
+.show { position: relative; }
+.show .show-prev { position: absolute; top: var(--s-2); right: var(--edge); gap: 0; margin: 0; }
+@media (max-width: 600px) {
+  .show-prev-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 350px) { .show .show-prev.back { display: none; } }   /* no room beside the back button: the foot has it too */
+
+/* From 900px the menu holds that corner (css/bottom-nav.css): a plain line under the back button instead. */
+@media (min-width: 900px) {
+  .show { padding-top: calc(var(--s-5) + var(--s-2) + 1.5rem); }
+  .show .show-prev {
+    top: calc(var(--s-2) + 44px); right: auto; left: var(--edge); padding: 0; border: 0; border-radius: 2px;
+    background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink-2);
+    text-decoration: underline; text-underline-offset: 4px;
+  }
+  .show .show-prev:hover { color: var(--ink); }
+}
+
 /* ---------------------------------------------------------------- hero */
 .show .show-hero {
   grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-2);

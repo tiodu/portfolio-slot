@@ -8,13 +8,14 @@
  * reads the hash and renders; clicking a list just changes the hash.
  */
 import { inPage } from './router.js';
-import { lists } from './resources.js';
+import { lists as all } from './resources.js';
 import { markCurrentPage, initThemeToggle, initHomeLink } from './icon-bar.js';
 
 markCurrentPage();
 initThemeToggle();
 initHomeLink();
 
+const lists = all.filter((l) => l.links.length);     // an empty list is not ready to show
 const KEY = 'resources.layout';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -27,7 +28,7 @@ const status = $('#res-status');
 
 nav.innerHTML = lists.map((l) => `
   <li><a class="res-list" href="${esc(inPage(`#${l.slug}`))}" data-slug="${esc(l.slug)}">
-    <span>${esc(l.title)}</span><span class="res-count">${l.links.length || ''}</span>
+    <span>${esc(l.title)}</span><span class="res-count">${l.links.length}</span>
   </a></li>`).join('');
 
 function card(link) {
@@ -54,9 +55,7 @@ function render() {
     if (a.dataset.slug === list.slug) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   });
   $('#links-title').textContent = list.title;
-  items.innerHTML = list.links.length
-    ? list.links.map(card).join('')
-    : `<li class="res-empty"><span class="todo">[TODO]</span> Links for this list are on their way.</li>`;
+  items.innerHTML = list.links.map(card).join('');
   status.textContent = `${list.title}, ${list.links.length} ${list.links.length === 1 ? 'link' : 'links'}`;
 }
 

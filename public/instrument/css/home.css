@@ -91,19 +91,6 @@
 .intro-links .loc { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; color: var(--ink-2); font-size: 0.9375rem; }
 .intro-links .loc svg { flex: none; }
 
-/* "gambling" is struck through; hover, focus or tap shows a reaction.
-   Plain text until reactions.js finds a clip, then it becomes a button. */
-.strike { all: unset; cursor: default; }
-.strike s { text-decoration-thickness: 2px; text-decoration-color: var(--ink); }
-.strike.is-live { cursor: help; }
-.strike.is-live:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
-.reaction {
-  position: absolute; z-index: 3; margin: 0; width: 9rem; aspect-ratio: 1;
-  border-radius: var(--radius-sm, 6px); overflow: hidden; background: var(--paper-2);
-  box-shadow: 0 0 0 1px var(--rule), 0 12px 32px rgba(20, 20, 20, 0.18);
-  pointer-events: none; transform: translate(-50%, 0.4rem);
-}
-.reaction img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .intro-text { display: grid; gap: 0.1rem; }
 .avatar {
   flex: none; width: 3rem; height: 3rem; border-radius: 50%;
