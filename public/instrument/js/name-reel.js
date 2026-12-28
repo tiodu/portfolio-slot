@@ -92,12 +92,12 @@
     const late = els.map((el) => getComputedStyle(el).font).filter((font) => !document.fonts.check(font));
     if (late.length) Promise.allSettled(late.map((font) => document.fonts.load(font))).then(go); else go();
   };
-  window.nameReel = { roll, rollName };
+  window.nameReel = { roll, rollName, firstVisit: false };   // firstVisit: js/home.js draws the cabinet too
 
   // ------------------------------------------------------------- on load
   function playsOnLoad() {
     if (location.hash) return false;
-    if (new URLSearchParams(location.search).has('reel')) return true;
+    if (new URLSearchParams(location.search).has('reel')) return (window.nameReel.firstVisit = true);
     try {
       const fromName = sessionStorage.getItem(FROM_NAME);
       sessionStorage.removeItem(FROM_NAME);
@@ -105,6 +105,7 @@
       // Arriving from Skills or Resources any other way is not a first load.
       if (document.referrer.startsWith(location.origin + '/') || sessionStorage.getItem(KEY)) return false;
       sessionStorage.setItem(KEY, '1');
+      window.nameReel.firstVisit = true;
       return true;
     } catch { return false; }            // cannot remember it, so never repeat it
   }
