@@ -1,51 +1,52 @@
 /*
- * Concept: hash routing.
- * The URL is the source of truth for "which page", so every case study
- * has a link you can share and load directly. Routes live after "#/";
- * plain anchors like "#work" stay ordinary in-page links.
- * push(..) is "silent": the app already animated the change itself, so
- * the hashchange it causes is swallowed. Only changes the app did not
- * make (back button, typed URL, a link) reach onRoute.
+ * Concept: the History API.
+ * The URL is the source of truth for "which page". A case study opened by
+ * the machine gets the same address as its plain page, /work/<slug>, so a
+ * copied link, a reload and a shared preview all show that case study.
+ * history.pushState changes the address without loading anything and without
+ * an event, so only changes the app did not make itself (back, forward, an
+ * in-page anchor) arrive as popstate and reach onRoute.
  */
 
-const CASE = '#/work/';
+export const homeHref = '/';
+export const caseHref = (slug) => `/work/${slug}`;
 
-export function parse(hash = location.hash) {
-  if (hash.startsWith(CASE)) return { name: 'case', slug: decodeURIComponent(hash.slice(CASE.length)) };
-  const anchor = hash.startsWith('#') && !hash.startsWith('#/') && hash.length > 1 ? hash.slice(1) : null;
-  return { name: 'home', anchor };
+/* Where an address leads: a case study, home (perhaps at an #anchor), or
+   null for a page this app does not draw. */
+export function parse({ pathname, hash } = location) {
+  // #/work/<slug> was the address until 28 Dec 2026. Saved links keep working.
+  const slug = (pathname.match(/^\/work\/([\w-]+)$/) ?? (pathname === '/' && hash.match(/^#\/work\/([\w-]+)$/)) ?? null)?.[1];
+  if (slug) return { name: 'case', slug };
+  if (pathname !== '/') return null;
+  return { name: 'home', anchor: /^#[^/]/.test(hash) ? hash.slice(1) : null };
 }
 
-export const caseHref = (slug) => CASE + slug;
-export const homeHref = '#/';
-
-/* A link within this page, as an href. The home page has a <base>, so a bare
-   "#work" would point into /instrument/. At build time there is no address
-   yet, and the hash alone is right. */
-export const inPage = (hash) => (globalThis.location ? location.pathname + location.search : '') + hash;
+/* A link within this page, as an href. Every page has a <base>, so a bare
+   "#x" would point into /instrument/. */
+export const inPage = (hash) => location.pathname + location.search + hash;
 
 export function createRouter(onRoute) {
-  let expected = null;
-  addEventListener('hashchange', () => {
-    // Kept, not cleared: two quick pushes send two events, both for the last one.
-    if (location.hash === expected) {
-      // Home needs no hash: leave the bare address in the bar.
-      if (expected === homeHref) { history.replaceState(history.state, '', location.pathname + location.search); expected = ''; }
-      return;
-    }
-    expected = null;
-    onRoute(parse());
-  });
+  const current = () => {
+    const route = parse() ?? { name: 'home', anchor: null };
+    // An old hash link: show the real address.
+    if (route.name === 'case' && location.pathname === '/') history.replaceState(history.state, '', caseHref(route.slug));
+    return route;
+  };
+  const changed = () => dispatchEvent(new Event('addresschange'));   // js/analytics.js counts these
+  const push = (href) => {
+    const to = new URL(href, location.origin);
+    if (to.pathname + to.hash === location.pathname + location.hash) return;
+    // The app places the scroll itself. Left on, Back would first jump the
+    // page that is still leaving. Handed back to the browser on the way out.
+    history.scrollRestoration = 'manual';
+    history.pushState(null, '', to);
+    changed();
+  };
+  addEventListener('popstate', () => { const route = current(); changed(); onRoute(route); });
   addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
   return {
-    current: () => parse(),
-    push(hash) {
-      if (location.hash === hash) return;
-      expected = hash;
-      // The app places the scroll itself. Left on, Back would first jump the
-      // page that is still leaving. Handed back to the browser on the way out.
-      history.scrollRestoration = 'manual';
-      location.hash = hash;
-    },
+    current,
+    push,                                        // the app is already animating the change
+    go(href) { push(href); onRoute(current()); },   // a link was followed: change the page too
   };
 }

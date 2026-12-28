@@ -79,7 +79,7 @@
 
   // Any input ends it at once, and still does what it was meant to do.
   const width = { now: innerWidth };
-  ['pointerdown', 'keydown', 'resize', 'hashchange'].forEach((type) => addEventListener(type, () => {
+  ['pointerdown', 'keydown', 'resize', 'popstate'].forEach((type) => addEventListener(type, () => {
     if (type === 'resize' && innerWidth === width.now) return;   // a phone's address bar, not a new layout
     width.now = innerWidth;
     [...running.values()].forEach((stop) => stop());

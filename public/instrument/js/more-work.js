@@ -86,7 +86,7 @@ export const writing = [
     title: 'Design KPIs for iGaming',
     blurb: 'Revenue tells you that something broke. These seven iGaming KPIs tell you where, and each one costs you something when you push it.',
     date: '2026-12-19',
-    slug: 'the-numbers-i-design-for',
+    slug: 'igaming-design-kpis',
   },
   {
     title: 'Nobody hires a solid 7',

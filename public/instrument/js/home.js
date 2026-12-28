@@ -18,7 +18,7 @@
  */
 import { applyMotionTokens, dur, cssEase } from './tokens.js';
 import { createMachine } from './state.js';
-import { createRouter, caseHref, homeHref } from './router.js';
+import { createRouter, parse, caseHref, homeHref } from './router.js';
 import { studies, bySlug } from './content.js';
 import { renderCase, wireCase, enterCase, leaveCase } from './views/case.js';
 import { renderColumnIndex } from './views/column-index.js';
@@ -98,12 +98,14 @@ const strips = createStrips(els.stage);
    The canvas scrolls with the column on home and is fixed over everything
    in theatre and reveal, so there the camera takes over the page's offset. */
 const homeTitle = document.title;
+const canonical = $('link[rel="canonical"]');
 function setView(name) {
   body.dataset.view = name;
   // A paper texture behind the machine keeps its place when the stage goes fixed.
   els.stage.style.setProperty('--paper-shift', `${name === 'theatre' || name === 'reveal' ? -homeScroll : 0}px`);
   const s = name === 'case' || name === 'reveal' ? studies[current] : null;
   document.title = s ? `${s.title}, Eduardo de Souza` : homeTitle;
+  canonical.href = new URL(s ? caseHref(s.slug) : homeHref, canonical.href).href;   // Safari shares this, not the address bar
   machine?.setPageScroll?.(name === 'theatre' || name === 'reveal' ? homeScroll : 0);
   els.home.hidden = name === 'case' || name === 'reveal';
   els.caseView.hidden = !(name === 'case' || name === 'reveal');
@@ -473,7 +475,7 @@ async function openCaseShort(i, { direct = false } = {}) {
 const router = createRouter((route) => {
   if (route.name === 'case') {
     const i = bySlug(route.slug);
-    if (i < 0) return goHome({ fromHistory: true });
+    if (i < 0) return goHome();
     if (fsm.is('caseStudy') && current === i) return;   // in any other state that page is on its way out
     openCaseShort(i);
   } else if (body.dataset.view !== 'home' || !fsm.is('idle') || route.anchor) {
@@ -522,6 +524,16 @@ els.back.addEventListener('click', () => goHome());
 els.caseView.addEventListener('click', (e) => {
   if (e.target.closest('[data-action="pull-again"]')) pullAgain();
 });
+// On a case study, links to home or another case study need no page load.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href]');
+  if (!a || e.defaultPrevented || body.dataset.view === 'home' || a.hasAttribute('download')) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || a.origin !== location.origin) return;
+  const to = parse(a);
+  if (!to || a.pathname === location.pathname) return;   // another page, or a jump within this one
+  e.preventDefault();
+  router.go(a.href);
+});
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && body.dataset.view !== 'home') goHome();
 });
@@ -540,6 +552,7 @@ if (firstIndex >= 0) {
   setView('case');
   openCaseShort(firstIndex, { direct: true });
 } else {
+  if (first.name === 'case') history.replaceState(null, '', homeHref);   // an old link to a study that is gone
   setView('home');
   fsm.send('ARRIVE_HOME');
 }
