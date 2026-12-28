@@ -90,14 +90,13 @@
 .intro-links a {
   display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px;
   color: var(--ink-2); font-size: 0.9375rem;
-  text-underline-offset: 3px; text-decoration-thickness: 1px;
   transition: color 160ms var(--ease-standard);
 }
 /* Short words ("X") still get a 44px wide target. It only grows sideways into
    the gap, so the row looks the same. */
 .intro-links a { position: relative; }
 .intro-links a::after { content: ""; position: absolute; inset-block: 0; left: 50%; width: max(100%, 44px); transform: translateX(-50%); }
-.intro-links a:hover { color: var(--ink); text-decoration-thickness: 2px; }
+.intro-links a:hover { color: var(--ink); }
 .intro-links .loc { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; color: var(--ink-2); font-size: 0.9375rem; }
 .intro-links .loc svg { flex: none; }
 
@@ -308,8 +307,7 @@
   .awards .stat-n, .awards .stat-l { display: inline; }
 }
 
-.links a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.links a:hover { text-decoration-thickness: 2px; }
+.links a { font-weight: 500; }
 
 /* ----------------------------------------------------------- sections */
 .work, .connect { margin-top: var(--s-5); }

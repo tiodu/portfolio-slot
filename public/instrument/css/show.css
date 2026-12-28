@@ -31,7 +31,6 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
   .show .show-prev {
     top: calc(var(--s-2) + 44px); right: auto; left: var(--edge); padding: 0; border: 0; border-radius: 2px;
     background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink-2);
-    text-decoration: underline; text-underline-offset: 4px;
   }
   .show .show-prev:hover { color: var(--ink); }
 }
@@ -51,9 +50,8 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
 .show-links { grid-area: links; }
 .show-links a, .handoff a {
   display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px;
-  text-underline-offset: 3px; text-decoration-thickness: 1px;
+  font-weight: 500;
 }
-:is(.show-links, .handoff) a:hover { text-decoration-thickness: 2px; }
 
 /* --------------------------------------------------------------- facts
    A spec sheet: icon, label, value on one row. */
