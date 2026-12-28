@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Served at a short address (next.config.ts), but its files live here. An in-page link must name the page too, or it would point into this folder. -->
   <base href="/instrument/">
+  <script>document.documentElement.dataset.path = location.pathname;</script>
   <meta name="theme-color" content="#ffffff">{{head}}{{markdown}}<script src="js/theme-init.js"></script>
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bricolage-grotesque-latin-600-normal.woff2">
   <link rel="stylesheet" href="css/tokens.css">

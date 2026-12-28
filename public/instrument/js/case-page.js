@@ -20,7 +20,15 @@ const wire = () => {
 wire();
 initThemeToggle();
 
-let shown = location.pathname;
+let shown = document.documentElement.dataset.path;   // set in the head, before anyone can press Back
+
+/* Back and forward: load whichever page the address now names. Without a roll
+   too: a case study the home page opened, once reloaded, is this page, and
+   Back then only changes the address. Checked once now as well, for a Back
+   pressed while this file was still loading. */
+const follow = () => { if (location.pathname !== shown) location.reload(); };
+addEventListener('popstate', follow);
+follow();
 
 /* Scrolling on past the foot, or the link there, rolls to the next page.
    The next page is fetched and shown here, under its own address. */
@@ -35,7 +43,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     label() {
       const slug = (url) => url.match(/\/work\/([\w-]+)/)[1];
       const { n, title } = studies[bySlug(slug(nextLink().href))];
-      return { from: studies[bySlug(slug(location.pathname))].n, n, title };
+      return { from: studies[bySlug(slug(shown))].n, n, title };
     },
     async fill(face) {
       href = nextLink().href;
@@ -72,8 +80,3 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (!(await reelFlip.flip()) && !reelFlip.turning) location.href = a.href;   // no next face: an ordinary link
   });
 }
-
-/* Back and forward: load whichever page the address now names. Without a roll
-   too: a case study the home page opened, once reloaded, is this page, and
-   Back then only changes the address. */
-addEventListener('popstate', () => { if (location.pathname !== shown) location.reload(); });
