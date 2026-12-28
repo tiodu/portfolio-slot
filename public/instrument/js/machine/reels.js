@@ -16,6 +16,7 @@ import { WORLD } from '../game/run.js';
 import { disposeAll } from './dispose.js';
 import { dur } from '../tokens.js';
 import { smoothstep } from '../motion.js';
+import { createScreens, digitTexture } from './screen.js';
 
 const N = CORE.cells;
 const STEP = (Math.PI * 2) / N;
@@ -31,8 +32,8 @@ function landingAngle(study, atLeast) {
   return base + Math.ceil((atLeast - base) / Math.PI) * Math.PI;
 }
 
-function segmentGeometry(k) {
-  const g = new THREE.CylinderGeometry(CORE.R, CORE.R, CORE.reelW, 28, 1, true, k * STEP - STEP / 2, STEP);
+function segmentGeometry(k, r = CORE.R) {
+  const g = new THREE.CylinderGeometry(r, r, CORE.reelW, 28, 1, true, k * STEP - STEP / 2, STEP);
   // Swap UVs so the texture runs around the reel, top of cell first.
   const uv = g.attributes.uv;
   for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, v, 1 - u); }
@@ -40,7 +41,7 @@ function segmentGeometry(k) {
   return g;
 }
 
-export function createReels({ textures, blur, colors, onStop }) {
+export function createReels({ textures, numbers, blur, colors, onStop }) {
   const root = new THREE.Group();
   root.position.set(0, CORE.winY, CORE.reelZ);
 
@@ -111,6 +112,23 @@ export function createReels({ textures, blur, colors, onStop }) {
     patches?.forEach((m) => { m.visible = false; });
     reels.forEach((r) => { if (r.mode === 'roll') { r.phi = r.to; r.mode = 'rest'; r.g.rotation.x = r.phi; r.blurMat.opacity = 0; } });
     if (resolveSpin) { const r = resolveSpin; resolveSpin = null; r(false); }
+  }
+
+  /* A case study's own colour (css/rooms.css) on the reels: every face has a
+     screen lying on it (screen.js), and a reel that has landed switches its
+     faces on, so the whole window becomes one display. */
+  const glass = geos.map((_, k) => segmentGeometry(k, CORE.R * 1.0024));
+  const digits = numbers.map(digitTexture);
+  const screens = reels.map((r) => {
+    const reel = createScreens(textures, digits, colors);
+    const meshes = glass.map((geo, k) => { const m = new THREE.Mesh(geo, reel.faces[k % reel.faces.length]); m.renderOrder = 0.5; m.visible = false; r.g.add(m); return m; });
+    return { reel, meshes };
+  });
+  const printRoom = (landed, paint) => screens.forEach(({ reel }) => reel.print(landed, paint));
+  /* on: how much of each reel is switched on. near: 0 at home, 1 with the
+     camera inside the reel, where the page takes over. */
+  function lightRoom(on, near = 0) {
+    screens.forEach(({ reel, meshes }, i) => { reel.show(on[i], near); meshes.forEach((m) => { m.visible = on[i] > 0; }); });
   }
 
   let elapsed = 0;
@@ -198,7 +216,7 @@ export function createReels({ textures, blur, colors, onStop }) {
   }
 
   return {
-    root, update, spin, snap, show, nudge, rollToGame, rollFromGame, hideGame,
+    root, update, spin, snap, show, nudge, rollToGame, rollFromGame, hideGame, printRoom, lightRoom,
     // Where each reel rests (a nudge in flight counts as done), and back again.
     pose: () => reels.map((r) => (r.mode === 'nudge' ? r.to : r.phi)),
     restore(phis) { reels.forEach((r, i) => { r.phi = r.prev = phis[i]; r.mode = 'rest'; r.g.rotation.x = r.phi; }); },

@@ -43,7 +43,7 @@ export function underTheme(theme, fn) {
   }
 }
 
-function syncMeta() {
+export function syncMeta() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = getComputedStyle(root).getPropertyValue('--paper').trim();
 }

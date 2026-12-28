@@ -884,6 +884,9 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   const accentFlat = new THREE.MeshBasicMaterial({ color: colors.accent, transparent: true, toneMapped: false });
   const payline = new THREE.Mesh(new THREE.PlaneGeometry(win.width - pane.inset, 0.012), accentFlat);
   payline.position.set(0, c.winY, c.reelFront + 0.02);
+  // Drawn last, and it hides nothing once it has faded: a lit reel face lies behind it.
+  payline.renderOrder = 1.1;
+  payline.material.depthWrite = false;
   group.add(payline);
   // Two printed pointers at its ends, where the plate has room beside the window.
   const tri = new THREE.Shape();

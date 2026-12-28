@@ -27,6 +27,7 @@ import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
 import { initThemeToggle, onThemeChange, underTheme } from './icon-bar.js';
 import { createReelFlip } from './reel-flip.js';
+import { setRoom, roomColors, createStrips } from './room.js';
 import { initHints } from './hints.js';
 import { initActivity } from './activity.js';
 import { day } from './machine/day.js';
@@ -44,7 +45,7 @@ const els = {
   home: $('#home'), caseView: $('#case'), main: $('main'),
   spin: $('#spin'), spinLabel: $('#spin .spin-label'), back: $('#back'),
   floppy: $('#floppy'), quit: $('#quit-game'),
-  announcer: $('#announcer'), heroBits: [...document.querySelectorAll('[data-hero]')],
+  announcer: $('#announcer'),
 };
 renderColumnIndex($('#work-list'));
 renderMoreWork($('#more-list'));
@@ -90,6 +91,8 @@ let homeScroll = 0;
 let run = null;
 function begin() { run?.abort(); reelFlip?.drop(); run = new AbortController(); return run.signal; }
 
+const strips = createStrips(els.stage);
+
 /* Views: home | theatre (machine full screen, on top) | reveal (machine on
    top of the case page, about to fade) | case.
    The canvas scrolls with the column on home and is fixed over everything
@@ -105,6 +108,9 @@ function setView(name) {
   els.home.hidden = name === 'case' || name === 'reveal';
   els.caseView.hidden = !(name === 'case' || name === 'reveal');
   els.stage.getAnimations().forEach((a) => a.cancel());
+  // The case study is set on its own colour. In theatre the strips are the colour, over the page.
+  setRoom(s?.slug ?? null, els.caseView);
+  if (name === 'home' || name === 'case') { strips.clear(); machine?.setRoom?.(null); }
   syncStage();
 }
 
@@ -127,18 +133,6 @@ function syncSpinButton() {
 function announce(text) {
   els.announcer.textContent = '';
   requestAnimationFrame(() => { els.announcer.textContent = text; });
-}
-
-function heroOut(signal) {
-  return Promise.all(els.heroBits.map((el) => animate(el, [{ opacity: 1 }, { opacity: 0 }],
-    { duration: dur.heroOut, easing: cssEase('exit'), fill: 'forwards' }, signal)));
-}
-function heroHide() { els.heroBits.forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.style.opacity = '0'; }); }
-function heroShow() { els.heroBits.forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.style.opacity = ''; }); }
-function heroIn(signal) {
-  heroShow();
-  return Promise.all(els.heroBits.map((el, i) => animate(el, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
-    { duration: dur.reveal, delay: i * dur.stagger, easing: cssEase('settle'), fill: 'backwards' }, signal)));
 }
 
 /* Reduced motion and the 2D fallback swap views with a crossfade. The View
@@ -178,6 +172,8 @@ const machineReady = (async () => {
       machine = await createStage({
         mount: els.stage, slot: els.slot, studies,
         onLeverPull: ({ manual }) => spin({ manual }),
+        onReelStop: (i) => dropStrip(i),
+        roomOf: (s) => roomColors(s.slug),
         canRebuild: () => fsm.is('idle'),   // a theme switch waits until no journey is running
         canAttract: () => fsm.is('idle') && body.dataset.view === 'home',   // no shuffle once a result has landed
         // Day cabinet only: the Figma and Claude stickers, bottom right.
@@ -186,9 +182,10 @@ const machineReady = (async () => {
         colorsOf: (theme) => (theme === night ? palette.dark : palette.light),
       });
       // Dark mode turns the machine into the night cabinet: a jump and a turn.
-      onThemeChange((t) => machine.setCabinet(cabinetFor(t), { flip: true }));
+      onThemeChange((t) => { machine.setCabinet(cabinetFor(t), { flip: true }); });
       body.dataset.engine = 'webgl';
       syncStage();
+      // The next study's coloured reel face too: a pull then has nothing left to draw.
       // Once the page has settled, build the other mode's cabinet, so the flip never waits for it.
       setTimeout(() => machine.prepare(machine.theme === night.name ? day : night).catch(() => {}), 1200);
       return machine;
@@ -264,13 +261,27 @@ function openFromList(i) {
   openCaseShort(i);
 }
 
+/* The colour of the study about to land: a strip falls as each reel stops.
+   With the first one the machine goes on top, so the strips cover the page. */
+let landing = null;
+function dropStrip(i) {
+  if (landing === null) return;               // the reels are turning for the game
+  if (body.dataset.view === 'home') { homeScroll = scrollY; setView('theatre'); }
+  strips.drop(studies[landing].slug, i);
+  machine.lightReel(i);
+}
+
 async function spinAndOpen(m, target, { manual = false, signal }) {
+  if (!m.fallback) { m.setRoom(target); landing = target; }
+  signal.addEventListener('abort', () => { landing = null; }, { once: true });
   const ok = await m.pullAndSpin(target, {
     signal, manual,
     onSpin: () => fsm.send('SPIN'),
     onSettle: () => fsm.send('SETTLE'),
   });
-  if (!ok || signal.aborted) return;
+  if (signal.aborted) return;                 // a newer journey may have its own landing by now
+  landing = null;
+  if (!ok) return;
   fsm.send('SETTLE');
   fsm.send('LAND');
   current = target;
@@ -289,8 +300,7 @@ async function openFromMachine(i, signal) {
     const rect = m.heroRect();
     return showCase(i, { fromRect: rect, mode: rect ? 'machine' : 'calm', signal });
   }
-  setView('theatre');
-  heroOut(signal);
+  if (body.dataset.view !== 'theatre') setView('theatre');
   if (!(await m.pushIn(signal))) return;
   return showCase(i, { fromRect: m.heroRect(), mode: 'machine', signal, overStage: true });
 }
@@ -327,11 +337,12 @@ async function showCase(i, { fromRect = null, mode, signal, overStage = false })
    machine fades up over it, and the page underneath is swapped for home. */
 async function collapseToMachine(signal, { centred }) {
   const m = machine;
+  m.setRoom(current, { lit: true });
   m.jump({ blend: 1, centred: centred ? 1 : 0, study: current });
   m.setActive(true);
   await leaveCase(els.caseView, { toRect: m.heroRect(), signal });
   if (signal.aborted) return false;
-  heroHide();
+  strips.cover(studies[current].slug);
   setView('reveal');
   await animate(els.stage, [{ opacity: 0 }, { opacity: 1 }],
     { duration: dur.canvasFade, easing: cssEase('standard'), fill: 'forwards' }, signal);
@@ -354,7 +365,6 @@ async function goHome({ fromHistory = false, anchor = null, focusSpin = true } =
   if (!m || m.fallback || anchor || view === 'home' || returnTo !== null) {
     await calmSwap(() => {
       setView('home');
-      heroShow();
       clearCase();
       if (m && !m.fallback) m.jump({ blend: 0, centred: 0 });   // a short open left the camera inside the reel
       if (anchor) document.getElementById(anchor)?.scrollIntoView();
@@ -364,9 +374,11 @@ async function goHome({ fromHistory = false, anchor = null, focusSpin = true } =
     if (view === 'case') { if (!(await collapseToMachine(signal, { centred: false }))) return; }
     else setView('theatre');          // interrupted mid-move: carry on from here
     scrollTo(0, homeScroll);
-    if (!(await m.pullOut(signal, { centred: false }))) return;
+    // The strips fall away and uncover the page while the camera pulls back.
+    m.dimRoom();
+    const [ok] = await Promise.all([m.pullOut(signal, { centred: false }), strips.leave()]);
+    if (!ok || signal.aborted) return;
     setView('home');
-    heroIn(signal);
   }
   if (signal.aborted) return;
   fsm.send('ARRIVE_HOME');
@@ -385,7 +397,7 @@ async function pullAgain() {
   if (signal.aborted) return;
   const target = nextIndex();
   if (m.fallback) {
-    await calmSwap(() => { setView('home'); heroShow(); clearCase(); scrollTo(0, 0); }, signal);
+    await calmSwap(() => { setView('home'); clearCase(); scrollTo(0, 0); }, signal);
   } else {
     if (!(await collapseToMachine(signal, { centred: true }))) return;
     if (!(await m.pullOut(signal, { centred: true }))) return;
@@ -403,7 +415,7 @@ const reelFlip = reduced ? null : createReelFlip({
   canPull: () => fsm.is('caseStudy'),
   next: () => studies[nextIndex()].slug,
   label: () => ({ from: studies[current].n, n: studies[nextIndex()].n, title: studies[nextIndex()].title }),
-  fill: (face) => { face.innerHTML = renderCase(nextIndex(), { wire: false }); },
+  fill: (face) => { face.dataset.room = studies[nextIndex()].slug; face.innerHTML = renderCase(nextIndex(), { wire: false }); },
   onFlip: () => { const signal = begin(); fsm.send('NAVIGATE'); return signal; },
   onLand: () => {
     const i = current = nextIndex();

@@ -26,6 +26,7 @@
 import * as THREE from 'three';
 import { buildCabinet, cabinetFrame, CORE } from './cabinet.js';
 import { createReels } from './reels.js';
+import { pixelBox } from '../pixel-digits.js';
 import { createLever } from './lever.js';
 import { readColors, cellTextures, blurStrip, repaintAll } from './textures.js';
 import { createStudio } from './studio.js';
@@ -49,11 +50,13 @@ const FLOOR_ROOM = 0.25;  // below the slot, in slot heights: the floor glow and
 /* canAttract: the app can hold the idle life (the shuffle nudge, the lever
    hint) back. Without it a landed result could shuffle one face on before
    its case study opens, so the reels and the page disagree. */
+/* roomOf: (study) => { paper, ink }, the colour a case study brings along
+   (setRoom). While it shows, the canvas is clear and the page paints behind. */
 /* colorsOf: (theme) => colours. Pass it when each cabinet's colours are fixed
    and known up front: the stage then keeps every cabinet it builds, and
    prepare() can build one before it is needed. Without it a swap reads the
    page's colours at that moment and throws the old cabinet away. */
-export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, canAttract = canRebuild, cabinet: overrides = {}, initialTheme = null, colorsOf = null }) {
+export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, canAttract = canRebuild, cabinet: overrides = {}, initialTheme = null, colorsOf = null, roomOf = null }) {
   let theme = initialTheme ?? themes[currentTheme()];
   await ensureThemeAssets(theme);
   let colors = colorsOf?.(theme) ?? readColors();
@@ -61,7 +64,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
   // The page's paper behind the machine: painted, or left clear when the paper has a texture.
-  const clearTo = (c) => renderer.setClearColor(c.bg, c.bgAlpha);
+  let room = null;             // { study, on: how lit each reel is } while a case study's colour shows
+  const clearTo = (c) => renderer.setClearColor(c.bg, room ? 0 : c.bgAlpha);
   clearTo(colors);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
@@ -109,6 +113,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const cabinet = buildCabinet(renderer, spec, colors, studies.length);
     const reels = createReels({
       textures: cells.textures,
+      numbers: studies.map((s) => s.n),
       blur: blurStrip(cells.canvases, renderer, CORE.cells),
       colors,
       onStop: (i) => { kickVel += 0.12; onReelStop?.(i); },
@@ -241,6 +246,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     cabinet.payline.material.opacity = through * (1 - view.play);
     cabinet.shades.forEach((m) => { m.visible = through > 0.01; m.material.opacity = through; });
     cabinet.sweep.visible = through > 0.01;
+    if (room) reels.lightRoom(room.on, smoothstep(0.3, 0.85, b));
   }
 
   // ----------------------------------------------------------- interaction
@@ -720,6 +726,27 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   return {
     canvas,
     setActive,
+
+    // ------------------------------------------------------ the room colour
+    /* Study i's colour is on (null: off). lit: the reels wear it already. */
+    setRoom(i, { lit = false } = {}) {
+      if (!roomOf || (i === null && !room)) return;
+      if (i !== null) reels.printRoom(i, roomOf(studies[i]));
+      room = i === null ? null : { study: i, on: [0, 0, 0].fill(lit ? 1 : 0) };
+      if (!room) reels.lightRoom([0, 0, 0]);
+      clearTo(readColors());
+      dirty = true;
+    },
+    // Reel k has stopped: it switches on.
+    lightReel(k) {
+      const mine = room;
+      if (mine) tween(dur.screenOn, (t) => t, (e) => { if (room === mine) { mine.on[k] = Math.max(mine.on[k], e); dirty = true; } });
+    },
+    // The way back: the reels switch off, once the camera is far enough out to see it.
+    dimRoom() {
+      const mine = room;
+      return mine ? tween(dur.pullBack, (t) => clamp(t * 2 - 1, 0, 1), (e) => { if (room === mine) { mine.on.fill(1 - e); dirty = true; } }) : Promise.resolve(true);
+    },
     get blend() { return view.blend; },
     get theme() { return theme.name; },
     get fits() { return cabinet.fits; },
@@ -858,7 +885,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       applyCamera();
       machine.updateMatrixWorld(true);
       camera.updateMatrixWorld();      // project() reads matrixWorldInverse
-      const b = cells.boxes[study];
+      // A lit reel shows the pixel numeral, a paper one the printed numeral.
+      const b = room ? pixelBox(studies[study].n) : cells.boxes[study];
       const R = CORE.R;
       // Top-left and bottom-right of the numeral's line box, on the curved face.
       const a0 = (0.5 - b.y) * CORE.cellArc / R, a1 = (0.5 - b.y - b.h) * CORE.cellArc / R;

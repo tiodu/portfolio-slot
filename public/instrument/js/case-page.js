@@ -10,6 +10,7 @@ import { wireCase } from './views/case.js';
 import { initThemeToggle } from './icon-bar.js';
 import { studies, bySlug } from './content.js';
 import { createReelFlip } from './reel-flip.js';
+import { setRoom } from './room.js';
 
 const root = document.querySelector('.view-case');
 const wire = () => {
@@ -42,6 +43,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       doc = new DOMParser().parseFromString(await res.text(), 'text/html');
       const view = doc.querySelector('.view-case');
       if (!view) return false;
+      face.dataset.room = view.dataset.room;
       face.append(...view.childNodes);
       return true;
     },
@@ -50,6 +52,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       history.pushState(null, '', href);
       shown = location.pathname;
       document.title = doc.title;
+      setRoom(doc.documentElement.dataset.room, root);
       for (const [sel, name] of [['link[rel="canonical"]', 'href'], ['link[type="text/markdown"]', 'href'], ['meta[name="description"]', 'content'], ['.skip-link', 'href']]) {
         const now = document.querySelector(sel), then = doc.querySelector(sel);
         if (now && then) now.setAttribute(name, then.getAttribute(name));
