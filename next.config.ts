@@ -78,7 +78,10 @@ const nextConfig: NextConfig = {
       ...pages.map(([destination, source]) => ({ source, destination, permanent: true })),
       { source: "/instrument/work/:slug.html", destination: "/work/:slug", permanent: true },
       { source: "/instrument/work/:slug.md", destination: "/work/:slug.md", permanent: true },
+      { source: "/instrument/articles/the-numbers-i-design-for.html", destination: "/articles/igaming-design-kpis", permanent: true },
       { source: "/instrument/articles/:slug.html", destination: "/articles/:slug", permanent: true },
+      // Renamed 28 Dec 2026, to match its title.
+      { source: "/articles/the-numbers-i-design-for", destination: "/articles/igaming-design-kpis", permanent: true },
       // No page of its own: the list is on the home page.
       { source: "/work", destination: "/#work", permanent: false },
       ...oldAddresses,
