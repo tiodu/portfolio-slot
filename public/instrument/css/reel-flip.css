@@ -58,7 +58,7 @@
   width: 100%; max-width: calc(var(--column) + 2 * var(--col-pad)); margin: 0 auto; padding: 0 calc(var(--col-pad) + 0.25rem);
 }
 .peek-text { display: grid; min-width: 0; line-height: 1.35; }
-.peek-title { font-weight: 500; letter-spacing: -0.015em; }
+.peek-title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: calc(-0.004em + var(--title-tracking)); }
 .peek-say { color: var(--ink-2); font-size: 0.8125rem; }
 @media (hover: hover) { .next-peek:hover .peek-title { text-decoration: underline; text-underline-offset: 3px; } }
 

@@ -1,0 +1,39 @@
+/*
+ * Title font trial: five faces to flip between on a preview, then keep one.
+ * js/title-fonts.js sets data-title on <html>; without it nothing here applies
+ * and titles stay Helvetica.
+ *
+ * Concept: one token, many titles. Every title reads --font-display, so a
+ * whole new face is a single line. size-adjust evens out how big each face
+ * looks at the same font-size, so no title needs a size of its own.
+ *
+ * Each face has one weight, declared as a range so the browser never fakes a
+ * bold. All SIL OFL, latin, from @fontsource. Licences sit beside the files.
+ */
+@font-face { font-family: "Geist Pixel"; src: url("../fonts/geist-pixel-latin-400-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Libre Caslon Condensed"; src: url("../fonts/libre-caslon-condensed-latin-500-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; size-adjust: 114%; }
+@font-face { font-family: "Big Shoulders"; src: url("../fonts/big-shoulders-latin-700-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; size-adjust: 112%; }
+@font-face { font-family: "Special Gothic Expanded One"; src: url("../fonts/special-gothic-expanded-one-latin-400-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; size-adjust: 84%; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+:root[data-title="geist-pixel"] { --font-display: "Geist Pixel", var(--font-helvetica); --display-tracking: 0.005em; --title-tracking: 0; }
+:root[data-title="libre-caslon-condensed"] { --font-display: "Libre Caslon Condensed", Georgia, serif; --display-tracking: 0.005em; --title-tracking: 0.005em; }
+:root[data-title="big-shoulders"] { --font-display: "Big Shoulders", var(--font-helvetica); --display-tracking: 0.015em; --title-tracking: 0.01em; }
+:root[data-title="special-gothic-expanded-one"] { --font-display: "Special Gothic Expanded One", var(--font-helvetica); --display-tracking: 0.005em; --title-tracking: 0; }
+:root[data-title="bricolage-grotesque"] { --font-display: "Bricolage Grotesque", var(--font-helvetica); --display-tracking: 0.005em; --title-tracking: 0; }
+
+/* ----------------------------------------------------------- the switcher */
+.title-trial {
+  position: fixed; z-index: 44; left: 50%; bottom: 1rem; transform: translateX(-50%);
+  display: grid; grid-template-columns: 44px 12.5rem 44px; align-items: center; height: 44px;
+  border-radius: 10px; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 1px var(--paper);
+  font: 500 0.8125rem / 1.2 var(--font-helvetica); letter-spacing: 0; text-align: center;
+}
+.title-trial button { height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 1.125rem; cursor: pointer; }
+.title-trial button:focus-visible { outline: 2px solid var(--paper); outline-offset: -5px; }
+.title-trial output { white-space: nowrap; }
+.title-trial small { font-size: inherit; font-weight: 400; opacity: 0.65; font-variant-numeric: tabular-nums; }
+/* Above the phone menu. */
+@media (max-width: 899.98px) { .title-trial { bottom: calc(var(--menu-height) + 1.5 * var(--menu-inset) + max(var(--menu-inset), var(--menu-safe))); } }
+body:is([data-view="theatre"], [data-view="reveal"]) .title-trial { visibility: hidden; }
+@media print { .title-trial { display: none; } }

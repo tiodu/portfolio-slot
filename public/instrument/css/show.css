@@ -61,7 +61,7 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
 
 /* ------------------------------------------------------------- insights */
 .insights { margin-top: var(--s-4); }
-.insights h2 { font: 500 1rem / 1.4 var(--font-body); }
+.insights h2 { font: var(--display-weight) 1rem / 1.4 var(--font-display); letter-spacing: var(--title-tracking); }
 .insights ul { display: grid; gap: var(--s-2); margin: var(--s-2) 0 0; padding: 0; list-style: none; }
 .insights li { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
 .insights strong { display: block; color: var(--ink); font-weight: 500; }
@@ -84,7 +84,7 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
 
 /* ------------------------------------------------------------- hand-off */
 .handoff { margin-top: var(--s-4); padding: var(--s-3); border-radius: 10px; background: var(--paper-2); }
-.handoff h2 { font: 500 1rem / 1.4 var(--font-body); }
+.handoff h2 { font: var(--display-weight) 1rem / 1.4 var(--font-display); letter-spacing: var(--title-tracking); }
 .handoff p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
 .handoff-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin-top: var(--s-2); font-size: 0.9375rem; }
 .handoff-copy {

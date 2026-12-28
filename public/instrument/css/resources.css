@@ -29,7 +29,7 @@
 .res-face img { width: 100%; height: 100%; object-fit: cover; }
 .res-mark { font: 500 2.5rem / 1 var(--font-helvetica); color: var(--ink-2); }
 .res-text { display: grid; gap: 0.1rem; min-width: 0; }
-.res-title { font-weight: 500; }
+.res-title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--title-tracking); }
 .res-note, .res-domain { color: var(--ink-2); font-size: 0.875rem; }
 .res-domain { display: none; }
 .res-item:hover .res-title { text-decoration: underline; text-underline-offset: 3px; }
