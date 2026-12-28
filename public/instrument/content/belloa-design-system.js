@@ -24,7 +24,7 @@ const belloa = {
     { icon: 'goal', label: 'Goal', value: 'One system for merged companies' },
     { icon: 'role', label: 'My role', value: 'Made the case, then led the design' },
     { icon: 'brand', label: 'Built for', value: 'Any brand, in light and dark' },
-    { icon: 'live', label: 'In code', value: 'Built in React with Will Booth' },
+    { icon: 'live', label: 'In code', value: 'Built in React with our PM' },
     { icon: 'result', label: 'Result', value: 'Colour tokens cut down to 44' },
   ],
 
@@ -88,7 +88,7 @@ const belloa = {
     { title: 'Fewer colour tokens', text: 'Merging three products left us with overlapping palettes. Two rounds of cuts brought the system down to 44 semantic tokens.' },
     { title: "Shared colours weren't enough", text: 'Fields and buttons still drifted from screen to screen, so we defined shared patterns for them.' },
     { title: 'Agents handled the migration', text: 'Figma agents swapped shared components into existing screens across a few sprints.' },
-    { title: 'Then we built it in code', text: 'A system that lives only in Figma is half a system. Will Booth and I built the other half in React, with a page of guidance for every component.' },
+    { title: 'Then we built it in code', text: 'A system that lives only in Figma is half a system. Our PM and I built the other half in React, with a page of guidance for every component.' },
   ],
 };
 

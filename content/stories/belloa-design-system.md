@@ -42,7 +42,7 @@ It also made me ask if the code had the same problem. I don't think the front-en
 
 ## From Figma to code
 
-A system that lives only in Figma is half a system, so Will Booth and I built the other half in React.
+A system that lives only in Figma is half a system, so our product manager (PM) and I built the other half in React.
 
 It has 116 components and 10 full pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand.
 
@@ -74,4 +74,4 @@ You can try a [sportsbook built with it](https://igaming-design-system.vercel.ap
 
 **How did you stop components drifting again?** The shared parts moved into the same Figma file as the screens, and every existing screen was switched over to them.
 
-**Did the code follow the same system?** Not at first, as far as I know. I proposed Storybook to close that gap, and it didn't go ahead. Later, Will Booth and I built the system in React ourselves.
+**Did the code follow the same system?** Not at first, as far as I know. I proposed Storybook to close that gap, and it didn't go ahead. Later, our PM and I built the system in React ourselves.
