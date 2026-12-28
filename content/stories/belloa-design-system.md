@@ -8,7 +8,7 @@ Every new operator brand made it worse, because styling one took 84 separate col
 
 ## Making the case
 
-I pushed for one design system across all three products. It met resistance, because each development team already had its own technology.
+I pushed for one design system across all three products. We called it Belloa, after the platform it was for. It met resistance, because each development team already had its own technology.
 
 Two things opened the door. Our new fantasy game, Pick'em, was starting from a blank page in React. Then the old sportsbook and casino platform moved to React too. For the first time, the products could share the same foundations.
 
@@ -40,18 +40,31 @@ After that, the main button in the casino was the same one you saw in the sports
 
 It also made me ask if the code had the same problem. I don't think the front-end teams were working from shared components either, so I proposed Storybook to the front-end architect as one source of truth for designers and developers. It didn't go ahead.
 
+## From Figma to code
+
+A system that lives only in Figma is half a system, so our product manager (PM) and I built the other half in React.
+
+It has 116 components and 10 full pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand.
+
+The number of brands isn't fixed. Colours come from the Radix colour scales, where each step has a job: some are for backgrounds, some for buttons, some for text. A new brand starts from its main colour, and the scales supply the shades around it in light and dark.
+
+Every component has its own page with a live preview, its code, and when to use it. AI coding assistants can read the same documentation, so they can look a component up instead of guessing.
+
+You can try a [sportsbook built with it](https://igaming-design-system.vercel.app/sportsbook). The teams and prices are made up.
+
 ## What changed
 
 - Colour tokens went from 84 to 44.
-- The same screens work for seven brands, in 12 light and dark themes.
+- The same screens take on any brand, in light and dark.
 - Sportsbook, casino, account and cashier screens share the same parts.
 - Two free-to-play games reuse the parts built for Pick'em.
+- The system now exists in code too: 116 React components and 10 full pages.
 
 ## What I'd do differently
 
 - **Build the shared patterns before the first screen.** Sharing colours felt like sharing a system. It wasn't.
 - **Check adoption, not just the library.** A component only counts once it's used on real screens.
-- **Bring developers in from the start.** I asked how they were building components only after I had fixed our own. A system that lives only in Figma is half a system.
+- **Bring developers in from the start.** I asked how they were building components only after I had fixed our own.
 
 ## Questions you might ask
 
@@ -61,4 +74,4 @@ It also made me ask if the code had the same problem. I don't think the front-en
 
 **How did you stop components drifting again?** The shared parts moved into the same Figma file as the screens, and every existing screen was switched over to them.
 
-**Did the code follow the same system?** Not fully, as far as I know. I proposed Storybook to close that gap, and it didn't go ahead.
+**Did the code follow the same system?** Not at first, as far as I know. I proposed Storybook to close that gap, and it didn't go ahead. Later, our PM and I built the system in React ourselves.

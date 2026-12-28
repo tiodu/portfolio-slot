@@ -129,7 +129,7 @@
         <button type="button" class="reel-btn" data-step="-1" aria-label="Previous screen"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button>
         <button type="button" class="reel-btn" data-step="1" aria-label="Next screen"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5 13.5 10 8 15.5"/></svg></button>
       </div>
-      <div class="reel-track" tabindex="0" role="group" aria-label="9 screens, scroll sideways">
+      <div class="reel-track" tabindex="0" role="group" aria-label="8 screens, scroll sideways">
         <figure class="shot" style="--r:1.4358;--r-phone:0.7292">
           <div class="shot-media"><picture><source media="(max-width: 600px)" srcset="media/casino/spotlight-phone.webp" width="1050" height="1440"><img src="media/casino/spotlight.webp" alt="Two lobby widgets, one above the other: a video spotlight with three games beside it, then a numbered top 10 row. Both open with the same header, a title and two arrows." width="2000" height="1393" loading="lazy" decoding="async"></picture></div>
           <figcaption>Every widget opens with the same header</figcaption>
@@ -148,11 +148,7 @@
         </figure>
         <figure class="shot" style="--r:0.5085">
           <div class="shot-media"><img src="media/casino/theme-teal.webp" alt="The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row." width="900" height="1770" loading="lazy" decoding="async"></div>
-          <figcaption>The lobby in its default theme</figcaption>
-        </figure>
-        <figure class="shot" style="--r:0.5085">
-          <div class="shot-media"><img src="media/casino/theme-yellow.webp" alt="The same lobby in a yellow and purple theme." width="900" height="1770" loading="lazy" decoding="async"></div>
-          <figcaption>The same lobby in another brand</figcaption>
+          <figcaption>The lobby on a phone</figcaption>
         </figure>
         <figure class="shot" style="--r:0.5085">
           <div class="shot-media"><img src="media/casino/search-casino.webp" alt="Casino search on a phone. Typing &quot;olym&quot; finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club." width="900" height="1770" loading="lazy" decoding="async"></div>
@@ -236,6 +232,7 @@
         <li><strong>Separate searches for casino and sports.</strong> People look for a game and a match in different ways, so we split the search. It also helps results load faster.</li>
         <li><strong>Desk research set the direction.</strong> Direct player testing wasn't possible in this market, so we audited leading casino lobbies to benchmark navigation, search and filtering.</li>
         <li><strong>One component at a time.</strong> We worked in sprints, mostly in Figma, and a developer built every component in React with Claude Code.</li>
+        <li><strong>One lobby for every brand.</strong> Each operator's colours and font come from our design system, so nobody redraws the lobby. <a href="/work/belloa-design-system">Try a brand colour</a></li>
       </ul>
     </section>
 
@@ -252,7 +249,7 @@
     <footer class="cs-foot">
       <a class="pull-again" href="/work/belloa-design-system">
         <span class="pa-label">Next case study</span>
-        <span class="pa-next mono">04, Belloa Design System</span>
+        <span class="pa-next mono">04, iGaming Design System</span>
       </a>
       <a class="mono cs-all" href="/#work" data-action="all-work">Or see all work</a>
       <a class="mono cs-prev" href="/work/sportsbook">Previous: 02, Sportsbook redesign</a>

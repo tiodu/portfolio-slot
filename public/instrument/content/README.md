@@ -60,9 +60,10 @@ const study = {
     { kind: 'placeholder', width, height, alt, caption },   // caption holds [TODO]
   ],
   operator: { heading, text, widgets: [{ name, src, width, height }] },   // optional: up to 6 widgets to reorder, above the insights (js/views/operator.js)
+  brand: { heading, text, start },          // optional: a match card in the Radix colour and neutral the visitor picks (js/views/brand-colour.js)
   results: { heading, metrics, note, items: [{ title, text }] },   // optional, above the insights: measured only
                                             // metrics: { value, label } or { label, from: { name, n }, to: { name, n }, unit } (js/views/metrics.js)
-  insights: [{ title, text }],              // optional, up to 5: why it went this way. No full stop on title
+  insights: [{ title, text, link }],              // optional, up to 5: why it went this way. No full stop on title. link: { slug, label } points to another case study
 };
 ```
 

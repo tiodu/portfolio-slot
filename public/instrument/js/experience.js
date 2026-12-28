@@ -29,7 +29,7 @@ export const experience = [
     role: 'Product Design Manager',
     from: '2021', to: '2026',
     place: 'Remote, Ireland',
-    text: "Promoted to Product Design Manager in 2024. I led UX across sportsbook, casino and fantasy for Pixbet, Esportes da Sorte and Superbetin, and shipped Pick'em. I designed the Belloa Design System, used Figma tokens to keep design and engineering in step, and tracked UX with betslip churn and customer effort score. I also led the brand identity for both First International Media and WA Technology.",
+    text: "Promoted to Product Design Manager in 2024. I led UX across sportsbook, casino and fantasy for Pixbet, Esportes da Sorte and Superbetin, and shipped Pick'em. I designed the iGaming Design System, used Figma tokens to keep design and engineering in step, and tracked UX with betslip churn and customer effort score. I also led the brand identity for both First International Media and WA Technology.",
   },
   {
     company: 'Mansour',

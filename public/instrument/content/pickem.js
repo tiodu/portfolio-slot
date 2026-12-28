@@ -80,7 +80,7 @@ const pickem = {
     { title: 'Built from a blank page', text: 'With no earlier version to build on, I led the design through to launch with F12 in Brazil.' },
     { title: 'Star players work like brands', text: 'People recognise them at a glance, so every card leads with the athlete.' },
     { title: 'Vector kits solved the image rights problem', text: "Where player photos weren't licensed, my team drew vector kits in-house." },
-    { title: 'Built alongside the design system', text: 'Every card and slip component fed straight into Belloa, and two free-to-play games now reuse the same parts.' },
+    { title: 'Built alongside the design system', text: 'Every card and slip component fed straight into it, and two free-to-play games now reuse the same parts.' },
   ],
 };
 
