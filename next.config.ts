@@ -39,7 +39,7 @@ const retired = Object.entries({
   "/work/belloa-ds": "/work/belloa-design-system",
   "/work/f2p-library": "/work/pickem",
   "/work/roadready": "/#more-road-ready",
-  "/work/back-office": "/#work",
+  "/work/back-office": "/#more-belloa-back-office",
 }).map(([source, destination]) => ({ source, destination, permanent: false }));
 
 const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
