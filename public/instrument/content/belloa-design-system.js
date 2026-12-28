@@ -111,7 +111,7 @@ const belloa = {
     { title: 'Fewer colour tokens', text: 'Merging three products left us with overlapping palettes. Two rounds of cuts brought the system down to 44 semantic tokens.' },
     { title: "Shared colours weren't enough", text: 'Fields and buttons still drifted from screen to screen, so we defined shared patterns for them.' },
     { title: 'Agents handled the migration', text: 'Figma agents swapped shared components into existing screens across a few sprints.' },
-    { title: 'Then we built it in code', text: 'A system that lives only in Figma is half a system. A colleague and I built the other half in React, with a page of guidance for every component.' },
+    { title: 'Then we built it in code', text: 'A system that lives only in Figma is half a system. Will Booth and I built the other half in React, with a page of guidance for every component.' },
   ],
 };
 
