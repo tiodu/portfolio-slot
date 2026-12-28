@@ -43,9 +43,9 @@
 :root[data-theme="dark"][data-room="casino"] { --paper: #5c3a05; --paper-2: #704909; --ink: #fff3dc; --ink-2: #e6c896; }
 
 /* Belloa Design System: pale blue, with dark ink. */
-:is(:root, .view-case, .room-strip)[data-room="belloa-design-system"] { --paper: #d8dee7; --paper-2: #cbd3df; --ink: #141619; --ink-2: #454d59; }
-:root[data-theme="dark"] :is(.view-case, .room-strip)[data-room="belloa-design-system"],
-:root[data-theme="dark"][data-room="belloa-design-system"] { --paper: #27303d; --paper-2: #323d4d; --ink: #eef2f7; --ink-2: #a9b5c5; }
+:is(:root, .view-case, .room-strip)[data-room="igaming-design-system"] { --paper: #d8dee7; --paper-2: #cbd3df; --ink: #141619; --ink-2: #454d59; }
+:root[data-theme="dark"] :is(.view-case, .room-strip)[data-room="igaming-design-system"],
+:root[data-theme="dark"][data-room="igaming-design-system"] { --paper: #27303d; --paper-2: #323d4d; --ink: #eef2f7; --ink-2: #a9b5c5; }
 
 /* ------------------------------------------------------------- strips
    In the stage, behind the clear canvas. While they are there the stage is

@@ -6,7 +6,7 @@
  * account (22 and 28 Dec 2026), from counting the variables in his Figma file,
  * and from igaming-design-system.vercel.app (116 components, 10 pages).
  */
-const B = 'media/belloa-design-system/';
+const B = 'media/igaming-design-system/';
 
 const belloa = {
   layout: 'show',

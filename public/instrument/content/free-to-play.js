@@ -63,7 +63,7 @@ const freeToPlay = {
       heading: 'Design direction',
       body: [
         'Both games had to stand as products in their own right, not features bolted onto a sportsbook. The visual language rests on athlete photography, a strong type hierarchy and sport-coded colour.',
-        'The dark surface system from <a href="#/work/pickem">Pick\'em</a> carried over. That kept the <a href="#/work/belloa-design-system">Belloa</a> token architecture intact while each operator put its own brand on top.',
+        'The dark surface system from <a href="#/work/pickem">Pick\'em</a> carried over. That kept the <a href="#/work/igaming-design-system">Belloa</a> token architecture intact while each operator put its own brand on top.',
       ],
     },
     {
