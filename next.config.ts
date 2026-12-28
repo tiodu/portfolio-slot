@@ -24,8 +24,8 @@ const oldAddresses = Object.entries({
   "/projects/wa-fantasy-pickem": "/work/pickem",
   "/projects/free-to-play": "/work/pickem",
   "/projects/wa-belloa-design-system": "/work/igaming-design-system",
-  "/projects/belloa-back-office-redesign": `/#more-belloa-back-office`,
-  "/projects/road-ready": `/#more-road-ready`,
+  "/projects/belloa-back-office-redesign": `/#work`,
+  "/projects/road-ready": `/#branding-road-ready`,
   "/projects/wa-fantasy-back-office": `/#work`,
   "/eduardo_de_souza_cv2026_designed.pdf": "/cv",
 }).map(([source, destination]) => ({ source, destination, permanent: false }));
@@ -38,8 +38,8 @@ const retired = Object.entries({
   "/instrument/poc.html": "/",
   "/work/belloa-ds": "/work/igaming-design-system",
   "/work/f2p-library": "/work/pickem",
-  "/work/roadready": "/#more-road-ready",
-  "/work/back-office": "/#more-belloa-back-office",
+  "/work/roadready": "/#branding-road-ready",
+  "/work/back-office": "/#work",
 }).map(([source, destination]) => ({ source, destination, permanent: false }));
 
 const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
@@ -69,8 +69,8 @@ const nextConfig: NextConfig = {
     return [
       // Free to Play is now part of the Pick'em page.
       { source: "/instrument/work/free-to-play.html", destination: "/work/pickem", permanent: false },
-      // RoadReady moved off the machine, to More work on the home page.
-      { source: "/instrument/work/road-ready.html", destination: "/#more-road-ready", permanent: false },
+      // RoadReady moved off the machine, to Branding on the home page.
+      { source: "/instrument/work/road-ready.html", destination: "/#branding-road-ready", permanent: false },
       ...retired,
       // Renamed 28 Dec 2026, to match its title: the page, its .md and its images.
       { source: "/:dir(work|instrument/work)/belloa-design-system{.html}?", destination: "/work/igaming-design-system", permanent: true },

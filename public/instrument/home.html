@@ -115,7 +115,8 @@
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/case.css">
   <link rel="stylesheet" href="css/show.css">
-  <link rel="stylesheet" href="css/more-work.css">
+  <link rel="stylesheet" href="css/branding.css">
+  <link rel="stylesheet" href="css/writing.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/reel-flip.css">
   <link rel="stylesheet" href="css/rooms.css">
@@ -242,8 +243,8 @@
 
       <section id="work" class="work selected-work" aria-labelledby="work-title" data-layout="grid">
         <div class="work-head">
-          <h2 id="work-title" class="label" tabindex="-1">Work</h2>
-          <div class="layout-switch" role="group" aria-label="Show work as">
+          <h2 id="work-title" class="label" tabindex="-1">Product design</h2>
+          <div class="layout-switch" role="group" aria-label="Show product design as">
             <button type="button" class="layout-btn" data-set-layout="list" aria-pressed="false" title="List">
               <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
               <span class="sr-only">List</span>
@@ -296,6 +297,54 @@
     </li><!-- /gen:work-list --></ol>
       </section>
 
+      <section id="branding" class="work branding" aria-labelledby="branding-title">
+        <h2 id="branding-title" class="label">Branding</h2>
+        <div id="branding-list"><!-- gen:branding-list --><ul class="brand-row">
+    <li id="branding-road-ready">
+      <button type="button" class="brand-tile" aria-expanded="false" aria-controls="brand-story-road-ready">
+        <span class="brand-cover"><img src="media/branding/road-ready.webp" alt="" width="528" height="704" loading="lazy" decoding="async"></span>
+        <span class="work-text">
+          <span class="work-title">RoadReady</span>
+          <span class="work-what">Brand and product, 2024</span>
+        </span>
+        <span class="brand-toggle" aria-hidden="true"></span>
+      </button>
+    </li>
+    <li id="branding-wa-technology">
+      <div class="brand-tile">
+        <span class="brand-cover brand-cover--mark"><img src="media/employers/wa-technology.webp" alt="" width="144" height="144" loading="lazy" decoding="async"></span>
+        <span class="work-text">
+          <span class="work-title">WA Technology</span>
+          <span class="work-what">Brand identity</span>
+        </span>
+      </div>
+    </li>
+    </ul>
+    <div class="brand-story" id="brand-story-road-ready" role="region" aria-label="RoadReady" hidden>
+      <p class="brand-meta mono"><span>Branding and Product Design Lead</span><span aria-hidden="true"> · </span><span>1 designer, 1 engineer, 2 stakeholders</span><span aria-hidden="true"> · </span><span>3 months</span></p>
+      <p class="brand-lead">A marketplace for Irish learner drivers and driving instructors. I designed the brand and product, and shipped the live Vue.js site in three months.</p>
+      <ol class="phases">
+        
+          <li class="phase">
+            <p class="phase-head"><span class="phase-n mono" aria-hidden="true">01</span>
+              <span class="phase-name">Brand</span></p>
+            <p>My first logo sat too close to Revolut's, so I went back to research. The final mark, patterns and colours all come from the geometry of European roads, set out in 17 pages of guidelines.</p>
+            <figure class="phase-fig"><img src="media/road-ready/guide-brand-patterns.webp" alt="Brand patterns: rounded road segments, a stacked R, stripes and a dotted grid, in teal, red and yellow" width="1400" height="787" loading="lazy" decoding="async"><figcaption class="caption">Patterns cut from the same road geometry as the mark</figcaption></figure>
+          </li>
+          <li class="phase">
+            <p class="phase-head"><span class="phase-n mono" aria-hidden="true">02</span>
+              <span class="phase-name">Search to book</span></p>
+            <p>One flow mattered most. Instructor cards show price, availability, car and rating, everything a learner needs to trust someone before booking.</p>
+            <figure class="phase-fig"><img src="media/road-ready/instructor-cards.webp" alt="Four instructor cards with a portrait, car details, price per lesson, availability and a star rating" width="1062" height="483" loading="lazy" decoding="async"><figcaption class="caption">Instructor cards</figcaption></figure>
+          </li>
+      </ol>
+      <h3 class="brand-sub label">Outcome</h3>
+      <p>Brand, product and build shipped in three months, and the site is still running.</p>
+      <p><a href="https://getmeroadready.ie/" rel="noopener" target="_blank">See it live <span aria-hidden="true">↗</span></a></p>
+      
+    </div><!-- /gen:branding-list --></div>
+      </section>
+
       <section id="experience" class="work experience" aria-labelledby="experience-title">
         <h2 id="experience-title" class="label">Experience</h2>
         <ul class="work-list"><!-- gen:experience-rows --><li class="job-row">
@@ -331,100 +380,6 @@
       <span class="work-year">2011 to 2015, 2017 to 2018</span>
     </li><!-- /gen:experience-rows --></ul>
         <a class="more-link" href="/about">More about me <span aria-hidden="true">→</span></a>
-      </section>
-
-      <section id="more" class="work more-work" aria-labelledby="more-title">
-        <h2 id="more-title" class="label">More work</h2>
-        <ul id="more-list" class="work-list"><!-- gen:more-list --><li>
-      <details class="more" id="more-belloa-back-office">
-        <summary class="work-row more-row">
-    <span class="thumb thumb-img" aria-hidden="true"><img src="media/more/belloa-back-office/thumb.webp" alt="" width="56" height="56" decoding="async"></span>
-    <span class="work-text">
-      <span class="work-title">Belloa back office redesign</span>
-      <span class="work-what">Back office for staff and operators</span>
-    </span>
-    <span class="work-year">2024 to 2025</span><span class="more-toggle" aria-hidden="true"></span></summary>
-        
-    <div class="more-body">
-      <p class="more-meta mono"><span>Product Design Manager</span><span aria-hidden="true"> · </span><span>2 designers, 1 PM</span><span aria-hidden="true"> · </span><span>6 months</span></p>
-      <p class="more-lead">The back office is WA Technology's admin hub, used every day by internal teams and operator clients. It was never designed. It grew on a legacy admin framework: dense forms, 11px Arial, a dark sidebar and no shared visual language. I led a three-phase redesign based on six user interviews, bringing every module onto the Belloa Design System.</p>
-      
-    <figure class="wipe" style="--pos: 50%">
-      <div class="wipe-frame">
-        <img class="wipe-before" src="media/more/belloa-back-office/before.webp" alt="The legacy back office: dark sidebar with small unlabelled icons and dense dashboard panels" width="1200" height="750" loading="lazy" decoding="async">
-        <img class="wipe-after" src="media/more/belloa-back-office/phase-1.webp" alt="Phase 1: a light, Belloa-aligned header and sidebar with menu search" width="1200" height="750" loading="lazy" decoding="async">
-        <span class="wipe-tag wipe-tag-before" aria-hidden="true">Before</span>
-        <span class="wipe-tag wipe-tag-after" aria-hidden="true">Phase 1</span>
-        <span class="wipe-handle" aria-hidden="true"></span>
-        <input class="wipe-range" type="range" min="0" max="100" value="50" id="wipe-belloa-back-office" data-after="Phase 1" aria-valuetext="50% Phase 1"
-          aria-label="Phase 1 and before, side by side. Higher shows more of Phase 1">
-      </div>
-      <figcaption class="caption">Phase 1 on the left, before on the right. Drag, or use the arrow keys.</figcaption>
-    </figure>
-      <ol class="phases">
-        
-          <li class="phase">
-            <p class="phase-head"><span class="phase-n mono" aria-hidden="true">01</span>
-              <span class="phase-name">Structural foundation</span><span class="phase-when">Jan to Feb 2025</span></p>
-            <p>Navigation first. A light header and sidebar in line with Belloa, menu search, a date and time component, and real hover, active and collapsed states.</p>
-            
-          </li>
-          <li class="phase">
-            <p class="phase-head"><span class="phase-n mono" aria-hidden="true">02</span>
-              <span class="phase-name">Research and refinement</span><span class="phase-when">Mar to May 2025</span></p>
-            <p>Six one-to-one interviews (five internal roles and one operator, F12.bet) and two affinity sessions. People lost confidence at feedback moments and refreshed pages to check that an action had worked, so feedback popups and hover states were redesigned.</p>
-            <figure class="phase-fig"><img src="media/more/belloa-back-office/phase-2-affinity.webp" alt="Affinity synthesis board from the six interviews, with sticky notes clustered by theme" width="1200" height="750" loading="lazy" decoding="async"><figcaption class="caption">Affinity synthesis from six interviews</figcaption></figure>
-          </li>
-          <li class="phase">
-            <p class="phase-head"><span class="phase-n mono" aria-hidden="true">03</span>
-              <span class="phase-name">Role-based UX</span><span class="phase-when">June 2025, ongoing</span></p>
-            <p>Pages shaped around who uses them, starting with Customer Support. Also favourites at the top of the menu, global search, breadcrumbs, one avatar menu, and one accent, type size and input style across modules.</p>
-            <figure class="phase-fig"><img src="media/more/belloa-back-office/phase-3-player.webp" alt="Phase 3 player information page: identity, account and balance data in one view, with breadcrumbs and tabs" width="1200" height="750" loading="lazy" decoding="async"><figcaption class="caption">Player information, built for Customer Support</figcaption></figure>
-          </li>
-      </ol>
-      <h3 class="more-sub label">Outcome</h3>
-      <p>Operators gave positive feedback on the new look, and internal staff reported faster navigation and more confidence in the interface. Phase 2 was the first structured research the back office had ever had, and its findings now shape the wider roadmap.</p>
-      
-      
-    </div>
-      </details>
-    </li>
-    <li>
-      <details class="more" id="more-road-ready">
-        <summary class="work-row more-row">
-    <span class="thumb thumb-img" aria-hidden="true"><img src="media/covers/road-ready-square.webp" alt="" width="56" height="56" decoding="async"></span>
-    <span class="work-text">
-      <span class="work-title">RoadReady</span>
-      <span class="work-what">Brand and marketplace for learner drivers in Ireland</span>
-    </span>
-    <span class="work-year">2024</span><span class="more-toggle" aria-hidden="true"></span></summary>
-        
-    <div class="more-body">
-      <p class="more-meta mono"><span>Branding and Product Design Lead</span><span aria-hidden="true"> · </span><span>1 designer, 1 engineer, 2 stakeholders</span><span aria-hidden="true"> · </span><span>3 months</span></p>
-      <p class="more-lead">A marketplace for Irish learner drivers and driving instructors. I designed the brand and product, and shipped the live Vue.js site in three months.</p>
-      
-      <ol class="phases">
-        
-          <li class="phase">
-            <p class="phase-head"><span class="phase-n mono" aria-hidden="true">01</span>
-              <span class="phase-name">Brand</span></p>
-            <p>My first logo sat too close to Revolut's, so I went back to research. The final mark, patterns and colours all come from the geometry of European roads, set out in 17 pages of guidelines.</p>
-            <figure class="phase-fig"><img src="media/road-ready/guide-brand-patterns.webp" alt="Brand patterns: rounded road segments, a stacked R, stripes and a dotted grid, in teal, red and yellow" width="1400" height="787" loading="lazy" decoding="async"><figcaption class="caption">Patterns cut from the same road geometry as the mark</figcaption></figure>
-          </li>
-          <li class="phase">
-            <p class="phase-head"><span class="phase-n mono" aria-hidden="true">02</span>
-              <span class="phase-name">Search to book</span></p>
-            <p>One flow mattered most. Instructor cards show price, availability, car and rating, everything a learner needs to trust someone before booking.</p>
-            <figure class="phase-fig"><img src="media/road-ready/instructor-cards.webp" alt="Four instructor cards with a portrait, car details, price per lesson, availability and a star rating" width="1062" height="483" loading="lazy" decoding="async"><figcaption class="caption">Instructor cards</figcaption></figure>
-          </li>
-      </ol>
-      <h3 class="more-sub label">Outcome</h3>
-      <p>Brand, product and build shipped in three months, and the site is still running.</p>
-      <p><a href="https://getmeroadready.ie/" rel="noopener" target="_blank">See it live <span aria-hidden="true">↗</span></a></p>
-      
-    </div>
-      </details>
-    </li><!-- /gen:more-list --></ul>
       </section>
 
       <section id="writing" class="work writing" aria-labelledby="writing-title">

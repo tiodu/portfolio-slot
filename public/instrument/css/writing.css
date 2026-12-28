@@ -1,0 +1,14 @@
+/* Article rows: the home page and the foot of each article. Tokens only. */
+.write-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-2);
+  padding: 0.75rem 0; border-bottom: 1px solid var(--rule); text-decoration: none;
+}
+.write-text { display: grid; gap: 0.15rem; min-width: 0; }
+.write-row .work-what { max-width: 52ch; }
+.write-row:hover .work-title { text-decoration: underline; text-underline-offset: 3px; }
+.ext { color: var(--ink-2); font-weight: 400; }
+
+@media (max-width: 479px) {
+  .write-row { grid-template-columns: 1fr; gap: 0.25rem; }
+  .write-row .work-year { order: -1; }
+}

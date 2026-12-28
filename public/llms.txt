@@ -20,10 +20,10 @@ Previously Product Design Manager at WA Technology and at FIM.
 - [Casino redesign](https://www.eduardodesouza.me/work/casino.md): A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.
 - [iGaming Design System](https://www.eduardodesouza.me/work/igaming-design-system.md): One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.
 
-## More work
+## Branding
 
-- [Belloa back office redesign](https://www.eduardodesouza.me/#more): Back office for staff and operators, 2024 to 2025
-- [RoadReady](https://www.eduardodesouza.me/#more): Brand and marketplace for learner drivers in Ireland, 2024
+- [RoadReady](https://www.eduardodesouza.me/#branding-road-ready): Brand and product, 2024
+- [WA Technology](https://www.eduardodesouza.me/#branding-wa-technology): Brand identity
 
 ## Side projects
 

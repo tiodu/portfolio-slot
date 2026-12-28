@@ -13,7 +13,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { BASE, HOME, ORIGIN, pages, person, urlOf } from "./site.mjs";
-import { articleRows, cases, experience, fmtDate, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
+import { articleRows, branding, cases, experience, fmtDate, lists, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
 import { readArticle } from "./articles.mjs";
 import { toMarkdown } from "./markdown.mjs";
 
@@ -205,9 +205,9 @@ ${experience.map((j) => `- ${j.role}, ${j.company} (${years(j)})`).join("\n")}
 
 ${work.map((w) => line(w.study.title, w.study.show ? `${urlOf(w.file)}.md` : urlOf(w.file), w.description)).join("\n")}
 
-## More work
+## Branding
 
-${more.map((m) => line(m.title, `${HOME}#more`, `${m.what}, ${m.year}`)).join("\n")}
+${branding.map((b) => line(b.title, `${HOME}#branding-${b.slug}`, [b.what, b.year].filter(Boolean).join(", "))).join("\n")}
 
 ## Side projects
 

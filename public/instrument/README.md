@@ -34,7 +34,8 @@ Titles, descriptions, share images, JSON-LD, `llms.txt`, `robots.txt`, `sitemap.
 - `npm run site` rewrites everything but the images. `npm run build` runs it first, so a deploy is never stale.
 - `npm run site:images` redraws the share images from `scripts/site/card.html` (needs Chrome).
 - `npm run site:cabinet` re-photographs the 3D cabinets those images use. Run it after changing a cabinet, then `site:images`.
-- To add an article: write `content/articles/<slug>.md`, add its title, blurb and date to `writing` in `js/more-work.js`, then run `npm run site` and `npm run site:images`. A figure is a line, `[figure: name] Caption.`, drawn by `js/views/figures.js`.
+- To add an article: write `content/articles/<slug>.md`, add its title, blurb and date to `writing` in `js/writing.js`, then run `npm run site` and `npm run site:images`. A figure is a line, `[figure: name] Caption.`, drawn by `js/views/figures.js`.
+- To add a brand: add an entry to `js/branding.js` (its header lists the fields) and a 3:4 cover to `media/branding/`, then run `npm run site`.
 - **To share a case study, use `/work/<slug>`.** A case study opened from the home page gets the same address (`js/router.js`), so copying it from the address bar works too. The old `/#/work/<slug>` links still open.
 - Links and share images point at `https://www.eduardodesouza.me` (`ORIGIN` in `site.mjs`; `SITE_URL` overrides it). Search engines are kept out by a `noindex` header on every other host (`next.config.ts`), which also redirects the previous portfolio's addresses.
 

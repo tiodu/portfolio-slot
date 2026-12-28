@@ -1,6 +1,6 @@
 /*
  * Side projects: things built outside the day job. Plain data, like
- * content.js and more-work.js. The home page renders whatever is here, in
+ * content.js and writing.js. The home page renders whatever is here, in
  * this order, so adding a project is one more object in the list.
  *
  * Rule: only facts the project itself states (its README, CLAUDE.md and
