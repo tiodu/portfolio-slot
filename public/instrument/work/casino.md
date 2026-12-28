@@ -42,6 +42,10 @@
 - **Easier to scan.** Each game's name and provider sit outside the artwork, which our tests found easier to scan.
 - **Themed rows of games.** Moving sideways with an arrow was a flaw in the legacy casino. Themed rows of thumbnails fixed it.
 
+## Be the operator
+
+Our back office lets operators change the lobby without a developer. Here is a small version to try. On the page, a visitor can reorder 5 lobby widgets (Top 10 games, New this week, Something wicked, Jackpots, Video spotlight) or switch them off, and the lobby follows.
+
 ## What shaped it
 
 - **Breaking up the wall of thumbnails.** Most casino lobbies are an endless grid of games. Video spotlights, jackpot cards and top 10 rows let operators surface key games without burying them.

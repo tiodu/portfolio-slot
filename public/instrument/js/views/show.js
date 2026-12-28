@@ -11,6 +11,7 @@ import { pixelSvg } from '../pixel-digits.js';
 import { caseHref, inPage } from '../router.js';
 
 import { renderMetrics } from './metrics.js';
+import { renderOperator, wireOperator } from './operator.js';
 
 const TODO = '[TODO]';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -97,7 +98,7 @@ export function renderShow(d, studies, index) {
       </div>
     </section>
 
-    ${[points('results-h', d.results?.heading, d.results?.items, d.results), points('insights-h', 'What shaped it', d.insights)].filter(Boolean).join('\n\n    ')}
+    ${[points('results-h', d.results?.heading, d.results?.items, d.results), d.operator ? renderOperator(d.operator).trim() : '', points('insights-h', 'What shaped it', d.insights)].filter(Boolean).join('\n\n    ')}
 
     <section class="handoff" aria-labelledby="handoff-h" data-reveal>
       <h2 id="handoff-h">Hiring and short on time?</h2>
@@ -129,6 +130,8 @@ export function wireShow(root) {
   const steps = [...root.querySelectorAll('[data-step]')];
   const line = root.querySelector('.reel-progress span');
   root.querySelector('.reel-bar').hidden = false;
+  const operator = root.querySelector('.operator');
+  if (operator) wireOperator(operator);
 
   /* ---------------------------------------------------------- carousel */
   const max = () => track.scrollWidth - track.clientWidth;

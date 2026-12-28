@@ -25,6 +25,20 @@ const casino = {
     { icon: 'result', label: 'Result', value: 'Finding a game is 20 to 30% faster' },
   ],
 
+  /* The back office demo (js/views/operator.js). The real one also schedules
+     collections and switches single games on and off for each brand. */
+  operator: {
+    heading: 'Be the operator',
+    text: 'Our back office lets operators change the lobby without a developer. Here is a small version to try.',
+    widgets: [
+      { name: 'Top 10 games', src: `${C}widget-top-10.webp`, width: 800, height: 220 },
+      { name: 'New this week', src: `${C}widget-new.webp`, width: 800, height: 190 },
+      { name: 'Something wicked', src: `${C}widget-themed.webp`, width: 800, height: 253 },
+      { name: 'Jackpots', src: `${C}widget-jackpots.webp`, width: 800, height: 208 },
+      { name: 'Video spotlight', src: `${C}widget-spotlight.webp`, width: 800, height: 287 },
+    ],
+  },
+
   /* The carousel, in order. */
   shots: [
     // Figma widgets and game art. Titles, order and jackpot sums are sample data.
