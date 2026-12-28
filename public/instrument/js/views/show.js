@@ -86,7 +86,8 @@ export function renderShow(d, studies, index) {
     <dl class="show-facts" data-reveal>
       ${facts.map((it) => `<div>${svg(icon[it.icon])}<dt>${rich(it.label)}</dt><dd>${rich(it.value)}</dd></div>`).join('\n      ')}
     </dl>
-${d.operator ? `${renderOperator(d.operator)}\n\n` : '\n'}    <section class="reel" aria-label="Screens" data-reveal>
+
+    <section class="reel" aria-label="Screens" data-reveal>
       <div class="reel-bar" hidden>
         <div class="reel-progress" aria-hidden="true"><span></span></div>
         ${shots.some((it) => it.kind === 'video') ? '<button type="button" class="reel-btn reel-play" data-clips>Pause</button>' : ''}
@@ -97,7 +98,7 @@ ${d.operator ? `${renderOperator(d.operator)}\n\n` : '\n'}    <section class="re
       </div>
     </section>
 
-    ${[points('results-h', d.results?.heading, d.results?.items, d.results), points('insights-h', 'What shaped it', d.insights)].filter(Boolean).join('\n\n    ')}
+    ${[points('results-h', d.results?.heading, d.results?.items, d.results), d.operator ? renderOperator(d.operator).trim() : '', points('insights-h', 'What shaped it', d.insights)].filter(Boolean).join('\n\n    ')}
 
     <section class="handoff" aria-labelledby="handoff-h" data-reveal>
       <h2 id="handoff-h">Hiring and short on time?</h2>

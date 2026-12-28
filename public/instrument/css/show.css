@@ -65,7 +65,7 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
 /* ------------------------------------------------------------- operator
    The back office and the lobby it controls, side by side at every width
    (js/views/operator.js). The lobby keeps its own dark theme. */
-.operator { padding: var(--s-3) 0; }
+.operator { margin-top: var(--s-4); }
 .operator h2 { font: var(--display-weight) 1rem / 1.4 var(--font-display); letter-spacing: var(--title-tracking); }
 .op-text { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
 .op-desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); margin-top: var(--s-2); }

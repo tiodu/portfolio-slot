@@ -40,10 +40,10 @@ export function toMarkdown(s, { base, home, page, author }) {
       ...[["Title", s.role], ["Company", s.company], ["Team", s.team], ["Live product", s.link?.href], ["Page", `${page}${FROM_AI}`]]
         .filter(([, v]) => v && !holds(v)).map(([k, v]) => `- ${k}: ${v}`),
     ].join("\n"),
-    ...(s.operator ? [`## ${s.operator.heading}`, `${s.operator.text} On the page, a visitor can reorder ${s.operator.widgets.length} lobby widgets (${s.operator.widgets.map((w) => w.name).join(", ")}) or switch them off, and the lobby follows.`] : []),
     "## Screens",
     s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
     ...points(s.results?.heading, s.results?.items, s.results),
+    ...(s.operator ? [`## ${s.operator.heading}`, `${s.operator.text} On the page, a visitor can reorder ${s.operator.widgets.length} lobby widgets (${s.operator.widgets.map((w) => w.name).join(", ")}) or switch them off, and the lobby follows.`] : []),
     ...points("What shaped it", insights),
     "## Author",
     [`${author.name}, ${author.role}, now at ${author.employer}. ${author.location}.`, "", author.proof, "", `- All work and contact: ${home}${FROM_AI}`, ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
