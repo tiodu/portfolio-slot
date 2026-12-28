@@ -5,7 +5,7 @@
  * answers of 22 Dec 2026 and the lobby's design file. He confirmed
  * the game artwork can be shown, and that operators rearrange the lobby in a
  * back office the team built and he reviewed.
- * It is a working demo: quote no live figures.
+ * Quote no live figures, and claim no launch.
  */
 const C = 'media/casino/';
 
@@ -20,10 +20,9 @@ const casino = {
   /* Up to 5. icon: goal, live, role, brand or result (js/views/show.js). */
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Let operators run their own lobby' },
-    { icon: 'live', label: 'Status', value: 'Working React demo' },
     { icon: 'role', label: 'My role', value: 'Led two designers, designed core widgets, reviewed the back office' },
     { icon: 'brand', label: 'Built as', value: "One template, any operator's brand" },
-    { icon: 'result', label: 'Result', value: 'Finding a game is nearly 60% faster' },
+    { icon: 'result', label: 'Result', value: 'Finding a game is 20 to 30% faster' },
   ],
 
   /* The carousel, in order. */
@@ -60,17 +59,16 @@ const casino = {
       alt: 'The back office screen where an operator rearranges the lobby widgets',
       caption: 'Our back office, which I reviewed [TODO]' },
     { kind: 'placeholder', width: 540, height: 1062,
-      alt: 'Recording of the casino lobby in the working demo',
+      alt: 'Recording of the casino lobby in motion',
       caption: 'The lobby in motion [TODO]' },
   ],
 
-  /* Eduardo's account (26 Dec 2026): the working demo against the legacy casino. */
+  /* Eduardo's account (26 and 28 Dec 2026), against the legacy casino. */
   results: {
     heading: 'Compared with the legacy casino',
     metrics: [
-      { value: 'Nearly 60%', label: 'faster to find a game' },
+      { value: '20 to 30%', label: 'faster to find a game' },
     ],
-    note: 'Tested by our design and product team.',
     items: [
       { title: 'Search helps before you type', text: 'One tap shows recently played and featured games. Results then appear with each letter.' },
       { title: 'Less waiting', text: 'The whole casino loads much faster than before, so players reach a game sooner.' },

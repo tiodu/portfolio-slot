@@ -8,7 +8,6 @@
 - My role: Made the case, then led the design
 - Built for: Seven brands, in 12 colour themes
 - Result: Colour tokens cut down to 44
-- Template: Working React demo
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 3 designers, 2 product managers, 3 engineers
