@@ -184,11 +184,10 @@ const machineReady = (async () => {
         colorsOf: (theme) => (theme === night ? palette.dark : palette.light),
       });
       // Dark mode turns the machine into the night cabinet: a jump and a turn.
-      onThemeChange((t) => { machine.setCabinet(cabinetFor(t), { flip: true }); machine.settled().then(prepareRoom); });
+      onThemeChange((t) => { machine.setCabinet(cabinetFor(t), { flip: true }); });
       body.dataset.engine = 'webgl';
       syncStage();
       // The next study's coloured reel face too: a pull then has nothing left to draw.
-      setTimeout(prepareRoom, 900);
       // Once the page has settled, build the other mode's cabinet, so the flip never waits for it.
       setTimeout(() => machine.prepare(machine.theme === night.name ? day : night).catch(() => {}), 1200);
       return machine;
@@ -273,7 +272,6 @@ function dropStrip(i) {
   strips.drop(studies[landing].slug, i);
   machine.lightReel(i);
 }
-const prepareRoom = () => machine?.prepareRoom?.(nextIndex());
 
 async function spinAndOpen(m, target, { manual = false, signal }) {
   if (!m.fallback) { m.setRoom(target); landing = target; }
@@ -386,7 +384,6 @@ async function goHome({ fromHistory = false, anchor = null, focusSpin = true } =
   }
   if (signal.aborted) return;
   fsm.send('ARRIVE_HOME');
-  prepareRoom();
   if (returnTo !== null) $(`#work-list a[data-study="${current}"]`)?.focus({ preventScroll: true });
   else if (focusSpin && !anchor) els.spin.focus({ preventScroll: true });
   announce('Back at the machine.');

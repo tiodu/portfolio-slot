@@ -16,6 +16,7 @@ import { WORLD } from '../game/run.js';
 import { disposeAll } from './dispose.js';
 import { dur } from '../tokens.js';
 import { smoothstep } from '../motion.js';
+import { createScreens } from './screen.js';
 
 const N = CORE.cells;
 const STEP = (Math.PI * 2) / N;
@@ -113,40 +114,20 @@ export function createReels({ textures, blur, colors, onStop }) {
     if (resolveSpin) { const r = resolveSpin; resolveSpin = null; r(false); }
   }
 
-  /* A case study's own colour (css/rooms.css) on the reels: the face that
-     landed lights up in it, on both sides of the reel. `paper` is a plain
-     sheet all the way round, for the close-up, where a tall screen would
-     show the pale faces above and below. Made on the first pull. */
-  let lit = null;
-  function printRoom(map, study, color) {
-    if (!lit) {
-      const sheet = new THREE.CylinderGeometry(CORE.R * 1.0012, CORE.R * 1.0012, CORE.reelW, 64, 1, true).rotateZ(-Math.PI / 2);
-      const basic = () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
-      const paper = basic();
-      lit = {
-        paper, geos: [], sheets: reels.map((r) => { const m = new THREE.Mesh(sheet, paper); m.renderOrder = 0.4; r.g.add(m); return m; }),
-        faces: reels.map((r) => {
-          const mat = basic();
-          return { mat, meshes: [0, 1].map(() => { const m = new THREE.Mesh(undefined, mat); m.renderOrder = 0.5; r.g.add(m); return m; }) };
-        }),
-      };
-    }
-    lit.geos.forEach((g) => g.dispose());
-    lit.geos = [study, study + N / 2].map((k) => segmentGeometry(k, CORE.R * 1.0024));
-    lit.paper.color.set(color);
-    lit.faces.forEach(({ mat, meshes }) => {
-      mat.map = map;
-      mat.needsUpdate = true;
-      meshes.forEach((m, k) => { m.geometry.dispose(); m.geometry = lit.geos[k]; });
-    });
-    lightRoom([0, 0, 0], 0);
-  }
-  /* on: how lit each reel's face is. sheet: the same for the paper round it. */
-  function lightRoom(on, sheet) {
-    if (!lit) return;
-    lit.paper.opacity = sheet;
-    lit.sheets.forEach((m) => { m.visible = sheet > 0; });
-    lit.faces.forEach(({ mat, meshes }, i) => { mat.opacity = on[i]; meshes.forEach((m) => { m.visible = on[i] > 0; }); });
+  /* A case study's own colour (css/rooms.css) on the reels: every face has a
+     screen lying on it (screen.js), and a reel that has landed switches its
+     faces on, so the whole window becomes one display. */
+  const glass = geos.map((_, k) => segmentGeometry(k, CORE.R * 1.0024));
+  const screens = reels.map((r) => {
+    const reel = createScreens(textures, colors, CORE.reelW / CORE.cellArc);
+    const meshes = glass.map((geo, k) => { const m = new THREE.Mesh(geo, reel.faces[k % reel.faces.length]); m.renderOrder = 0.5; m.visible = false; r.g.add(m); return m; });
+    return { reel, meshes };
+  });
+  const printRoom = (landed, paint) => screens.forEach(({ reel }) => reel.print(landed, paint));
+  /* on: how much of each reel is switched on. sharp: 0 is big pixels, 1 the
+     clean print that the page takes over from. */
+  function lightRoom(on, sharp = 0) {
+    screens.forEach(({ reel, meshes }, i) => { reel.show(on[i], sharp); meshes.forEach((m) => { m.visible = on[i] > 0; }); });
   }
 
   let elapsed = 0;

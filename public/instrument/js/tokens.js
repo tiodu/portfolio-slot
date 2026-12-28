@@ -29,6 +29,7 @@ export const dur = {
   strip: 640,          // the case study's colour falls behind the machine, a strip per reel
   stripOut: 620,       // and falls away again on the way back
   stripGap: 100,
+  screenOn: 560,       // a reel that has landed switches on, pixel by pixel
   settle: 420,         // the little bounce after each reel stops
   holdOnWin: 620,      // beat on the match before the camera moves
   heroOut: 220,

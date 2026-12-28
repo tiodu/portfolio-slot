@@ -132,10 +132,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   }
   let rig;
   const kept = new Map();      // theme name -> promise of a ready rig (only with colorsOf)
-  let roomFace = null;         // the coloured reel face, kept for the next pull of the same study
-  function dropRoomFace() { roomFace?.texture.dispose(); roomFace = null; }
   function mountRig(next) {
-    dropRoomFace();            // it is printed on the old cabinet's reels, in the old mode's colour
     rig = next;
     studio.use(theme.studio);
     ({ cabinet, cells, reels, lever, colors } = rig);
@@ -247,7 +244,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     cabinet.payline.material.opacity = through * (1 - view.play);
     cabinet.shades.forEach((m) => { m.visible = through > 0.01; m.material.opacity = through; });
     cabinet.sweep.visible = through > 0.01;
-    if (room) reels.lightRoom(room.on, Math.max(...room.on) * smoothstep(0.2, 0.6, b));
+    if (room) reels.lightRoom(room.on, smoothstep(0.3, 0.85, b));
   }
 
   // ----------------------------------------------------------- interaction
@@ -724,42 +721,29 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     canvas.getAnimations().forEach((a) => a.cancel());
   }
 
-  // One coloured face is held at a time: phones run short of memory.
-  function printRoomFace(i) {
-    if (roomFace?.study === i) return;
-    dropRoomFace();
-    const paint = roomOf(studies[i]);
-    const { textures: [texture] } = cellTextures([studies[i]], renderer, paint, CORE.reelW / CORE.cellArc);
-    renderer.initTexture(texture);
-    reels.printRoom(texture, i, paint.paper);
-    roomFace = { study: i, texture };
-  }
-
   return {
     canvas,
     setActive,
 
     // ------------------------------------------------------ the room colour
-    /* Draw study i's coloured face ahead of the pull, so the spin never waits. */
-    prepareRoom(i) { if (roomOf && !room && !swapping && !gone) printRoomFace(i); },
     /* Study i's colour is on (null: off). lit: the reels wear it already. */
     setRoom(i, { lit = false } = {}) {
       if (!roomOf || (i === null && !room)) return;
-      if (i !== null) printRoomFace(i);
+      if (i !== null) reels.printRoom(i, roomOf(studies[i]));
       room = i === null ? null : { study: i, on: [0, 0, 0].fill(lit ? 1 : 0) };
-      if (!room) reels.lightRoom([0, 0, 0], 0);
+      if (!room) reels.lightRoom([0, 0, 0]);
       clearTo(readColors());
       dirty = true;
     },
-    // Reel k has stopped: its face lights up.
+    // Reel k has stopped: it switches on.
     lightReel(k) {
       const mine = room;
-      if (mine) tween(dur.canvasFade, easeFn.standard, (e) => { if (room === mine) { mine.on[k] = Math.max(mine.on[k], e); dirty = true; } });
+      if (mine) tween(dur.screenOn, (t) => t, (e) => { if (room === mine) { mine.on[k] = Math.max(mine.on[k], e); dirty = true; } });
     },
-    // The way back: the colour goes out of the reels.
+    // The way back: the reels switch off, once the camera is far enough out to see it.
     dimRoom() {
       const mine = room;
-      return mine ? tween(dur.stripOut, easeFn.standard, (e) => { if (room === mine) { mine.on.fill(1 - e); dirty = true; } }) : Promise.resolve(true);
+      return mine ? tween(dur.pullBack, (t) => clamp(t * 2 - 1, 0, 1), (e) => { if (room === mine) { mine.on.fill(1 - e); dirty = true; } }) : Promise.resolve(true);
     },
     get blend() { return view.blend; },
     get theme() { return theme.name; },

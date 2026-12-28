@@ -51,17 +51,16 @@ export function createStrips(stage) {
     },
     /** All three are down already: coming back from the case study. */
     cover(slug) { clear(); [0, 1, 2].forEach((i) => add(slug, i)); },
-    /** They fall on out of the bottom, from wherever they are, and uncover the page. */
+    /** They fall on out of the bottom, from wherever they are, and uncover the page.
+        They stay there, out of sight, until the page takes over (clear): without
+        them the stage is opaque, and would hide the page while the camera is still moving. */
     async leave() {
-      const gone = all();
-      await Promise.all(gone.map((el) => {
+      await Promise.all(all().map((el) => {
         const from = getComputedStyle(el).transform;
         el.getAnimations().forEach((a) => a.cancel());
         return el.animate([{ transform: from }, { transform: 'translateY(100%)' }],
           { duration: dur.stripOut, delay: Number(el.style.getPropertyValue('--i')) * dur.stripGap, easing: cssEase('push'), fill: 'both' }).finished.catch(() => {});
       }));
-      gone.forEach((el) => el.remove());
-      if (!all().length) delete stage.dataset.strips;
     },
     clear,
   };
