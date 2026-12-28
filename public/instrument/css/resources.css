@@ -47,7 +47,6 @@
 [data-layout="list"] .res-domain { display: block; }
 [data-layout="list"] .res-item:focus-visible { border-radius: 4px; }
 
-.res-empty { grid-column: 1 / -1; padding: var(--s-3) 0; color: var(--ink-2); }
 
 @media (max-width: 899px) {
   .res { grid-template-columns: 1fr; gap: var(--s-3); }

@@ -3,8 +3,8 @@
  * The page renders whatever is here: a list's count is its links' length,
  * and the sidebar follows the order below. Adding a link is one object.
  *
- * Rule: only links Eduardo has named or uses. The rest are [TODO] lists,
- * shown as empty states until he hands them over.
+ * Rule: only links Eduardo has named or uses. A list with no links yet
+ * waits here and stays off the page until it has one.
  *
  *   list   { slug, title, links }
  *   link   { title, href, note?, image? }  image = local file in media/resources/
