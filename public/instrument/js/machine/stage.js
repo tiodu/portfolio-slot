@@ -336,6 +336,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (sketch && hitLever(e)) sketch.end();       // grabbed before it was finished: finish it now
     if (view.blend > 0.05 || swapping) return;
     if (game) { gamePress(e); return; }
     if (!hitLever(e)) { press = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; return; }
@@ -385,6 +386,38 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     pointer.y = (e.clientY / innerHeight) * 2 - 1;
   }, { passive: true });
 
+  // ---------------------------------------------------------------- sketch
+  /* On a first visit the cabinet is drawn and put together (sketch.js).
+     Prepared before the canvas shows: the draws below compile and upload what
+     it needs, and only the last one, the empty page, is ever seen. */
+  let sketch = null;
+  async function prepareSketch() {
+    const { createSketch } = await import('./sketch.js');
+    kick = kickVel = 0;
+    let last = 0;
+    const show = createSketch({
+      cabinet, reels, lever, spec: specOf(theme),
+      render(before) { applyCamera(); before?.(); renderer.render(scene, camera); },
+    });
+    sketch = {
+      ms: show.ms,
+      draw(t) { last = t; show.draw(t); },
+      redraw() { show.draw(last); },
+      end() { sketch = null; show.end(); dirty = true; },
+    };
+    for (const t of [700, 1050, 1600, 0]) sketch.draw(t);
+    return sketch;
+  }
+  // True if it ran to its end, false if it was skipped.
+  async function playSketch() {
+    const mine = sketch;
+    if (!mine) return false;
+    await tween(mine.ms, (t) => t, (p) => { if (sketch === mine) mine.draw(p * mine.ms); });
+    if (sketch !== mine) return false;
+    mine.end();
+    return true;
+  }
+
   // ----------------------------------------------------------------- loop
   let active = false;
   let stopTick = null;
@@ -414,6 +447,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   }
 
   function tick(dt) {
+    if (sketch) return;          // it draws every frame itself
     clock += dt * 1000;
     let moving = false;
     const idle = view.blend < 0.001 && !reels.busy && !drag;
@@ -483,7 +517,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   }
 
   // Resizing clears the canvas, so draw at once: no blank frame.
-  const ro = new ResizeObserver(() => { measure(); applyCamera(); renderer.render(scene, camera); });
+  const ro = new ResizeObserver(() => { measure(); if (sketch) { sketch.redraw(); return; } applyCamera(); renderer.render(scene, camera); });
   ro.observe(mount);
   if (slot) ro.observe(slot);
   measure();
@@ -517,6 +551,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
      (dark and grey), or with a black panel where a canvas was wiped too. */
   const contextBack = () => new Promise((resolve) => canvas.addEventListener('webglcontextrestored', resolve, { once: true }));
   function onContextRestored() {
+    sketch?.end();
     repaintAll(renderer);
     studio.restore();
     clearTo(readColors());
@@ -548,7 +583,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   const waiters = [];
 
   // Home view, reels not spinning, no camera move, nobody on the lever.
-  const idle = () => view.blend < 0.001 && !pulling && tweening === 0 && !drag
+  const idle = () => !sketch && view.blend < 0.001 && !pulling && tweening === 0 && !drag
     && !reels.busy && !lever.busy && canRebuild();
 
   function onThemeChange(e) {
@@ -577,7 +612,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
         if (hurry || !window.requestIdleCallback) setTimeout(resolve, hurry ? 0 : 60);
         else requestIdleCallback(resolve, { timeout: 150 });
       });
-    } while (!hurry && !gone && (swapping || pulling || tweening || drag || reels.busy || lever.busy));
+    } while (!hurry && !gone && (sketch || swapping || pulling || tweening || drag || reels.busy || lever.busy));
   }
 
   /* Draw some of a rig's meshes into one pixel, then the real picture over
@@ -726,6 +761,10 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   return {
     canvas,
     setActive,
+    prepareSketch,
+    playSketch,
+    skipSketch() { sketch?.end(); },
+    get sketching() { return !!sketch; },
 
     // ------------------------------------------------------ the room colour
     /* Study i's colour is on (null: off). lit: the reels wear it already. */

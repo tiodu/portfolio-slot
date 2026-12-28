@@ -849,6 +849,10 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   if (spec.detail.panel) fasciaMat.map = panelMap({ spec, renderer }, spec.detail.panel);
   const ctx = { group, spec, colors, count, renderer, CORE: c, materials: { body: bodyMat, fascia: fasciaMat } };
 
+  // Names for the parts, so the sketch (sketch.js) can bring them in one by
+  // one: everything added since the last call that has no name yet.
+  const name = (part) => group.children.forEach((o) => { o.userData.part ??= part; });
+
   // The body, on its base.
   part(BODIES, b.style, 'body')(ctx);
   const bodyZ = c.faceZ - b.depth / 2;
@@ -862,8 +866,11 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   hardware(ctx, spec.detail);
   printDecals(ctx);
   const guard = part(GUARDS, spec.lever.guard, 'lever.guard')(ctx);
+  name('body');
   part(STICKERS, spec.stickers.set, 'stickers')(ctx);
+  name('stickers');
   const indicators = part(INDICATORS, spec.indicators.style, 'indicators')(ctx);
+  name('lamps');
 
   // Check the themeable parts against the envelope before the core joins them.
   const box = new THREE.Box3().setFromObject(group);
@@ -915,6 +922,8 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
   sweep.position.z += 0.002;
   group.add(sweep);
 
+  name('glass');
+
   // Contact shadow, sized to the body's footprint.
   const shadow = (w, d, inner, y) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), part(SHADOWS, spec.shadow.style, 'shadow')(renderer, inner));
@@ -932,6 +941,8 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
     group.add(m);
   } else group.add(shadow(b.width * 2.1, b.depth * 2.6, 0.4, 0.002), shadow(b.width * 1.15, b.depth * 1.3, 0.85, 0.003));
 
+  name('shadow');
+
   // Lever mount on the right side, at the core's lever pivot.
   // The lever's hub, collar and mount wear the lever finish if the theme gives one.
   const leverMat = spec.lever.finish ? finishOf(ctx, spec.lever.finish, 'lever.finish') : null;
@@ -941,6 +952,8 @@ export function buildCabinet(renderer, cabinetSpec, colors, count) {
     mount.position.set(c.lever.mountX + spec.lever.out / 2, c.lever.y, 0);   // grows outwards, still rooted in the body
     group.add(mount);
   }
+
+  name('body');
 
   // Everything above is this build's own. The reels and lever join later
   // and dispose of themselves.

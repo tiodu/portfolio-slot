@@ -161,6 +161,29 @@ function clearCase() {
 
 function focusCaseTitle() { $('#cs-title')?.focus({ preventScroll: true }); }
 
+/* A first visit in light mode: once the name has rolled in, the cabinet is
+   sketched, coloured in and put together (machine/sketch.js). Scrolling leaves
+   it running. A click, a tap or Escape finishes it at once and still does what
+   it was meant to do; so does a hand on the lever (stage.js). */
+const NAME_ROLLED = 1100;                      // ms from the start of the page
+async function prepareSketch() {
+  if (!window.nameReel?.firstVisit || !fsm.is('idle') || machine.theme !== day.name) return false;
+  try { await machine.prepareSketch(); } catch (err) { console.warn('No sketch, the cabinet simply appears.', err); machine.skipSketch(); return false; }
+  if (fsm.is('idle')) return true;
+  machine.skipSketch();                        // someone was quicker: the lever is already on its way
+  return false;
+}
+async function playSketch() {
+  const done = new AbortController();
+  const skip = () => { machine.skipSketch(); done.abort(); };
+  // Not pointerdown: on a phone every scroll starts with one. A key that presses a button clicks it too.
+  addEventListener('click', skip, { capture: true, signal: done.signal });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') skip(); }, { capture: true, signal: done.signal });
+  await wait(Math.max(0, NAME_ROLLED - performance.now()), done.signal);
+  await machine.playSketch();
+  done.abort();
+}
+
 // ---------------------------------------------------------------- machine
 let machine = null;
 const machineReady = (async () => {
@@ -185,8 +208,10 @@ const machineReady = (async () => {
       });
       // Dark mode turns the machine into the night cabinet: a jump and a turn.
       onThemeChange((t) => { machine.setCabinet(cabinetFor(t), { flip: true }); });
+      const sketched = await prepareSketch();
       body.dataset.engine = 'webgl';
       syncStage();
+      if (sketched) playSketch();
       // The next study's coloured reel face too: a pull then has nothing left to draw.
       // Once the page has settled, build the other mode's cabinet, so the flip never waits for it.
       setTimeout(() => machine.prepare(machine.theme === night.name ? day : night).catch(() => {}), 1200);

@@ -89,6 +89,7 @@ function buildDisk({ group, renderer, dish }) {
   }
   go(1);
   disk.visible = false;
+  disk.userData.part = 'disk';
   group.add(disk);
   // Where to press: the slot's corners, in the cabinet's own coordinates.
   const area = [[s.x0, -1], [s.x1, -1], [s.x0, 1], [s.x1, 1]].map(([px, k]) => new THREE.Vector3(px, s.y + (k * s.notchH) / 2, dish));
@@ -99,7 +100,7 @@ export function compactBody(ctx) {
   const { group, spec, renderer, materials, CORE: c } = ctx;
   const b = spec.body, w = spec.window;
   const y0 = spec.base.height, y1 = y0 + b.height;          // the front shell, bottom and top
-  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); group.add(m); return m; };
+  const add = (geo, mat, part = 'body') => { const m = new THREE.Mesh(geo, mat); m.userData.part = part; group.add(m); return m; };
   const shell = materials.fascia, rear = materials.body;
   const tube = new THREE.MeshPhysicalMaterial({ color: '#0d0d0e', roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.2 });
 
@@ -152,15 +153,15 @@ export function compactBody(ctx) {
   floor.holes.push(new THREE.Path(outline(notch.cx, s.y, notch.hw, notch.hh, 0.035)));
   const dished = shell.clone();
   dished.color.multiplyScalar(0.9);
-  add(new THREE.ShapeGeometry(floor), dished).position.z = dish;
+  add(new THREE.ShapeGeometry(floor), dished, 'slot').position.z = dish;
   // The finger notch: a scoop that falls away to the slit, darker as it goes.
   const scoop = skin(outline(notch.cx, s.y, notch.hw, notch.hh, 0.035), dish, outline(notch.cx, s.y, notch.hw - 0.03, slit, 0.02), deep);
   const lit = { emissive: new THREE.Color('#ff7a2e'), emissiveIntensity: 0 };
   const scoopMat = shadeSkin(scoop, 0.2, shell, 0.8);
   scoopMat.setValues(lit);
-  add(scoop, scoopMat);
+  add(scoop, scoopMat, 'slot');
   const mouth = new THREE.MeshStandardMaterial({ color: '#141311', roughness: 0.7, ...lit });
-  const gap = (x0, x1, z) => add(new THREE.PlaneGeometry(x1 - x0, slit * 2).translate((x0 + x1) / 2, s.y, z), mouth);
+  const gap = (x0, x1, z) => add(new THREE.PlaneGeometry(x1 - x0, slit * 2).translate((x0 + x1) / 2, s.y, z), mouth, 'slot');
   gap(s.x0 + 0.018, notch.cx - notch.hw + 0.002, dish + 0.002);
   gap(notch.cx - notch.hw, notch.cx + notch.hw, deep - 0.001);
   ctx.disk = buildDisk({ group, renderer, dish });
@@ -169,9 +170,9 @@ export function compactBody(ctx) {
   // The mark, printed on a small plate set into the lower left corner.
   const d = BADGE, k = d.size / 2 + 0.03;
   const plate = roundedRect(new THREE.Shape(), d.x - k, d.y - k, k * 2, k * 2, 0.03);
-  add(extrudeBetween(plate, front - 0.01, front + 0.012, 0.006, 6, 2), shell);
+  add(extrudeBetween(plate, front - 0.01, front + 0.012, 0.006, 6, 2), shell, 'badge');
   add(new THREE.PlaneGeometry(d.size, d.size).translate(d.x, d.y, front + 0.0135),
-    new THREE.MeshBasicMaterial({ map: decal(512, 512, drawMark, renderer), transparent: true, depthWrite: false, toneMapped: false }));
+    new THREE.MeshBasicMaterial({ map: decal(512, 512, drawMark, renderer), transparent: true, depthWrite: false, toneMapped: false }), 'badge');
 
   // Both sides of the rear case: joint, shade and cooling slots, in one print.
   // It stops where the top starts to fall away.
