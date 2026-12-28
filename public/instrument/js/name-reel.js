@@ -85,7 +85,13 @@
     [...running.values()].forEach((stop) => stop());
   }, true));
 
-  const rollName = () => document.querySelectorAll('[data-reel]').forEach((el) => roll(el));
+  // Letters are measured, so a web font has to be in first.
+  const rollName = () => {
+    const els = [...document.querySelectorAll('[data-reel]')];
+    const go = () => els.forEach((el) => roll(el));
+    const late = els.map((el) => getComputedStyle(el).font).filter((font) => !document.fonts.check(font));
+    if (late.length) Promise.allSettled(late.map((font) => document.fonts.load(font))).then(go); else go();
+  };
   window.nameReel = { roll, rollName };
 
   // ------------------------------------------------------------- on load

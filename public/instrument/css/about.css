@@ -46,7 +46,7 @@
   padding: var(--s-2) 0; border-bottom: 1px solid var(--rule);
 }
 .job-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); }
-.job-head .work-title { font: 500 1rem / 1.4 var(--font-helvetica); letter-spacing: var(--body-tracking); }
+.job-head .work-title { font: var(--display-weight) 1rem / 1.4 var(--font-display); letter-spacing: var(--title-tracking); }
 .job-head .work-year { flex: none; }
 .job-text { grid-column: 2; margin-top: 0.5rem; max-width: 34rem; text-wrap: pretty; }
 

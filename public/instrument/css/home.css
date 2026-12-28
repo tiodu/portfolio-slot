@@ -10,10 +10,19 @@
  *
  * Helvetica is not licensed for web embedding, so it is a system stack:
  * real Helvetica on Apple devices, Arial elsewhere.
+ *
+ * Titles are Bricolage Grotesque (--font-display); everything else, the reel
+ * numbers included, is Helvetica.
  */
+/* One weight, declared as a range so the browser never fakes a bold. SIL OFL, from @fontsource. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2");
+  font-weight: 400 700; font-style: normal; font-display: swap;
+}
 :root {
   --font-helvetica: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-display: var(--font-helvetica);
+  --font-display: "Bricolage Grotesque", var(--font-helvetica);
   --font-body: var(--font-helvetica);
   --font-lead: var(--font-helvetica);
   --font-label: var(--font-helvetica);
@@ -21,9 +30,10 @@
   --label-case: none;            /* small labels are quiet: sentence case, no tracking */
   --label-tracking: 0;
   --display-weight: 500;
-  --display-tracking: -0.02em;   /* added to each heading's own negative tracking */
+  --display-tracking: 0.005em;   /* added to each heading's own negative tracking */
   --quote-style: normal;
   --body-tracking: -0.011em;
+  --title-tracking: 0em;   /* titles at text size: your name, the work list */
   --reel-font: var(--font-helvetica);
   --reel-weight: 500;
   --reel-tracking: -0.04em;
@@ -35,8 +45,8 @@
 
 .column-home { letter-spacing: var(--body-tracking); font-size: 1rem; line-height: 1.55; }
 .column-home .mono { letter-spacing: var(--label-tracking); }
-/* The shared numeral: same tracking as the reel face it flies out of. */
-.column-home .cs-numeral { letter-spacing: var(--reel-tracking); }
+/* The shared numeral: same face and tracking as the reel face it flies out of. */
+.column-home .cs-numeral { font-family: var(--reel-font); font-weight: var(--reel-weight); letter-spacing: var(--reel-tracking); }
 
 /* ---------------------------------------------------------------- stage
    On the column home the canvas scrolls with the page (absolute, from
@@ -97,7 +107,7 @@
   object-fit: cover; background: var(--paper-2);
   box-shadow: inset 0 0 0 1px var(--rule);
 }
-.name { font: 500 1rem / 1.4 var(--font-helvetica); letter-spacing: var(--body-tracking); }
+.name { font: var(--display-weight) 1rem / 1.4 var(--font-display); letter-spacing: var(--title-tracking); }
 .name-link { display: block; width: fit-content; text-decoration: none; }
 .name-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 .role { color: var(--ink-2); }
@@ -329,7 +339,7 @@
   font: 500 1.05rem / 1 var(--font-helvetica); letter-spacing: var(--reel-tracking);
 }
 .work-text { display: grid; min-width: 0; }
-.work-title { font-weight: 500; }
+.work-title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--title-tracking); }
 .work-what { color: var(--ink-2); font-size: 0.875rem; }
 .work-year { color: var(--ink-2); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .work-row:hover .work-title { text-decoration: underline; text-underline-offset: 3px; }
