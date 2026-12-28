@@ -54,7 +54,7 @@ const slides = (shots) => shots.map((it, i) => {
 }).join('');
 
 /* What "Copy for your AI" puts above the case study on the clipboard. */
-const PROMPT = "Below is a case study from Eduardo de Souza's design portfolio. In five short bullets, tell me what was built, who it was for, Eduardo's role, what shipped or was built, and what I should ask about in an interview. Use only what is written here.";
+const PROMPT = "Below is a case study from Eduardo de Souza's design portfolio. In six short bullets, tell me what was built, who it was for, Eduardo's role, the strongest design decision and the trade-off behind it, the results, and what I should ask about in an interview. Use only what is written here.";
 
 export function renderShow(d, studies, index) {
   const s = studies[index];
@@ -102,7 +102,7 @@ export function renderShow(d, studies, index) {
 
     <section class="handoff" aria-labelledby="handoff-h" data-reveal>
       <h2 id="handoff-h">Hiring and short on time?</h2>
-      <p>Give this case study to your AI assistant. It comes with a prompt that asks for a five-point summary and interview questions.</p>
+      <p>Give this case study to your AI assistant. It comes with a prompt that asks for a short summary, the strongest design decision and interview questions.</p>
       <div class="handoff-actions">
         <button type="button" class="handoff-copy" data-copy="${esc(PROMPT)}" hidden>${svg('<rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/>', 18)}Copy for your AI</button>
         <a href="work/${esc(s.slug)}.md" download="eduardo-de-souza-${esc(s.slug)}.md">Download the file (.md)</a>

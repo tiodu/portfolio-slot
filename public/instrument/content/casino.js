@@ -84,6 +84,7 @@ const casino = {
     metrics: [
       { value: '20 to 30%', label: 'faster to find a game' },
     ],
+    note: 'Timed by our team.',
     items: [
       { title: 'Search helps before you type', text: 'One tap shows recently played and featured games. Results then appear with each letter.' },
       { title: 'Less waiting', text: 'The whole casino loads much faster than before, so players reach a game sooner.' },
