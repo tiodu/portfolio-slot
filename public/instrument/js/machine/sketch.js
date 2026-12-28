@@ -271,8 +271,9 @@ export function createSketch({ cabinet, reels, lever, spec, render }) {
 
   const show = (objects, on) => objects.forEach((o) => { o.visible = on && base.get(o).visible; });
   // A part slides in from an offset and stops where it belongs: no overshoot, no knock.
+  // Until then it waits, unseen, in its place, so the lever can be grabbed where it is drawn.
   function arrive(objects, start, ms, t, [x, y, z]) {
-    const far = 1 - easeOut(span(start, start + ms, t));
+    const far = t > start ? 1 - easeOut(span(start, start + ms, t)) : 0;
     show(objects, t > start);
     objects.forEach((o) => { const b = base.get(o).at; o.position.set(b.x + x * far, b.y + y * far, b.z + z * far); });
   }
