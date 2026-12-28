@@ -112,6 +112,8 @@ function setView(name) {
   setRoom(s?.slug ?? null, els.caseView);
   if (name === 'home' || name === 'case') { strips.clear(); machine?.setRoom?.(null); }
   syncStage();
+  // The slot is measured in theatre, before home is back, so its size alone never tells the button to return.
+  if (name === 'home') placeFloppy();
 }
 
 let heroVisible = true;
