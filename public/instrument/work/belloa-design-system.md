@@ -7,10 +7,12 @@
 - Goal: One system for merged companies
 - My role: Made the case, then led the design
 - Built for: Seven brands, in 12 colour themes
+- In code: 116 React components, 10 full pages
 - Result: Colour tokens cut down to 44
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 3 designers, 2 product managers, 3 engineers
+- Demo: https://igaming-design-system.vercel.app/sportsbook
 - Page: https://www.eduardodesouza.me/work/belloa-design-system?from=ai
 
 ## The problem
@@ -55,18 +57,29 @@ After that, the main button in the casino was the same one you saw in the sports
 
 It also made me ask if the code had the same problem. I don't think the front-end teams were working from shared components either, so I proposed Storybook to the front-end architect as one source of truth for designers and developers. It didn't go ahead.
 
+## From Figma to code
+
+A system that lives only in Figma is half a system, so a colleague and I built the other half in React.
+
+It has 116 components and 10 full pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand. Changing brand means changing a set of colours and a font.
+
+Every component has its own page with a live preview, its code, and when to use it. AI coding assistants can read the same documentation, so they can look a component up instead of guessing.
+
+You can try a [sportsbook built with it](https://igaming-design-system.vercel.app/sportsbook). The teams and prices are made up.
+
 ## What changed
 
 - Colour tokens went from 84 to 44.
 - The same screens work for seven brands, in 12 light and dark themes.
 - Sportsbook, casino, account and cashier screens share the same parts.
 - Two free-to-play games reuse the parts built for Pick'em.
+- The system now exists in code too: 116 React components and 10 full pages.
 
 ## What I'd do differently
 
 - **Build the shared patterns before the first screen.** Sharing colours felt like sharing a system. It wasn't.
 - **Check adoption, not just the library.** A component only counts once it's used on real screens.
-- **Bring developers in from the start.** I asked how they were building components only after I had fixed our own. A system that lives only in Figma is half a system.
+- **Bring developers in from the start.** I asked how they were building components only after I had fixed our own.
 
 ## Questions you might ask
 
@@ -76,10 +89,16 @@ It also made me ask if the code had the same problem. I don't think the front-en
 
 **How did you stop components drifting again?** The shared parts moved into the same Figma file as the screens, and every existing screen was switched over to them.
 
-**Did the code follow the same system?** Not fully, as far as I know. I proposed Storybook to close that gap, and it didn't go ahead.
+**Did the code follow the same system?** Not at first, as far as I know. I proposed Storybook to close that gap, and it didn't go ahead. Later, a colleague and I built the system in React ourselves.
 
 ## Screens
 
+- **A sportsbook built from the coded parts.** A sportsbook home page on a phone, built from the coded components: search, a live match banner, sports and featured matches. Teams and prices are made up.
+  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/kit-sportsbook-phone.webp
+- **The same parts on a desktop.** The same sportsbook on a desktop, with a menu on the left, matches in the middle and the betslip on the right.
+  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/kit-sportsbook.webp
+- **Every component has its own page.** The documentation site: a list of all 116 components, with live previews of the match card, featured match card and match header.
+  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/kit-components.webp
 - **The account screen in the default theme.**
   - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/account-default.webp
 - **The same screen in another brand.**
@@ -94,6 +113,10 @@ It also made me ask if the code had the same problem. I don't think the front-en
   - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/dialog-delete.webp
 - **Only the icon, words and colour change.** The same pop-up asking the player to set session limits, with a yellow warning icon and a green Confirm button.
   - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/dialog-limits.webp
+
+## One card, seven brands
+
+Pick a brand. The card stays the same: only its colours and font change. On the page, a visitor can switch one match card between 7 brands, in light and dark.
 
 ## Author
 

@@ -53,7 +53,7 @@ We worked one component at a time. Each widget had a design in Figma and a spec 
 
 **Filters in plain words.** Players can filter by provider, volatility and RTP (return to player). Volatility gets an explanation: low means frequent wins and smaller payouts.
 
-**One template, not one design per brand.** The same components take on each operator's theme. Nobody redraws the lobby for a new brand.
+**One template, not one design per brand.** Each operator's colours and font come from our design system, so nobody redraws the lobby for a new brand. That system has its own case study.
 
 ## What went wrong
 
@@ -61,9 +61,7 @@ We had a design system, but we were only using its colours. While I was deep in 
 
 That was my mistake as the manager. I gave the team a lot of freedom and didn't check that the system was being used.
 
-The fix was a set of global patterns: fields, buttons and other shared parts, all in the same Figma file as the screens. Figma's agents then swapped them into every screen we had already designed. It took a couple of sprints. After that, the main button in the casino was the same one you saw in the sportsbook, the account pages and the password flow.
-
-It also made me ask if the code had the same problem. I don't think the front-end teams were working from shared components either, so I proposed Storybook to the front-end architect as one source of truth for designers and developers. It didn't go ahead.
+The fix was a set of shared patterns that replaced the parts in every screen. How we did that is in the design system case study.
 
 ## What changed
 
@@ -100,10 +98,8 @@ Compared with the legacy casino:
   - Image: https://www.eduardodesouza.me/instrument/media/casino/jackpots.webp
 - **A themed widget breaks up the rows.** A themed widget, with a large 3 Witches banner and smaller game tiles over a painted night forest, above a plain row of new games.
   - Image: https://www.eduardodesouza.me/instrument/media/casino/themed.webp
-- **The lobby in its default theme.** The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row.
+- **The lobby on a phone.** The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row.
   - Image: https://www.eduardodesouza.me/instrument/media/casino/theme-teal.webp
-- **The same lobby in another brand.** The same lobby in a yellow and purple theme.
-  - Image: https://www.eduardodesouza.me/instrument/media/casino/theme-yellow.webp
 - **Casino search: "olym" returns slots, not Olympique Marseille.** Casino search on a phone. Typing "olym" finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club.
   - Image: https://www.eduardodesouza.me/instrument/media/casino/search-casino.webp
 - **Sports search finds matches and leagues.** Sportsbook search on a phone. Typing "Galatasaray" shows their next two matches with odds, then three competitions.

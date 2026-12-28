@@ -39,7 +39,7 @@ export function toMarkdown(s, { base, home, page, author, story }) {
     "## Key facts",
     [
       ...s.facts.filter((it) => !holds(it.value)).map((it) => `- ${it.label}: ${it.value}`),
-      ...[["Title", s.role], ["Company", s.company], ["Team", s.team], ["When", s.when], ["Live product", s.link?.href], ["Page", `${page}${FROM_AI}`]]
+      ...[["Title", s.role], ["Company", s.company], ["Team", s.team], ["When", s.when], ["Demo", s.link?.href], ["Page", `${page}${FROM_AI}`]]
         .filter(([, v]) => v && !holds(v)).map(([k, v]) => `- ${k}: ${v}`),
     ].join("\n"),
     ...(story ? [story.trim()] : []),
@@ -47,6 +47,7 @@ export function toMarkdown(s, { base, home, page, author, story }) {
     s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
     ...(story ? [] : points(s.results?.heading, s.results?.items, s.results)),
     ...(s.operator ? [`## ${s.operator.heading}`, `${s.operator.text} On the page, a visitor can reorder ${s.operator.widgets.length} lobby widgets (${s.operator.widgets.map((w) => w.name).join(", ")}) or switch them off, and the lobby follows.`] : []),
+    ...(s.brands ? [`## ${s.brands.heading}`, `${s.brands.text} On the page, a visitor can switch one match card between ${s.brands.items.length} brands, in light and dark.`] : []),
     ...(story ? [] : points("What shaped it", insights)),
     "## Author",
     [`${author.name}, ${author.role}, now at ${author.employer}. ${author.location}.`, "", author.proof, "", `- All work and contact: ${home}${FROM_AI}`, ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),

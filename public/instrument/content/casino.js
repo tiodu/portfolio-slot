@@ -57,10 +57,7 @@ const casino = {
       caption: 'A themed widget breaks up the rows' },
     { kind: 'image', src: `${C}theme-teal.webp`, width: 900, height: 1770,
       alt: 'The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row.',
-      caption: 'The lobby in its default theme' },
-    { kind: 'image', src: `${C}theme-yellow.webp`, width: 900, height: 1770,
-      alt: 'The same lobby in a yellow and purple theme.',
-      caption: 'The same lobby in another brand' },
+      caption: 'The lobby on a phone' },
     { kind: 'image', src: `${C}search-casino.webp`, width: 900, height: 1770,
       alt: 'Casino search on a phone. Typing "olym" finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club.',
       caption: 'Casino search: "olym" returns slots, not Olympique Marseille' },
@@ -99,6 +96,7 @@ const casino = {
     { title: 'Separate searches for casino and sports', text: 'People look for a game and a match in different ways, so we split the search. It also helps results load faster.' },
     { title: 'Desk research set the direction', text: "Direct player testing wasn't possible in this market, so we audited leading casino lobbies to benchmark navigation, search and filtering." },
     { title: 'One component at a time', text: 'We worked in sprints, mostly in Figma, and a developer built every component in React with Claude Code.' },
+    { title: 'One lobby for every brand', text: "Each operator's colours and font come from our design system, so nobody redraws the lobby.", link: { slug: 'belloa-design-system', label: 'Switch brands on that page' } },
   ],
 };
 
