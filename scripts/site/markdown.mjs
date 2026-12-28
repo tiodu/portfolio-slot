@@ -47,7 +47,7 @@ export function toMarkdown(s, { base, home, page, author, story }) {
     s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
     ...(story ? [] : points(s.results?.heading, s.results?.items, s.results)),
     ...(s.operator ? [`## ${s.operator.heading}`, `${s.operator.text} On the page, a visitor can reorder ${s.operator.widgets.length} lobby widgets (${s.operator.widgets.map((w) => w.name).join(", ")}) or switch them off, and the lobby follows.`] : []),
-    ...(s.brands ? [`## ${s.brands.heading}`, `${s.brands.text} On the page, a visitor can switch one match card between ${s.brands.items.length} brands, in light and dark.`] : []),
+    ...(s.brand ? [`## ${s.brand.heading}`, `${s.brand.text} On the page, a visitor can switch one match card to any of 24 colours, in light and dark. The text on its button is always black or white, whichever has more contrast.`] : []),
     ...(story ? [] : points("What shaped it", insights)),
     "## Author",
     [`${author.name}, ${author.role}, now at ${author.employer}. ${author.location}.`, "", author.proof, "", `- All work and contact: ${home}${FROM_AI}`, ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),

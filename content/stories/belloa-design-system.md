@@ -44,7 +44,9 @@ It also made me ask if the code had the same problem. I don't think the front-en
 
 A system that lives only in Figma is half a system, so Will Booth and I built the other half in React.
 
-It has 116 components and 10 full pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand. Changing brand means changing a set of colours and a font.
+It has 116 components and 10 full pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand.
+
+The number of brands isn't fixed. Colours come from the Radix colour scales, where each step has a job: some are for backgrounds, some for buttons, some for text. A new brand starts from its main colour, and the scales supply the shades around it in light and dark.
 
 Every component has its own page with a live preview, its code, and when to use it. AI coding assistants can read the same documentation, so they can look a component up instead of guessing.
 
@@ -53,7 +55,7 @@ You can try a [sportsbook built with it](https://igaming-design-system.vercel.ap
 ## What changed
 
 - Colour tokens went from 84 to 44.
-- The same screens work for seven brands, in 12 light and dark themes.
+- The same screens take on any brand, in light and dark.
 - Sportsbook, casino, account and cashier screens share the same parts.
 - Two free-to-play games reuse the parts built for Pick'em.
 - The system now exists in code too: 116 React components and 10 full pages.

@@ -23,8 +23,8 @@ const belloa = {
   facts: [
     { icon: 'goal', label: 'Goal', value: 'One system for merged companies' },
     { icon: 'role', label: 'My role', value: 'Made the case, then led the design' },
-    { icon: 'brand', label: 'Built for', value: 'Seven brands, in 12 colour themes' },
-    { icon: 'live', label: 'In code', value: '116 React components, 10 full pages' },
+    { icon: 'brand', label: 'Built for', value: 'Any brand, in light and dark' },
+    { icon: 'live', label: 'In code', value: 'Built in React with Will Booth' },
     { icon: 'result', label: 'Result', value: 'Colour tokens cut down to 44' },
   ],
 
@@ -47,8 +47,8 @@ const belloa = {
       caption: 'The same screen in another brand', briefMd: true },
     // Redrawn from the Figma variables. Unlabelled: Eduardo to say if the brands can be named.
     { kind: 'image', src: `${B}themes.webp`, phone: { src: `${B}themes-phone.webp`, width: 1050, height: 1368 }, width: 1600, height: 723,
-      alt: 'The same balance card and Deposit button in 12 themes, light and dark. Redrawn from the colour values in the design file, where four of the seven brands were still in progress.',
-      caption: 'One card, seven brands, 12 themes' },
+      alt: 'The same balance card and Deposit button in the colours of different brands, light and dark. Redrawn from the colour values in the design file.',
+      caption: 'One card, in the colours of different brands' },
     { kind: 'image', src: `${B}tokens.webp`, phone: { src: `${B}tokens-phone.webp`, width: 1050, height: 1368 }, width: 1520, height: 1280,
       alt: 'The status colours: critical, success and warning, each with a foreground and a background, its purpose and its value in the dark theme.',
       caption: 'Every colour is named for its job' },
@@ -70,39 +70,16 @@ const belloa = {
     heading: 'The system in numbers',
     metrics: [
       { value: '44', label: 'colour tokens, after two rounds of cuts' },
-      { value: '7', label: 'brands' },
-      { value: '12', label: 'colour themes' },
+      { value: '116', label: 'React components' },
+      { value: '10', label: 'full pages' },
     ],
   },
 
-  /* One card in every brand. Values read from the Theming page of the design
-     system, 28 Dec 2026. Brand 5 shares Global's colours: only its font differs. */
-  brands: {
-    heading: 'One card, seven brands',
-    text: 'Pick a brand. The card stays the same: only its colours and font change.',
-    items: [
-      { name: 'Global', font: 'Inter',
-        dark: { page: '#101211', card: '#171918', ink: '#edeef0', soft: '#f9fafb12', softInk: '#b0b4ba', action: '#145750', onAction: '#edeef0' },
-        light: { page: '#fcfcfd', card: '#f1f3f5', ink: '#11181c', soft: '#0000000d', softInk: '#4b5156', action: '#207e73', onAction: '#fcfcfd' } },
-      { name: 'Brand 1', font: 'Rubik',
-        dark: { page: '#230d34', card: '#3d1b57', ink: '#dcd6e4', soft: '#8d55b666', softInk: '#f9fafba6', action: '#258ca0', onAction: '#fdfbe6' },
-        light: { page: '#efeef1', card: '#ffffff', ink: '#1c1b1d', soft: '#0000001a', softInk: '#000000bf', action: '#4cc2d1', onAction: '#11383e' } },
-      { name: 'Brand 2', font: 'Poppins',
-        dark: { page: '#0e1420', card: '#0f1a34', ink: '#acbee2', soft: '#f9fafb12', softInk: '#f9fafba6', action: '#66f4ae', onAction: '#213cc1' },
-        light: { page: '#e4eaf7', card: '#f5faff', ink: '#363a4a', soft: '#182e501a', softInk: '#000000bf', action: '#213cc1', onAction: '#66f4ae' } },
-      { name: 'Brand 3', font: 'Poppins',
-        dark: { page: '#0f1923', card: '#1b252f', ink: '#ffffff', soft: '#2b3947', softInk: '#8899a6', action: '#b6fa05', onAction: '#1b252f' },
-        light: { page: '#ffffff', card: '#f8f9fa', ink: '#0f1923', soft: '#0000000d', softInk: '#2b3947', action: '#b6fa05', onAction: '#0f1923' } },
-      { name: 'Brand 4', font: 'Poppins',
-        dark: { page: '#070e1b', card: '#121928', ink: '#bccadf', soft: '#f9fafb12', softInk: '#f9fafba6', action: '#b60000', onAction: '#ffffff' },
-        light: { page: '#ffffff', card: '#ebeef4', ink: '#293c5b', soft: '#4a6da826', softInk: '#000000bf', action: '#b60000', onAction: '#ffffff' } },
-      { name: 'Brand 5', font: 'Open Sans',
-        dark: { page: '#101211', card: '#171918', ink: '#edeef0', soft: '#f9fafb12', softInk: '#b0b4ba', action: '#145750', onAction: '#edeef0' },
-        light: { page: '#fcfcfd', card: '#f1f3f5', ink: '#11181c', soft: '#0000000d', softInk: '#4b5156', action: '#207e73', onAction: '#fcfcfd' } },
-      { name: 'Brand 6', font: 'Inter',
-        dark: { page: '#080809', card: '#1e1e21', ink: '#e6e5e7', soft: '#f9fafb12', softInk: '#bbb9bf', action: '#ffba1a', onAction: '#090703' },
-        light: { page: '#ffffff', card: '#f5f5f5', ink: '#111111', soft: '#f0f0f0', softInk: '#555555', action: '#ffba1a', onAction: '#111111' } },
-    ],
+  /* The brand colour picker (js/views/brand-colour.js). start: a colour in js/radix-colors.js. */
+  brand: {
+    heading: 'Pick any brand colour',
+    text: 'There is no fixed list of brands. Choose a colour, and the Radix scales work out the rest of the theme.',
+    start: 'teal',
   },
 
   /* What shaped it: up to 5, below the carousel. The why, not the what. */

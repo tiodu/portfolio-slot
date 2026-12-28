@@ -6,8 +6,8 @@
 
 - Goal: One system for merged companies
 - My role: Made the case, then led the design
-- Built for: Seven brands, in 12 colour themes
-- In code: 116 React components, 10 full pages
+- Built for: Any brand, in light and dark
+- In code: Built in React with Will Booth
 - Result: Colour tokens cut down to 44
 - Title: Product Design Manager
 - Company: WA Technology
@@ -61,7 +61,9 @@ It also made me ask if the code had the same problem. I don't think the front-en
 
 A system that lives only in Figma is half a system, so Will Booth and I built the other half in React.
 
-It has 116 components and 10 full pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand. Changing brand means changing a set of colours and a font.
+It has 116 components and 10 full pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand.
+
+The number of brands isn't fixed. Colours come from the Radix colour scales, where each step has a job: some are for backgrounds, some for buttons, some for text. A new brand starts from its main colour, and the scales supply the shades around it in light and dark.
 
 Every component has its own page with a live preview, its code, and when to use it. AI coding assistants can read the same documentation, so they can look a component up instead of guessing.
 
@@ -70,7 +72,7 @@ You can try a [sportsbook built with it](https://igaming-design-system.vercel.ap
 ## What changed
 
 - Colour tokens went from 84 to 44.
-- The same screens work for seven brands, in 12 light and dark themes.
+- The same screens take on any brand, in light and dark.
 - Sportsbook, casino, account and cashier screens share the same parts.
 - Two free-to-play games reuse the parts built for Pick'em.
 - The system now exists in code too: 116 React components and 10 full pages.
@@ -103,7 +105,7 @@ You can try a [sportsbook built with it](https://igaming-design-system.vercel.ap
   - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/account-default.webp
 - **The same screen in another brand.**
   - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/account-brand.webp
-- **One card, seven brands, 12 themes.** The same balance card and Deposit button in 12 themes, light and dark. Redrawn from the colour values in the design file, where four of the seven brands were still in progress.
+- **One card, in the colours of different brands.** The same balance card and Deposit button in the colours of different brands, light and dark. Redrawn from the colour values in the design file.
   - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/themes.webp
 - **Every colour is named for its job.** The status colours: critical, success and warning, each with a foreground and a background, its purpose and its value in the dark theme.
   - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/tokens.webp
@@ -114,9 +116,9 @@ You can try a [sportsbook built with it](https://igaming-design-system.vercel.ap
 - **Only the icon, words and colour change.** The same pop-up asking the player to set session limits, with a yellow warning icon and a green Confirm button.
   - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/dialog-limits.webp
 
-## One card, seven brands
+## Pick any brand colour
 
-Pick a brand. The card stays the same: only its colours and font change. On the page, a visitor can switch one match card between 7 brands, in light and dark.
+There is no fixed list of brands. Choose a colour, and the Radix scales work out the rest of the theme. On the page, a visitor can switch one match card to any of 24 colours, in light and dark. The text on its button is always black or white, whichever has more contrast.
 
 ## Author
 
