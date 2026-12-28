@@ -414,6 +414,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   }
 
   function tick(dt) {
+    if (building) return;        // PROTOTYPE: buildup.js draws every frame itself
     clock += dt * 1000;
     let moving = false;
     const idle = view.blend < 0.001 && !reels.busy && !drag;
@@ -483,7 +484,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   }
 
   // Resizing clears the canvas, so draw at once: no blank frame.
-  const ro = new ResizeObserver(() => { measure(); applyCamera(); renderer.render(scene, camera); });
+  let building = null;
+  const ro = new ResizeObserver(() => { measure(); if (building) { building.redraw(); return; } applyCamera(); renderer.render(scene, camera); });
   ro.observe(mount);
   if (slot) ro.observe(slot);
   measure();
@@ -577,7 +579,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
         if (hurry || !window.requestIdleCallback) setTimeout(resolve, hurry ? 0 : 60);
         else requestIdleCallback(resolve, { timeout: 150 });
       });
-    } while (!hurry && !gone && (swapping || pulling || tweening || drag || reels.busy || lever.busy));
+    } while (!hurry && !gone && (building || swapping || pulling || tweening || drag || reels.busy || lever.busy));
   }
 
   /* Draw some of a rig's meshes into one pixel, then the real picture over
@@ -723,9 +725,36 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     canvas.getAnimations().forEach((a) => a.cancel());
   }
 
+  /* PROTOTYPE: the cabinet builds itself (buildup.js). */
+  async function prepareBuildup(kind) {
+    const { createBuildup } = await import('./buildup.js');
+    building?.end();
+    const show = createBuildup(kind, {
+      THREE, scene, camera, renderer, machine, cabinet, reels, lever, view, hop, canvas, applyCamera, spec: specOf(theme),
+      get frame() { return frame; }, set frame(f) { frame = f; },
+      set kick(v) { kick = v; kickVel = 0; },
+    });
+    let last = 0;
+    building = {
+      ms: show.ms,
+      draw(t) { last = t; show.draw(t); },
+      redraw() { show.draw(last); },
+      end() { show.end(); building = null; dirty = true; },
+    };
+    // Everything it will need, compiled before it starts. Only the last draw shows.
+    for (const t of [700, 1050, 1600, 0]) building.draw(t);
+    return building;
+  }
+
   return {
     canvas,
     setActive,
+    prepareBuildup,
+    async playBuildup(b, { speed = 1 } = {}) {
+      await tween(b.ms / speed, (t) => t, (p) => { if (building === b) b.draw(p * b.ms); });
+      if (building === b) b.end();
+    },
+    skipBuildup() { building?.end(); },
 
     // ------------------------------------------------------ the room colour
     /* Study i's colour is on (null: off). lit: the reels wear it already. */

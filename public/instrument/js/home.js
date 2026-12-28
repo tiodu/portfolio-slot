@@ -159,6 +159,46 @@ function clearCase() {
 
 function focusCaseTitle() { $('#cs-title')?.focus({ preventScroll: true }); }
 
+// ------------------------------------------------- PROTOTYPE: build-up intros
+/* A small bar to play the three versions (js/machine/buildup.js) and compare
+   them. ?build=sketch, exploded or printed picks the one that plays on load. */
+const BUILDS = [['sketch', 'Sketch'], ['exploded', 'Exploded'], ['printed', 'Printed']];
+const firstBuild = BUILDS.some(([k]) => k === params.get('build')) ? params.get('build') : 'sketch';
+async function buildupBar(ready) {
+  const bar = document.createElement('div');
+  bar.id = 'buildup-bar';
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', 'Build-up versions');
+  bar.innerHTML = `<style>
+    #buildup-bar { position: fixed; top: 10px; right: 10px; z-index: 60; display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: #151514; font: 500 13px/1 var(--font-helvetica, sans-serif); }
+    #buildup-bar button { appearance: none; border: 0; border-radius: 99px; padding: 9px 11px; min-height: 32px; background: none; color: #fff; font: inherit; cursor: pointer; }
+    #buildup-bar button[aria-pressed="true"] { background: #fff; color: #151514; }
+    #buildup-bar button:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; }
+    body:not([data-view="home"]) #buildup-bar { display: none; }
+  </style>${BUILDS.map(([k, name], i) => `<button type="button" data-build="${k}">${i + 1} ${name}</button>`).join('')}<button type="button" data-slow aria-pressed="false">Slow</button>`;
+  body.append(bar);
+  const slow = bar.querySelector('[data-slow]');
+  const mark = (kind) => bar.querySelectorAll('[data-build]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.build === kind)));
+  const play = (b) => machine.playBuildup(b, { speed: slow.getAttribute('aria-pressed') === 'true' ? 0.4 : 1 });
+  // Any press, scroll or key finishes it at once.
+  const skip = () => machine.skipBuildup();
+  for (const type of ['pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(type, skip, { capture: true, passive: true });
+  bar.addEventListener('click', async (e) => {
+    const b = e.target.closest('button');
+    if (b === slow) { slow.setAttribute('aria-pressed', String(slow.getAttribute('aria-pressed') !== 'true')); return; }
+    if (!b || !fsm.is('idle') || machine.theme !== day.name) return;
+    mark(b.dataset.build);
+    scrollTo({ top: 0 });
+    const next = await machine.prepareBuildup(b.dataset.build);
+    if (fsm.is('idle')) play(next); else machine.skipBuildup();
+  });
+  if (!ready) return;
+  mark(firstBuild);
+  // The name rolls in first, then the cabinet.
+  await new Promise((resolve) => setTimeout(resolve, Math.max(0, 1100 - performance.now())));
+  play(ready);
+}
+
 // ---------------------------------------------------------------- machine
 let machine = null;
 const machineReady = (async () => {
@@ -183,8 +223,10 @@ const machineReady = (async () => {
       });
       // Dark mode turns the machine into the night cabinet: a jump and a turn.
       onThemeChange((t) => { machine.setCabinet(cabinetFor(t), { flip: true }); });
+      const buildup = body.dataset.view === 'home' && machine.theme === day.name && await machine.prepareBuildup(firstBuild);
       body.dataset.engine = 'webgl';
       syncStage();
+      buildupBar(buildup);
       // The next study's coloured reel face too: a pull then has nothing left to draw.
       // Once the page has settled, build the other mode's cabinet, so the flip never waits for it.
       setTimeout(() => machine.prepare(machine.theme === night.name ? day : night).catch(() => {}), 1200);
