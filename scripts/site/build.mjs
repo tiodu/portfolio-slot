@@ -145,7 +145,7 @@ for (const p of work) {
   const body = plainPage(renderCase(index), next);
   if (p.study.show) writeFileSync(resolve(dir, `work/${slug}.md`), toMarkdown({ ...p.study.show, slug }, { base: BASE, home: HOME, page: urlOf(p.file), author: person, story: storyOf(slug) }));
   const fill = {
-    markdown: p.study.show ? `<link rel="alternate" type="text/markdown" href="work/${slug}.md">\n  ` : "",
+    markdown: p.study.show ? `<link rel="alternate" type="text/markdown" href="/work/${slug}.md">\n  ` : "",
     head: head(p, [caseNode(p), personNode]),
     styles: styles ? `<link rel="stylesheet" href="${styles}">` : "",
     slug, body,
@@ -203,7 +203,7 @@ ${experience.map((j) => `- ${j.role}, ${j.company} (${years(j)})`).join("\n")}
 
 ## Case studies
 
-${work.map((w) => line(w.study.title, w.study.show ? `${BASE}/${w.file.replace(".html", ".md")}` : urlOf(w.file), w.description)).join("\n")}
+${work.map((w) => line(w.study.title, w.study.show ? `${urlOf(w.file)}.md` : urlOf(w.file), w.description)).join("\n")}
 
 ## More work
 

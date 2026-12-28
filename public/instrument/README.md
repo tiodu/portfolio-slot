@@ -23,7 +23,7 @@ Query flags for testing:
 
 ## Addresses
 
-Visitors see short addresses: `/`, `/about`, `/skills`, `/links`, `/work/<slug>` and `/articles/<slug>`. The files keep their names here, `next.config.ts` maps one to the other, and the old `/instrument/...html` addresses redirect. A new page needs an entry in `pages` there as well as in `scripts/site/site.mjs`.
+Visitors see short addresses: `/`, `/about`, `/skills`, `/links`, `/work/<slug>` and `/articles/<slug>`, plus `/cv` for the PDF and `/work/<slug>.md` for the AI copies. The files keep their names here, `next.config.ts` maps one to the other, and the old `/instrument/...html` addresses redirect. A new page needs an entry in `pages` there as well as in `scripts/site/site.mjs`.
 
 Every page has `<base href="/instrument/">`, so relative paths to files work from any address. It also catches bare `#links`: write `/about#main` in the HTML, or `inPage('#main')` from `js/router.js` in a view. Links to pages are the short addresses, so test with `npm run dev`, not a plain static server.
 
@@ -40,7 +40,7 @@ Titles, descriptions, share images, JSON-LD, `llms.txt`, `robots.txt`, `sitemap.
 
 ## Page views
 
-Vercel Web Analytics counts page views, without cookies or custom events. `js/analytics.js` does it for the static pages: the build puts it in the head of every page in `scripts/site/`, so a new page gets it for free. A case study opened by the machine counts as `/work/<slug>`. `index.html` and `poc.html` are old prototypes and are not counted.
+Vercel Web Analytics counts page views, without cookies or custom events. `js/analytics.js` does it for the static pages: the build puts it in the head of every page in `scripts/site/`, so a new page gets it for free. A case study opened by the machine counts as `/work/<slug>`. `index.html` and `poc.html` are old prototypes: on the site they forward to `/`, so open them with a static server.
 
 The AI hand-off is counted as page views too: `/copied/<slug>`, `/downloaded/<slug>` and `/from-ai/<page>` (a visit through a link in a `.md`). They add to the total. A paste into an assistant cannot be seen.
 

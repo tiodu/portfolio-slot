@@ -15,10 +15,10 @@ Previously Product Design Manager at WA Technology and at FIM.
 
 ## Case studies
 
-- [Pick'em](https://www.eduardodesouza.me/instrument/work/pickem.md): An acquisition tool for sportsbooks. People new to betting get an easy way in: one player, one number, More or Less.
-- [Sportsbook redesign](https://www.eduardodesouza.me/instrument/work/sportsbook.md): A white-label sportsbook template built around live betting: find a match, read the odds, place the bet, track it.
-- [Casino redesign](https://www.eduardodesouza.me/instrument/work/casino.md): A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.
-- [Belloa Design System](https://www.eduardodesouza.me/instrument/work/belloa-design-system.md): One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.
+- [Pick'em](https://www.eduardodesouza.me/work/pickem.md): An acquisition tool for sportsbooks. People new to betting get an easy way in: one player, one number, More or Less.
+- [Sportsbook redesign](https://www.eduardodesouza.me/work/sportsbook.md): A white-label sportsbook template built around live betting: find a match, read the odds, place the bet, track it.
+- [Casino redesign](https://www.eduardodesouza.me/work/casino.md): A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.
+- [Belloa Design System](https://www.eduardodesouza.me/work/belloa-design-system.md): One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.
 
 ## More work
 
@@ -32,7 +32,7 @@ Previously Product Design Manager at WA Technology and at FIM.
 
 ## Articles
 
-- [Design KPIs for iGaming](https://www.eduardodesouza.me/articles/the-numbers-i-design-for): Revenue tells you that something broke. These seven iGaming KPIs tell you where, and each one costs you something when you push it.
+- [Design KPIs for iGaming](https://www.eduardodesouza.me/articles/igaming-design-kpis): Revenue tells you that something broke. These seven iGaming KPIs tell you where, and each one costs you something when you push it.
 - [Nobody hires a solid 7](https://www.eduardodesouza.me/articles/nobody-hires-a-solid-7): What a 2011 dating-site study taught me about portfolios, and why I'm rebuilding mine to be loved by some and skipped by others.
 
 ## Pages
