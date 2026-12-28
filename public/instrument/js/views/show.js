@@ -105,7 +105,7 @@ export function renderShow(d, studies, index) {
       <p>Give this case study to your AI assistant. It comes with a prompt that asks for a short summary, the strongest design decision and interview questions.</p>
       <div class="handoff-actions">
         <button type="button" class="handoff-copy" data-copy="${esc(PROMPT)}" hidden>${svg('<rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/>', 18)}Copy for your AI</button>
-        <a href="work/${esc(s.slug)}.md" download="eduardo-de-souza-${esc(s.slug)}.md">Download the file (.md)</a>
+        <a href="/work/${esc(s.slug)}.md" download="eduardo-de-souza-${esc(s.slug)}.md">Download the file (.md)</a>
       </div>
       <p class="handoff-note" role="status"></p>
     </section>

@@ -7,14 +7,16 @@ const pages = Object.entries({
   "/about": "/instrument/about.html",
   "/skills": "/instrument/skills.html",
   "/links": "/instrument/resources.html",
+  "/cv": "/instrument/eduardo-de-souza-cv.pdf",
 });
 
 /* The case studies, from the pages scripts/site/build.mjs has just written.
-   Named one by one because the old Next.js pages also live under /work. */
+   Named one by one because the old Next.js pages also live under /work.
+   Each has a .md twin for AI assistants, at the same address plus .md. */
 const cases = readdirSync("public/instrument/work").filter((f) => f.endsWith(".html")).map((f) => f.replace(".html", "")).join("|");
 
 /* Addresses from the previous portfolio, so links people saved keep working.
-   All temporary: a permanent redirect is remembered by browsers, and would
+   Temporary: a permanent redirect is remembered by browsers, and would
    get in the way of a rollback. */
 const oldAddresses = Object.entries({
   "/info": "/about",
@@ -25,7 +27,19 @@ const oldAddresses = Object.entries({
   "/projects/belloa-back-office-redesign": `/#more-belloa-back-office`,
   "/projects/road-ready": `/#more-road-ready`,
   "/projects/wa-fantasy-back-office": `/#work`,
-  "/eduardo_de_souza_cv2026_designed.pdf": "/instrument/eduardo-de-souza-cv.pdf",
+  "/eduardo_de_souza_cv2026_designed.pdf": "/cv",
+}).map(([source, destination]) => ({ source, destination, permanent: false }));
+
+/* Pages of this site that are gone: the prototypes and the old Next.js case
+   studies. The files stay in the repo as history. */
+const retired = Object.entries({
+  "/instrument": "/",
+  "/instrument/index.html": "/",
+  "/instrument/poc.html": "/",
+  "/work/belloa-ds": "/work/belloa-design-system",
+  "/work/f2p-library": "/work/pickem",
+  "/work/roadready": "/#more-road-ready",
+  "/work/back-office": "/#work",
 }).map(([source, destination]) => ({ source, destination, permanent: false }));
 
 const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
@@ -43,6 +57,7 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         ...pages.map(([source, destination]) => ({ source, destination })),
         { source: `/work/:slug(${cases})`, destination: "/instrument/work/:slug.html" },
+        { source: `/work/:slug(${cases}).md`, destination: "/instrument/work/:slug.md" },
         { source: "/articles/:slug", destination: "/instrument/articles/:slug.html" },
       ],
       afterFiles: [],
@@ -56,10 +71,16 @@ const nextConfig: NextConfig = {
       { source: "/instrument/work/free-to-play.html", destination: "/work/pickem", permanent: false },
       // RoadReady moved off the machine, to More work on the home page.
       { source: "/instrument/work/road-ready.html", destination: "/#more-road-ready", permanent: false },
-      // The addresses until 26 Dec 2026. Browsers carry any #part over.
-      ...pages.map(([destination, source]) => ({ source, destination, permanent: false })),
-      { source: "/instrument/work/:slug.html", destination: "/work/:slug", permanent: false },
-      { source: "/instrument/articles/:slug.html", destination: "/articles/:slug", permanent: false },
+      ...retired,
+      // The addresses until 26 Dec 2026 (the CV and .md files: 28 Dec).
+      // Browsers carry any #part over. Permanent: these pages have moved for
+      // good, and the previous portfolio never used /instrument.
+      ...pages.map(([destination, source]) => ({ source, destination, permanent: true })),
+      { source: "/instrument/work/:slug.html", destination: "/work/:slug", permanent: true },
+      { source: "/instrument/work/:slug.md", destination: "/work/:slug.md", permanent: true },
+      { source: "/instrument/articles/:slug.html", destination: "/articles/:slug", permanent: true },
+      // No page of its own: the list is on the home page.
+      { source: "/work", destination: "/#work", permanent: false },
       ...oldAddresses,
     ];
   },
@@ -73,9 +94,6 @@ const nextConfig: NextConfig = {
         missing: [{ type: "host", value: "(www\\.)?eduardodesouza\\.me" }],
         headers: noindex,
       },
-      // Prototypes and the old Next.js case pages stay out of search everywhere.
-      { source: `/work/:slug((?!(?:${cases})$).*)`, headers: noindex },
-      { source: "/instrument/:page(index|poc).html", headers: noindex },
     ];
   },
 };
