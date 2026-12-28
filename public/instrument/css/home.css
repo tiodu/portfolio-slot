@@ -10,10 +10,19 @@
  *
  * Helvetica is not licensed for web embedding, so it is a system stack:
  * real Helvetica on Apple devices, Arial elsewhere.
+ *
+ * Titles are Bricolage Grotesque (--font-display); everything else, the reel
+ * numbers included, is Helvetica.
  */
+/* One weight, declared as a range so the browser never fakes a bold. SIL OFL, from @fontsource. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2");
+  font-weight: 400 700; font-style: normal; font-display: swap;
+}
 :root {
   --font-helvetica: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-display: var(--font-helvetica);
+  --font-display: "Bricolage Grotesque", var(--font-helvetica);
   --font-body: var(--font-helvetica);
   --font-lead: var(--font-helvetica);
   --font-label: var(--font-helvetica);
@@ -21,10 +30,10 @@
   --label-case: none;            /* small labels are quiet: sentence case, no tracking */
   --label-tracking: 0;
   --display-weight: 500;
-  --display-tracking: -0.02em;   /* added to each heading's own negative tracking */
+  --display-tracking: 0.005em;   /* added to each heading's own negative tracking */
   --quote-style: normal;
   --body-tracking: -0.011em;
-  --title-tracking: var(--body-tracking);   /* titles at text size: your name, the work list */
+  --title-tracking: 0em;   /* titles at text size: your name, the work list */
   --reel-font: var(--font-helvetica);
   --reel-weight: 500;
   --reel-tracking: -0.04em;
