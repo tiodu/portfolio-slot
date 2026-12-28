@@ -66,7 +66,7 @@ const sportsbook = {
     metrics: [
       { label: 'Average time to bet on over 2.5 goals', from: { name: 'Legacy', n: 12 }, to: { name: 'New', n: 7 }, unit: 's' },
     ],
-    note: 'Tested by our design and product team.',
+    note: 'Timed by our team, over several runs.',
     items: [
       { title: 'Fewer steps to a bet', text: 'The legacy template sent players to the match page first. Now they scroll less, both down and sideways, and pages load faster.' },
       { title: 'Easier live bets and multiples', text: 'Both were design goals from the start, and the flow now takes less work.' },

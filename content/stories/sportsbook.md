@@ -44,7 +44,7 @@ Components also drifted. While I was deep in the sportsbook and casino, other pa
 
 Compared with the legacy template:
 
-- The average time to bet on over 2.5 goals went from 12 seconds to 7.
+- The average time to bet on over 2.5 goals went from 12 seconds to 7, timed by our team over several runs.
 - There is less scrolling, both down and sideways, and pages load faster.
 - Live bets and multiples take less work.
 - It's clearer when a price has moved, and what to tap next.
@@ -54,3 +54,13 @@ Compared with the legacy template:
 - **Start rough.** Agree on the layout with rough versions, then polish.
 - **Write the rules first.** The document for bet types kept the betslip consistent. I'd write one for every complex part before drawing it.
 - **Measure betslip abandonment.** Speed is half the story. I'd also want to know how many people start a bet slip and never place the bet.
+
+## Questions you might ask
+
+**How was the drop from 12 seconds to 7 measured?** Our team timed the same bet, over 2.5 goals, on the legacy template and the new one. We repeated it several times.
+
+**How did you make decisions without testing with players?** Published market research, our traders' knowledge and a review of other betting sites. All three pointed to live betting first.
+
+**What is the trade-off in keeping a suspended pick?** The slip holds a pick that can't be bet on for now, which takes up space. In return, the player always knows what happened to it.
+
+**Did fewer people abandon the betslip?** We didn't measure that. It's the first number I'd want next.

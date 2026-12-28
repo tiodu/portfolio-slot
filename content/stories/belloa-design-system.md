@@ -52,3 +52,13 @@ It also made me ask if the code had the same problem. I don't think the front-en
 - **Build the shared patterns before the first screen.** Sharing colours felt like sharing a system. It wasn't.
 - **Check adoption, not just the library.** A component only counts once it's used on real screens.
 - **Bring developers in from the start.** I asked how they were building components only after I had fixed our own. A system that lives only in Figma is half a system.
+
+## Questions you might ask
+
+**How did you win over teams that already had their own technology?** The timing helped. Pick'em was starting in React and the old platform was moving to React, so a shared foundation became practical for the first time.
+
+**What is the trade-off in having fewer tokens?** Each brand gets fewer places to be different. In return, a new brand has 44 colours to set instead of 84.
+
+**How did you stop components drifting again?** The shared parts moved into the same Figma file as the screens, and every existing screen was switched over to them.
+
+**Did the code follow the same system?** Not fully, as far as I know. I proposed Storybook to close that gap, and it didn't go ahead.

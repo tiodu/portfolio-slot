@@ -32,6 +32,10 @@ We studied the leading apps closely. DraftKings Pick6 informed our navigation an
 
 **Built with the design system, not after it.** Pick'em and the Belloa Design System were designed side by side. Every card and slip component fed into the system. Styling Pick'em for a new brand also showed us we had too many colour tokens, which started the cut from 84 to 44.
 
+## Testing with beginners
+
+We tested Pick'em with people who had never placed a bet, first inside our own company and then at F12. It asks less of a beginner than a sportsbook does: a face, a number and two buttons, with no odds to read.
+
 ## What went wrong
 
 I went straight to polished screens. We skipped rough versions, so we redid the same player card sprint after sprint.
@@ -56,3 +60,15 @@ Two free games reuse the same parts. In **Player Reveals**, the athlete card its
 
 - **Settle the card in rough form first.** It's the centre of the product, and it deserved the cheapest experiments.
 - **Plan the follow-up measurements before launch.** I wanted to track player satisfaction and retention, but there wasn't time. Deposits tell you people came. They don't tell you if people enjoyed it.
+
+## Questions you might ask
+
+**How do you know the 12% came from Pick'em?** I can't credit all of it to Pick'em. The 12% is F12's total deposits. Banners on F12's home page led players to the game, and analytics and Hotjar funnels showed us the path they took from there.
+
+**How did you know beginners understood it?** We tested it with people who had never placed a bet, in our company and at F12.
+
+**What is the trade-off in a More or Less question?** Experienced bettors get fewer options than in a sportsbook. In return, someone new can start without learning how odds work.
+
+**How does it adapt to each operator?** The colours come from the design system, so the same screens take on any brand. F12 ran it in green as Chute Certo.
+
+**Did you measure satisfaction or retention?** No. There wasn't time, and I'd plan for it before launch next time.

@@ -53,7 +53,7 @@ It also made me ask if the code had the same problem. I don't think the front-en
 
 Compared with the legacy casino:
 
-- Finding a game is 20 to 30% faster.
+- Finding a game is 20 to 30% faster, timed by our team.
 - The casino loads much faster, so players reach a game sooner.
 - Games are easier to scan, according to our internal tests.
 - Operators can reorder the lobby themselves in the back office.
@@ -63,3 +63,13 @@ Compared with the legacy casino:
 - **Check the components from the first sprint.** Sharing colours felt like sharing a system. It wasn't.
 - **Start rough.** We went straight to polished screens, so we redid the same work sprint after sprint. Rough versions would have settled the layout sooner.
 - **Bring developers into the system earlier.** I asked how they were building components only after I had fixed our own.
+
+## Questions you might ask
+
+**How was the 20 to 30% measured?** Our team timed it, comparing the new casino with the legacy one.
+
+**How did you make decisions without testing with players?** Published market research and a review of other betting sites set the direction. Our own internal tests then checked details, such as moving the game's name outside the artwork.
+
+**What is the trade-off in splitting the search?** People have to be in the right section before they search. In return, results match what they came for and load faster.
+
+**What stops an operator from breaking the layout?** Every widget has the same header and a spec for what an operator can change, so the page holds together in any order.
