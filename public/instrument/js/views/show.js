@@ -11,6 +11,7 @@ import { pixelSvg } from '../pixel-digits.js';
 import { caseHref, inPage } from '../router.js';
 
 import { renderMetrics } from './metrics.js';
+import { renderOperator, wireOperator } from './operator.js';
 
 const TODO = '[TODO]';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -85,8 +86,7 @@ export function renderShow(d, studies, index) {
     <dl class="show-facts" data-reveal>
       ${facts.map((it) => `<div>${svg(icon[it.icon])}<dt>${rich(it.label)}</dt><dd>${rich(it.value)}</dd></div>`).join('\n      ')}
     </dl>
-
-    <section class="reel" aria-label="Screens" data-reveal>
+${d.operator ? `${renderOperator(d.operator)}\n\n` : '\n'}    <section class="reel" aria-label="Screens" data-reveal>
       <div class="reel-bar" hidden>
         <div class="reel-progress" aria-hidden="true"><span></span></div>
         ${shots.some((it) => it.kind === 'video') ? '<button type="button" class="reel-btn reel-play" data-clips>Pause</button>' : ''}
@@ -129,6 +129,8 @@ export function wireShow(root) {
   const steps = [...root.querySelectorAll('[data-step]')];
   const line = root.querySelector('.reel-progress span');
   root.querySelector('.reel-bar').hidden = false;
+  const operator = root.querySelector('.operator');
+  if (operator) wireOperator(operator);
 
   /* ---------------------------------------------------------- carousel */
   const max = () => track.scrollWidth - track.clientWidth;

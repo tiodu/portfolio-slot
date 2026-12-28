@@ -62,6 +62,57 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
 .show-facts dt { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; }
 .show-facts dd { font-size: 0.9375rem; font-weight: 500; line-height: 1.35; }
 
+/* ------------------------------------------------------------- operator
+   The back office and the lobby it controls, side by side at every width
+   (js/views/operator.js). The lobby keeps its own dark theme. */
+.operator { padding: var(--s-3) 0; }
+.operator h2 { font: var(--display-weight) 1rem / 1.4 var(--font-display); letter-spacing: var(--title-tracking); }
+.op-text { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+.op-desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); margin-top: var(--s-2); }
+.op-list { position: relative; display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.op-row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; min-height: 64px;
+  border-radius: 10px; background: var(--paper-2); cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.op-grip { display: grid; place-items: center; align-self: stretch; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ink-2); cursor: inherit; touch-action: none; -webkit-touch-callout: none; }
+.op-grip:focus-visible, .op-switch:focus-visible { outline-offset: -3px; border-radius: 10px; }
+.op-name { color: var(--ink); font-size: 0.9375rem; font-weight: 500; line-height: 1.2; }
+.op-switch { display: grid; place-items: center; width: 56px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.op-switch span { display: block; width: 36px; height: 22px; border: 2px solid var(--ink); border-radius: 999px; transition: background-color 160ms; }
+.op-switch span::after { content: ""; display: block; width: 12px; height: 12px; margin: 3px; border-radius: 50%; background: var(--ink); transition: transform 160ms, background-color 160ms; }
+.op-switch[aria-checked="true"] span { background: var(--ink); }
+.op-switch[aria-checked="true"] span::after { background: var(--paper-2); transform: translateX(14px); }
+.op-row.is-off .op-name { color: var(--ink-2); text-decoration: line-through; }
+.op-row.is-held { box-shadow: inset 0 0 0 2px var(--ink); }
+.op-row.is-dragged { position: relative; z-index: 1; box-shadow: inset 0 0 0 2px var(--ink), 0 10px 24px rgba(0, 0, 0, 0.28); cursor: grabbing; }
+.op-row.is-dragged .op-grip { outline: none; }   /* the whole row is outlined */
+.op-hint { min-height: 2.9em; margin-top: var(--s-1); color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; text-wrap: balance; }
+
+.op-lobby {
+  --op-pad: 14px;
+  display: flex; flex-direction: column; gap: 12px; padding: var(--op-pad);
+  border-radius: 14px; background: #10130f; color: #fff; overflow: hidden;
+}
+.op-widget { border-radius: 6px; }
+.op-widget[hidden] { display: none; }
+.op-title { display: block; margin-bottom: 5px; font-size: 0.8125rem; font-weight: 500; line-height: 1.2; }
+.op-widget img { display: block; width: 100%; height: auto; }
+.op-widget.is-held { position: relative; z-index: 1; background: #10130f; outline: 2px solid #fff; outline-offset: 3px; }
+.op-empty { margin: auto; color: #b9bdb6; font-size: 0.875rem; line-height: 1.45; text-align: center; text-wrap: balance; }
+@media (max-width: 600px) {
+  .op-desk { gap: 10px; }
+  .op-office { display: contents; }
+  .op-hint { grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
+  .op-row { grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; min-height: 66px; }
+  .op-grip { grid-row: 1 / 3; }
+  .op-name { font-size: 0.8125rem; padding: 6px 4px 0 0; }
+  .op-switch { width: 48px; height: 34px; justify-items: start; }
+  .op-lobby { --op-pad: 10px; gap: 9px; }
+  .op-title { margin-bottom: 3px; font-size: 0.6875rem; }
+}
+@media (prefers-reduced-motion: reduce) { .op-switch span, .op-switch span::after { transition: none; } }
+@media (scripting: none) { .operator { display: none; } }
+
 /* ------------------------------------------------------------- insights */
 .insights { margin-top: var(--s-4); }
 .insights h2 { font: var(--display-weight) 1rem / 1.4 var(--font-display); letter-spacing: var(--title-tracking); }

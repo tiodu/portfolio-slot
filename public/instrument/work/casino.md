@@ -14,6 +14,10 @@
 - Team: 2 designers, 1 product owner, 1 developer
 - Page: https://www.eduardodesouza.me/work/casino?from=ai
 
+## Be the operator
+
+Our back office lets operators change the lobby without a developer. Here is a small version to try. On the page, a visitor can reorder 5 lobby widgets (Top 10 games, New this week, Something wicked, Jackpots, Video spotlight) or switch them off, and the lobby follows.
+
 ## Screens
 
 - **Every widget opens with the same header.** Two lobby widgets, one above the other: a video spotlight with three games beside it, then a numbered top 10 row. Both open with the same header, a title and two arrows.
