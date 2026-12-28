@@ -12,7 +12,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { BASE, HOME, ORIGIN, pages, pathOf, person, urlOf } from "./site.mjs";
+import { BASE, HOME, ORIGIN, pages, person, urlOf } from "./site.mjs";
 import { articleRows, cases, experience, fmtDate, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
 import { readArticle } from "./articles.mjs";
 import { toMarkdown } from "./markdown.mjs";
@@ -128,13 +128,8 @@ mkdirSync(resolve(dir, "work"), { recursive: true });
 for (const f of readdirSync(resolve(dir, "work"))) if (/\.(html|md)$/.test(f)) rmSync(resolve(dir, "work", f));
 
 /* The case view, as rendered for home.html, turned into a page of its own. */
-function plainPage(html, path, next) {
+function plainPage(html, next) {
   return html
-    // Hash routes become plain links.
-    .replace(/href="#\/work\/([\w-]+)"/g, 'href="/work/$1"')
-    .replace('href="#work"', 'href="/#work"')
-    // The rest are links within this page. Its <base> means they must name it.
-    .replace(/href="#(?!\/)/g, `href="${path}#`)
     // Clips need a play button until the page's script takes over.
     .replaceAll("<video ", "<video controls ")
     // There is no machine on this page, so the last button is a link.
@@ -147,7 +142,7 @@ function plainPage(html, path, next) {
 
 for (const p of work) {
   const { index, next, styles, slug } = p.study;
-  const body = plainPage(renderCase(index), pathOf(p.file), next);
+  const body = plainPage(renderCase(index), next);
   if (p.study.show) writeFileSync(resolve(dir, `work/${slug}.md`), toMarkdown({ ...p.study.show, slug }, { base: BASE, home: HOME, page: urlOf(p.file), author: person, story: storyOf(slug) }));
   const fill = {
     markdown: p.study.show ? `<link rel="alternate" type="text/markdown" href="work/${slug}.md">\n  ` : "",

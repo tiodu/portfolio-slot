@@ -8,7 +8,7 @@
  * free. JavaScript only adds the arrows, the progress line and playback.
  */
 import { pixelSvg } from '../pixel-digits.js';
-import { caseHref, inPage } from '../router.js';
+import { caseHref } from '../router.js';
 
 import { renderMetrics } from './metrics.js';
 import { renderOperator, wireOperator } from './operator.js';
@@ -60,7 +60,7 @@ export function renderShow(d, studies, index) {
   const s = studies[index];
   const next = studies[(index + 1) % studies.length];
   const prev = studies.at(index - 1);          // 01 goes back to 04, as 04 rolls on to 01
-  const prevHref = inPage(caseHref(prev.slug));
+  const prevHref = caseHref(prev.slug);
   const facts = d.facts.filter((it) => ready(it.value));
   const shots = d.shots.filter((it) => it.kind !== 'placeholder' && ready(it.caption));
   const points = (id, heading, items = [], { metrics, note } = {}) => {
@@ -115,7 +115,7 @@ export function renderShow(d, studies, index) {
         <span class="pa-label">Pull again</span>
         <span class="pa-next mono">Lands ${next.n}, ${next.title}</span>
       </button>
-      <a class="mono cs-all" href="${inPage('#work')}" data-action="all-work">Or see all work</a>
+      <a class="mono cs-all" href="/#work" data-action="all-work">Or see all work</a>
       <a class="mono cs-prev" href="${prevHref}">Previous: ${prev.n}, ${esc(prev.title)}</a>
     </footer>
   </article>`;

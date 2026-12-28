@@ -3,10 +3,10 @@
  * The build adds this file to every page listed in scripts/site/ (see head()
  * in build.mjs). The Next.js pages use the @vercel/analytics package instead.
  *
- * Concept: a virtual page view. A case study opened by the machine only
- * changes the hash, which Vercel's script ignores, so this file sends the
- * views itself. They are filed under /work/<slug>, the address of the
- * plain page, so each case study has one number however it was opened.
+ * Concept: a virtual page view. A case study opened by the machine
+ * changes the address without loading a page, so this file sends the views
+ * itself. Its address is that of the plain page, /work/<slug>, so each case
+ * study has one number however it was opened.
  *
  * Three more are actions filed as pages, because custom events need a paid plan:
  *   /copied/<slug>      "Copy for your AI" was pressed
@@ -16,6 +16,7 @@
  */
 function currentPath() {
   const page = location.pathname;
+  // An old #/work/<slug> link, before js/router.js has put the real address in the bar.
   const slug = page === '/' && location.hash.match(/^#\/work\/([\w-]+)$/)?.[1];
   return slug ? `/work/${slug}` : page;
 }
@@ -35,7 +36,7 @@ if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
 
   window.va('beforeSend', (event) => ({ ...event, url: event.url.split('#')[0] }));
   view();
-  addEventListener('hashchange', view);
+  addEventListener('addresschange', view);   // home.html opened or left a case study (js/router.js)
   addEventListener('caseflip', view);   // a plain case page rolled to the next one (js/case-page.js)
 
   // One count per action and page load, however often it is pressed.

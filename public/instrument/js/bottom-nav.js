@@ -90,7 +90,11 @@
     const { tab } = a.dataset;
     if (tab !== 'home' && tab !== 'work') return;
     e.preventDefault();
-    if (body.dataset.view !== 'home') { location.hash = tab; return; }   // #home and #work are both ids on the page
+    if (body.dataset.view !== 'home') {   // #home and #work are both ids on the page
+      history.pushState(null, '', `/#${tab}`);
+      dispatchEvent(new PopStateEvent('popstate'));
+      return;
+    }
     const behavior = calm.matches ? 'auto' : 'smooth';
     if (tab === 'home') scrollTo({ top: 0, behavior });
     else {
