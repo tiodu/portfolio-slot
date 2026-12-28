@@ -32,6 +32,9 @@ Never invent facts, metrics or results. Media paths are relative to
 `/instrument/` (for example `media/pickem/cover.webp`). Cross-link a case
 with `#/work/<slug>`.
 
+Colour: every case study has its own, light and dark, in `css/rooms.css`.
+A new study needs an entry there (the notes at the top of the file say what else).
+
 Media: `media/<slug>/`, WebP, 1600 px wide at most, 200 KB or less each.
 Give `width` and `height` so the page does not jump while images load.
 Clips: MP4 or WebM, no audio, 8 s or less, 1.5 MB or less, with a poster.

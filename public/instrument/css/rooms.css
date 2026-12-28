@@ -1,0 +1,58 @@
+/*
+ * Rooms: each case study has its own colour. It drops behind the machine in
+ * three strips, one as each reel stops (js/room.js), and the case study is
+ * set on it. The colour is the background of that study's cover.
+ *
+ * Concept: a scoped token swap. data-room="<slug>" re-points the same few
+ * tokens dark mode does, but it can sit on any element, not just <html>. So
+ * two case studies can be on screen at once, each in its own colour, while
+ * the reel flip turns from one to the next.
+ *
+ * Every pair here passes WCAG AA: --ink and --ink-2, on --paper and --paper-2.
+ * A new study needs its two sets here, and if its ink is light in light mode,
+ * its slug in the two :is() lists in css/bottom-nav.css (the menu's glass).
+ */
+[data-room] {
+  --surface-fill: var(--paper);
+  --panel: color-mix(in srgb, var(--paper) 88%, transparent);
+  --rule: color-mix(in srgb, var(--ink) 26%, transparent);
+  --border: 1px solid var(--rule);
+  --accent: var(--ink);                /* focus rings and marks: orange is lost on purple and amber */
+  --accent-ink: var(--ink);
+  --display-ink: var(--ink);
+  --button-fill: var(--ink);
+  --button-ink: var(--paper);
+  --button-hover: color-mix(in srgb, var(--ink) 88%, var(--paper));
+  --flip-fill: color-mix(in srgb, var(--ink) 16%, var(--paper));
+}
+.view-case[data-room] { color: var(--ink); }
+
+/* Pick'em: purple. */
+:is(:root, .view-case, .room-strip)[data-room="pickem"] { --paper: #6a21d9; --paper-2: #5a18bd; --ink: #ffffff; --ink-2: #e4d6ff; }
+:root[data-theme="dark"] :is(.view-case, .room-strip)[data-room="pickem"],
+:root[data-theme="dark"][data-room="pickem"] { --paper: #2f0f66; --paper-2: #3d1782; --ink: #f3ecff; --ink-2: #c3aeea; }
+
+/* Sportsbook: green, a step deeper than its cover so white text is readable. */
+:is(:root, .view-case, .room-strip)[data-room="sportsbook"] { --paper: #0f7566; --paper-2: #0b6255; --ink: #ffffff; --ink-2: #d0efe8; }
+:root[data-theme="dark"] :is(.view-case, .room-strip)[data-room="sportsbook"],
+:root[data-theme="dark"][data-room="sportsbook"] { --paper: #0a3d36; --paper-2: #0f4f46; --ink: #e9f7f3; --ink-2: #a0cbc2; }
+
+/* Casino: amber, with dark ink. */
+:is(:root, .view-case, .room-strip)[data-room="casino"] { --paper: #f2a023; --paper-2: #e39114; --ink: #1a1204; --ink-2: #4a3204; }
+:root[data-theme="dark"] :is(.view-case, .room-strip)[data-room="casino"],
+:root[data-theme="dark"][data-room="casino"] { --paper: #5c3a05; --paper-2: #704909; --ink: #fff3dc; --ink-2: #e6c896; }
+
+/* Belloa Design System: pale blue, with dark ink. */
+:is(:root, .view-case, .room-strip)[data-room="belloa-design-system"] { --paper: #d8dee7; --paper-2: #cbd3df; --ink: #141619; --ink-2: #454d59; }
+:root[data-theme="dark"] :is(.view-case, .room-strip)[data-room="belloa-design-system"],
+:root[data-theme="dark"][data-room="belloa-design-system"] { --paper: #27303d; --paper-2: #323d4d; --ink: #eef2f7; --ink-2: #a9b5c5; }
+
+/* ------------------------------------------------------------- strips
+   In the stage, behind the clear canvas. While they are there the stage is
+   see-through, so the page shows until a strip covers it. */
+.room-strip { position: absolute; top: 0; bottom: 0; left: calc(var(--i) * 100% / 3); width: calc(100% / 3 + 1px); background: var(--paper); will-change: transform; }
+.column-home:is([data-view="theatre"], [data-view="reveal"]) #stage[data-strips]::before { display: none; }
+#stage[data-strips] { overflow: hidden; }
+#stage[data-strips] canvas { position: relative; }
+/* The back button waits for the page it belongs to. */
+body[data-view="theatre"]:has(#stage[data-strips]) .bar { visibility: hidden; }

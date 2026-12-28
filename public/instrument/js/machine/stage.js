@@ -49,11 +49,13 @@ const FLOOR_ROOM = 0.25;  // below the slot, in slot heights: the floor glow and
 /* canAttract: the app can hold the idle life (the shuffle nudge, the lever
    hint) back. Without it a landed result could shuffle one face on before
    its case study opens, so the reels and the page disagree. */
+/* roomOf: (study) => { paper, ink }, the colour a case study brings along
+   (setRoom). While it shows, the canvas is clear and the page paints behind. */
 /* colorsOf: (theme) => colours. Pass it when each cabinet's colours are fixed
    and known up front: the stage then keeps every cabinet it builds, and
    prepare() can build one before it is needed. Without it a swap reads the
    page's colours at that moment and throws the old cabinet away. */
-export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, canAttract = canRebuild, cabinet: overrides = {}, initialTheme = null, colorsOf = null }) {
+export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, canAttract = canRebuild, cabinet: overrides = {}, initialTheme = null, colorsOf = null, roomOf = null }) {
   let theme = initialTheme ?? themes[currentTheme()];
   await ensureThemeAssets(theme);
   let colors = colorsOf?.(theme) ?? readColors();
@@ -61,7 +63,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
   // The page's paper behind the machine: painted, or left clear when the paper has a texture.
-  const clearTo = (c) => renderer.setClearColor(c.bg, c.bgAlpha);
+  let room = null;             // { study, on: how lit each reel is } while a case study's colour shows
+  const clearTo = (c) => renderer.setClearColor(c.bg, room ? 0 : c.bgAlpha);
   clearTo(colors);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
@@ -129,7 +132,10 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   }
   let rig;
   const kept = new Map();      // theme name -> promise of a ready rig (only with colorsOf)
+  let roomFace = null;         // the coloured reel face, kept for the next pull of the same study
+  function dropRoomFace() { roomFace?.texture.dispose(); roomFace = null; }
   function mountRig(next) {
+    dropRoomFace();            // it is printed on the old cabinet's reels, in the old mode's colour
     rig = next;
     studio.use(theme.studio);
     ({ cabinet, cells, reels, lever, colors } = rig);
@@ -241,6 +247,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     cabinet.payline.material.opacity = through * (1 - view.play);
     cabinet.shades.forEach((m) => { m.visible = through > 0.01; m.material.opacity = through; });
     cabinet.sweep.visible = through > 0.01;
+    if (room) reels.lightRoom(room.on, Math.max(...room.on) * smoothstep(0.2, 0.6, b));
   }
 
   // ----------------------------------------------------------- interaction
@@ -717,9 +724,43 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     canvas.getAnimations().forEach((a) => a.cancel());
   }
 
+  // One coloured face is held at a time: phones run short of memory.
+  function printRoomFace(i) {
+    if (roomFace?.study === i) return;
+    dropRoomFace();
+    const paint = roomOf(studies[i]);
+    const { textures: [texture] } = cellTextures([studies[i]], renderer, paint, CORE.reelW / CORE.cellArc);
+    renderer.initTexture(texture);
+    reels.printRoom(texture, i, paint.paper);
+    roomFace = { study: i, texture };
+  }
+
   return {
     canvas,
     setActive,
+
+    // ------------------------------------------------------ the room colour
+    /* Draw study i's coloured face ahead of the pull, so the spin never waits. */
+    prepareRoom(i) { if (roomOf && !room && !swapping && !gone) printRoomFace(i); },
+    /* Study i's colour is on (null: off). lit: the reels wear it already. */
+    setRoom(i, { lit = false } = {}) {
+      if (!roomOf || (i === null && !room)) return;
+      if (i !== null) printRoomFace(i);
+      room = i === null ? null : { study: i, on: [0, 0, 0].fill(lit ? 1 : 0) };
+      if (!room) reels.lightRoom([0, 0, 0], 0);
+      clearTo(readColors());
+      dirty = true;
+    },
+    // Reel k has stopped: its face lights up.
+    lightReel(k) {
+      const mine = room;
+      if (mine) tween(dur.canvasFade, easeFn.standard, (e) => { if (room === mine) { mine.on[k] = Math.max(mine.on[k], e); dirty = true; } });
+    },
+    // The way back: the colour goes out of the reels.
+    dimRoom() {
+      const mine = room;
+      return mine ? tween(dur.stripOut, easeFn.standard, (e) => { if (room === mine) { mine.on.fill(1 - e); dirty = true; } }) : Promise.resolve(true);
+    },
     get blend() { return view.blend; },
     get theme() { return theme.name; },
     get fits() { return cabinet.fits; },

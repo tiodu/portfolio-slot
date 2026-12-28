@@ -31,8 +31,8 @@ function landingAngle(study, atLeast) {
   return base + Math.ceil((atLeast - base) / Math.PI) * Math.PI;
 }
 
-function segmentGeometry(k) {
-  const g = new THREE.CylinderGeometry(CORE.R, CORE.R, CORE.reelW, 28, 1, true, k * STEP - STEP / 2, STEP);
+function segmentGeometry(k, r = CORE.R) {
+  const g = new THREE.CylinderGeometry(r, r, CORE.reelW, 28, 1, true, k * STEP - STEP / 2, STEP);
   // Swap UVs so the texture runs around the reel, top of cell first.
   const uv = g.attributes.uv;
   for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, v, 1 - u); }
@@ -111,6 +111,42 @@ export function createReels({ textures, blur, colors, onStop }) {
     patches?.forEach((m) => { m.visible = false; });
     reels.forEach((r) => { if (r.mode === 'roll') { r.phi = r.to; r.mode = 'rest'; r.g.rotation.x = r.phi; r.blurMat.opacity = 0; } });
     if (resolveSpin) { const r = resolveSpin; resolveSpin = null; r(false); }
+  }
+
+  /* A case study's own colour (css/rooms.css) on the reels: the face that
+     landed lights up in it, on both sides of the reel. `paper` is a plain
+     sheet all the way round, for the close-up, where a tall screen would
+     show the pale faces above and below. Made on the first pull. */
+  let lit = null;
+  function printRoom(map, study, color) {
+    if (!lit) {
+      const sheet = new THREE.CylinderGeometry(CORE.R * 1.0012, CORE.R * 1.0012, CORE.reelW, 64, 1, true).rotateZ(-Math.PI / 2);
+      const basic = () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+      const paper = basic();
+      lit = {
+        paper, geos: [], sheets: reels.map((r) => { const m = new THREE.Mesh(sheet, paper); m.renderOrder = 0.4; r.g.add(m); return m; }),
+        faces: reels.map((r) => {
+          const mat = basic();
+          return { mat, meshes: [0, 1].map(() => { const m = new THREE.Mesh(undefined, mat); m.renderOrder = 0.5; r.g.add(m); return m; }) };
+        }),
+      };
+    }
+    lit.geos.forEach((g) => g.dispose());
+    lit.geos = [study, study + N / 2].map((k) => segmentGeometry(k, CORE.R * 1.0024));
+    lit.paper.color.set(color);
+    lit.faces.forEach(({ mat, meshes }) => {
+      mat.map = map;
+      mat.needsUpdate = true;
+      meshes.forEach((m, k) => { m.geometry.dispose(); m.geometry = lit.geos[k]; });
+    });
+    lightRoom([0, 0, 0], 0);
+  }
+  /* on: how lit each reel's face is. sheet: the same for the paper round it. */
+  function lightRoom(on, sheet) {
+    if (!lit) return;
+    lit.paper.opacity = sheet;
+    lit.sheets.forEach((m) => { m.visible = sheet > 0; });
+    lit.faces.forEach(({ mat, meshes }, i) => { mat.opacity = on[i]; meshes.forEach((m) => { m.visible = on[i] > 0; }); });
   }
 
   let elapsed = 0;
@@ -198,7 +234,7 @@ export function createReels({ textures, blur, colors, onStop }) {
   }
 
   return {
-    root, update, spin, snap, show, nudge, rollToGame, rollFromGame, hideGame,
+    root, update, spin, snap, show, nudge, rollToGame, rollFromGame, hideGame, printRoom, lightRoom,
     // Where each reel rests (a nudge in flight counts as done), and back again.
     pose: () => reels.map((r) => (r.mode === 'nudge' ? r.to : r.phi)),
     restore(phis) { reels.forEach((r, i) => { r.phi = r.prev = phis[i]; r.mode = 'rest'; r.g.rotation.x = r.phi; }); },

@@ -21,7 +21,8 @@
   --lens-rest: rgba(30, 36, 48, 0.1);
   --lens-body: rgba(255, 255, 255, 0.28);
 }
-:root[data-theme="dark"] {
+/* Dark glass in dark mode, and on the rooms with light ink (css/rooms.css). */
+:root:is([data-theme="dark"], [data-room="pickem"], [data-room="sportsbook"]) {
   --glass-body: linear-gradient(180deg, rgba(62, 62, 60, 0.52), rgba(30, 30, 29, 0.6));
   --glass-solid: #2a2a28;
   --glass-shine: rgba(255, 255, 255, 0.5);
@@ -162,7 +163,7 @@ body:is([data-view="theatre"], [data-view="reveal"]) :is(.bottom-nav, .theme-gla
     font: 400 0.9375rem / 1 var(--font-helvetica); pointer-events: none;
     --glass-body: linear-gradient(180deg, rgba(250, 251, 253, 0.8), rgba(232, 235, 240, 0.72));     /* a touch more body: words are thinner than icons */
   }
-  :root[data-theme="dark"] .top-nav { --glass-body: linear-gradient(180deg, rgba(62, 62, 60, 0.7), rgba(30, 30, 29, 0.76)); }
+  :root:is([data-theme="dark"], [data-room="pickem"], [data-room="sportsbook"]) .top-nav { --glass-body: linear-gradient(180deg, rgba(62, 62, 60, 0.7), rgba(30, 30, 29, 0.76)); }
   [data-page="resources"] .top-nav { --tn-column: 56rem; }      /* .col-wide */
   [data-view="case"] .top-nav { --tn-rest: var(--s-2); }        /* .bar's padding */
 
