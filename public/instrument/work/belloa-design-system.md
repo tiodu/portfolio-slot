@@ -1,4 +1,4 @@
-# Belloa Design System: case study by Eduardo de Souza
+# iGaming Design System: case study by Eduardo de Souza
 
 > One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.
 
@@ -25,7 +25,7 @@ Every new operator brand made it worse, because styling one took 84 separate col
 
 ## Making the case
 
-I pushed for one design system across all three products. It met resistance, because each development team already had its own technology.
+I pushed for one design system across all three products. We called it Belloa, after the platform it was for. It met resistance, because each development team already had its own technology.
 
 Two things opened the door. Our new fantasy game, Pick'em, was starting from a blank page in React. Then the old sportsbook and casino platform moved to React too. For the first time, the products could share the same foundations.
 

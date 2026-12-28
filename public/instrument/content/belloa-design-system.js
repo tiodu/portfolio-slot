@@ -1,5 +1,6 @@
 /*
- * Belloa Design System, case study. Eduardo owns this copy: edit freely.
+ * iGaming Design System, case study. It was called Belloa until Dec 2026.
+ * Eduardo owns this copy: edit freely.
  * Show-first layout: see "The show layout" in README.md.
  * Nothing here is invented: gaps are [TODO]. Facts come from Eduardo's own
  * account (22 and 28 Dec 2026), from counting the variables in his Figma file,
@@ -9,7 +10,7 @@ const B = 'media/belloa-design-system/';
 
 const belloa = {
   layout: 'show',
-  title: 'Belloa Design System',
+  title: 'iGaming Design System',
   summary: "One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.",
   role: 'Product Design Manager',
   team: '3 designers, 2 product managers, 3 engineers',

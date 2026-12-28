@@ -67,7 +67,7 @@ export const studies = [
     slug: 'belloa-design-system',
     cover: 'media/covers/belloa-design-system.webp',
     square: 'media/covers/belloa-design-system-square.webp',
-    title: 'Belloa Design System',
+    title: 'iGaming Design System',
     reelLabel: 'DESIGN SYSTEM',
     summary: "One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.",
     role: 'Product Design Manager',

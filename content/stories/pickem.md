@@ -30,7 +30,7 @@ We studied the leading apps closely. DraftKings Pick6 informed our navigation an
 
 **Layers that work in any brand.** The screen has panels on top of panels. We gave the background the darkest colour and made each layer above it one step lighter. We called it Pizza Logic, because you stack it like toppings. It keeps the depth clear in any operator's colours.
 
-**Built with the design system, not after it.** Pick'em and the Belloa Design System were designed side by side. Every card and slip component fed into the system. Styling Pick'em for a new brand also showed us we had too many colour tokens, which started the cut from 84 to 44.
+**Built with the design system, not after it.** Pick'em and the iGaming Design System were designed side by side. Every card and slip component fed into the system. Styling Pick'em for a new brand also showed us we had too many colour tokens, which started the cut from 84 to 44.
 
 ## Testing with beginners
 
