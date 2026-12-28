@@ -10,7 +10,7 @@
  * Runs before every `npm run build`, so it cannot drift from the content.
  * By hand: npm run site. Share images need Chrome: npm run site:images.
  */
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { BASE, HOME, ORIGIN, pages, pathOf, person, urlOf } from "./site.mjs";
 import { articleRows, cases, experience, fmtDate, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
@@ -117,6 +117,12 @@ for (const p of pages) {
 }
 
 // --------------------------------------------------- one page per case study
+/* The full story behind a case page, for its .md only. Optional. */
+const storyOf = (slug) => {
+  const file = resolve(import.meta.dirname, `../../content/stories/${slug}.md`);
+  return existsSync(file) ? readFileSync(file, "utf8") : undefined;
+};
+
 const template = readFileSync(resolve(import.meta.dirname, "case-page.html"), "utf8");
 mkdirSync(resolve(dir, "work"), { recursive: true });
 for (const f of readdirSync(resolve(dir, "work"))) if (/\.(html|md)$/.test(f)) rmSync(resolve(dir, "work", f));
@@ -142,7 +148,7 @@ function plainPage(html, path, next) {
 for (const p of work) {
   const { index, next, styles, slug } = p.study;
   const body = plainPage(renderCase(index), pathOf(p.file), next);
-  if (p.study.show) writeFileSync(resolve(dir, `work/${slug}.md`), toMarkdown({ ...p.study.show, slug }, { base: BASE, home: HOME, page: urlOf(p.file), author: person }));
+  if (p.study.show) writeFileSync(resolve(dir, `work/${slug}.md`), toMarkdown({ ...p.study.show, slug }, { base: BASE, home: HOME, page: urlOf(p.file), author: person, story: storyOf(slug) }));
   const fill = {
     markdown: p.study.show ? `<link rel="alternate" type="text/markdown" href="work/${slug}.md">\n  ` : "",
     head: head(p, [caseNode(p), personNode]),

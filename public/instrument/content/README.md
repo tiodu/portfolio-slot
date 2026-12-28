@@ -51,7 +51,7 @@ const study = {
   layout: 'show',
   title,                                    // short: "Pick'em"
   summary,                                  // plain text, about the business, two lines at most
-  role, company, team,                      // for the .md only
+  role, company, team, when,                // for the .md only; when is optional
   link: { href, label },                    // optional
   facts: [{ icon, label, value }],          // up to 5; icon: goal | live | role | brand | result
   shots: [                                  // the carousel, in order, strongest first
@@ -75,6 +75,9 @@ const study = {
 - Pages without a clip have no Pause button.
 - Captions: 60 characters at most (two lines under a phone screen), the build fails over that.
 - `alt` says what is on screen in full: the .md uses it as the description.
+- The full story goes in `content/stories/<slug>.md`, at the repo's root:
+  sections from `##` down, no title or key facts. The .md then carries it in
+  place of the results and insights. The page stays short.
 - `npm run site` writes `work/<slug>.html` and `work/<slug>.md`. Never
   edit those two by hand.
 - A fact, shot or insight with `[TODO]` in it, and every `placeholder`, stays
