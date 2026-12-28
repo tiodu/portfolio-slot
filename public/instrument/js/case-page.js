@@ -20,13 +20,14 @@ const wire = () => {
 wire();
 initThemeToggle();
 
+let shown = location.pathname;
+
 /* Scrolling on past the foot, or the link there, rolls to the next page.
    The next page is fetched and shown here, under its own address. */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const nextLink = () => root.querySelector('a.pull-again');
   let doc = null;            // the page waiting on the next face
   let href = '';
-  let shown = location.pathname;
   const reelFlip = createReelFlip({
     page: root,
     canPull: () => Boolean(nextLink()),
@@ -70,6 +71,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     e.preventDefault();
     if (!(await reelFlip.flip()) && !reelFlip.turning) location.href = a.href;   // no next face: an ordinary link
   });
-  // Back and forward: load whichever page the address now names.
-  addEventListener('popstate', () => { if (location.pathname !== shown) location.reload(); });
 }
+
+/* Back and forward: load whichever page the address now names. Without a roll
+   too: a case study the home page opened, once reloaded, is this page, and
+   Back then only changes the address. */
+addEventListener('popstate', () => { if (location.pathname !== shown) location.reload(); });

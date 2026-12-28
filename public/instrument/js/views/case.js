@@ -8,7 +8,7 @@
 import { studies, awards, TODO } from '../content.js';
 import { dur, cssEase } from '../tokens.js';
 import { animate } from '../motion.js';
-import { inPage } from '../router.js';
+import { caseHref } from '../router.js';
 import { renderShow, wireShow } from './show.js';
 
 /* Per-study detail files: content/<slug>.js, one per case, owned by that
@@ -108,11 +108,11 @@ function renderBlock(b) {
   const html = block[b.type] ? block[b.type](b) : '';
   return b.anchor ? html.replace(/^\s*<\w+/, (tag) => `${tag} id="${anchorId(b.anchor)}"`) : html;
 }
-function toc(sections) {
+function toc(sections, slug) {
   const marks = sections.filter((b) => b.anchor);
   if (marks.length < 3) return '';
   return `<nav class="cs-toc" aria-label="On this page" data-reveal><ol>${marks.map((b) =>
-    `<li><a href="${inPage(`#${anchorId(b.anchor)}`)}" data-jump>${rich(b.toc ?? b.heading)}</a></li>`).join('')}</ol></nav>`;
+    `<li><a href="${caseHref(slug)}#${anchorId(b.anchor)}" data-jump>${rich(b.toc ?? b.heading)}</a></li>`).join('')}</ol></nav>`;
 }
 function wireJumps(root) {
   if (root.dataset.jumps) return;
@@ -168,7 +168,7 @@ function renderDetail(s, d, index) {
 
     ${d.cover ? media(d.cover, `cs-cover cs-${d.cover.size ?? 'full'}`) : ''}
 
-    ${toc(d.sections ?? [])}
+    ${toc(d.sections ?? [], s.slug)}
 
     ${(d.sections ?? []).map(renderBlock).join('\n')}
 
@@ -177,7 +177,7 @@ function renderDetail(s, d, index) {
         <span class="pa-label">Pull again</span>
         <span class="pa-next mono">Lands ${next.n}, ${next.title}</span>
       </button>
-      <a class="mono cs-all" href="${inPage('#work')}" data-action="all-work">Or see all work</a>
+      <a class="mono cs-all" href="/#work" data-action="all-work">Or see all work</a>
     </footer>
   </article>`;
 }
@@ -296,7 +296,7 @@ export function renderCase(index, { wire = true } = {}) {
         <span class="pa-label">Pull again</span>
         <span class="pa-next mono">Lands ${next.n}, ${next.title}</span>
       </button>
-      <a class="mono cs-all" href="${inPage('#work')}" data-action="all-work">Or see all work</a>
+      <a class="mono cs-all" href="/#work" data-action="all-work">Or see all work</a>
     </footer>
   </article>`;
 }

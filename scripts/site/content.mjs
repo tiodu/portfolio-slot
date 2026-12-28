@@ -48,8 +48,7 @@ const cases = await Promise.all(studies.map(async (s, i) => {
 export { cases, experience, years, more, writing, sideProjects, lists, renderCase, articleRows, fmtDate };
 
 export const prerendered = {
-  // Without JavaScript the list links to the plain pages, not the hash routes.
-  "work-list": capture(renderColumnIndex).replace(/href="#\/work\/([\w-]+)"/g, 'href="/work/$1"'),
+  "work-list": capture(renderColumnIndex),
   "more-list": capture(renderMoreWork),
   "writing-list": capture(renderWriting),
   "side-list": capture(renderSideProjects),
