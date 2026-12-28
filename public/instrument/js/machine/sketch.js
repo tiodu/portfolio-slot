@@ -26,10 +26,11 @@ const INK = '#2b5c8f';
 
 // The storyboard, in milliseconds. The strokes carry their own times (strokes).
 const FILL = [760, 1380];                 // pencil, then colour, from the lower left up
-const ARRIVE = { reels: 1200, lever: 1430, badge: 1540, lamps: 1580, stickers: 1640 };
+const ARRIVE = { reels: 1200, lever: 1430, badge: 1540, lamps: 1580 };
 const LAND = [1950, 2130, 2330];          // the reels stop, left to right
 const LIGHT = 2390;                       // the first lamp comes on
-const END = 2650;
+const STICK = [2470, 2850], STICK_MS = 540;   // then somebody sticks the stickers on, one after the other
+const END = 3420;
 
 const span = (a, b, t) => clamp((t - a) / (b - a));
 const easeOut = (p) => 1 - (1 - p) ** 3;
@@ -78,7 +79,7 @@ function cutter() {
 /* ----------------------------------------------------------- the drawing
    Every stroke by hand: the edges a draughtsman would draw, not the edges
    the mesh has. [points, start ms, length ms, width px, part] */
-function strokes(spec, stickers) {
+function strokes(spec) {
   const b = spec.body, y0 = spec.base.height, y1 = y0 + b.height, mid = (y0 + y1) / 2, hw = b.width / 2, hh = b.height / 2;
   const c = CORE, F = c.plateFront + 0.006, wy = c.winY, rear = c.faceZ - b.depth, S = 0.72;
   const list = [];
@@ -130,15 +131,12 @@ function strokes(spec, stickers) {
   const arm = (x, y) => [lx + x, ly + y * Math.cos(q), y * Math.sin(q) + 0.05];
   for (const s of [-1, 1]) add([arm(s * 0.046, 0.1), arm(s * 0.04, L - 0.17)], 600, 160, 1.2, 'lever');
   add(circle((p, s) => { const o = arm(0, L); return [o[0] + p * 0.176, o[1] + s * 0.176, o[2] + 0.03]; }), 700, 160, 1.6, 'lever');
-
-  // Stickers, as rough boxes to be filled later.
-  for (const [cx, cy, w, h, an] of stickers) add(flat(outline(0, 0, w / 2, h / 2, 0.06), 0).map(([x, y]) => [cx + x * Math.cos(an) - y * Math.sin(an), cy + x * Math.sin(an) + y * Math.cos(an), F + 0.012]), 680, 160, 1, 'stickers');
   return list;
 }
 
-function drawing(spec, stickers) {
+function drawing(spec) {
   const root = new THREE.Group();
-  const lines = strokes(spec, stickers).map((s) => {
+  const lines = strokes(spec).map((s) => {
     const pts = [];                       // short, even steps, so a line can stop anywhere
     s.pts.forEach((p, i) => {
       if (!i) { pts.push(...p); return; }
@@ -188,6 +186,65 @@ function ghostOf(parts) {
   return { root, dispose: () => mask.dispose() };
 }
 
+/* A sticker going on by hand: held in front of the panel with its far side
+   curled back, then smoothed down from one side to the other. The bend is the
+   one that lifts the Figma corner (stickers.js), with a fold that travels.
+   Every point is worked out from where it ends up, so p = 1 is the sticker.
+   Its shadow is the same shape pressed flat, further off the higher it is. */
+const HOLD = 0.45, CURL = 0.2, CURL_MAX = 1.9;        // share of the time held, radius, how far it turns
+function sticking(object, [dx, dy]) {
+  const front = object.children[0], geo = front.geometry, pos = geo.attributes.position;   // the backing shares it
+  const final = pos.array.slice(), normals = geo.attributes.normal.array.slice();
+  geo.computeBoundingBox();
+  const mid = geo.boundingBox.getCenter(new THREE.Vector3()), flat = geo.boundingBox.min.z;
+  let from = Infinity, to = -Infinity;
+  for (let i = 0; i < final.length; i += 3) { const u = final[i] * dx + final[i + 1] * dy; from = Math.min(from, u); to = Math.max(to, u); }
+
+  const shape = geo.clone(), under = shape.attributes.position;
+  const shadow = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({
+    map: front.material.map, color: '#2a2010', alphaTest: 0.02, transparent: true, opacity: 0, toneMapped: false,
+    depthFunc: THREE.LessDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  }));
+  shadow.frustumCulled = false;
+  object.add(shadow);
+
+  function restore() {
+    pos.array.set(final); geo.attributes.normal.array.set(normals);
+    pos.needsUpdate = geo.attributes.normal.needsUpdate = true;
+    shadow.visible = false;
+  }
+  return {
+    restore,
+    dispose() { shadow.removeFromParent(); shape.dispose(); shadow.material.dispose(); },
+    at(p) {
+      if (p >= 1) { restore(); return; }
+      const near = 1 - inOut(span(0.1, HOLD, p));                     // 1 in the hand, 0 on the panel
+      const size = lerp(0.6, 1, easeOut(span(0, 0.16, p))) * (1 + 0.22 * near);
+      const fold = lerp(from + (to - from) * 0.45, to, inOut(span(HOLD - 0.08, 1, p)));
+      for (let i = 0; i < final.length; i += 3) {
+        let x = final[i], y = final[i + 1], z = final[i + 2];
+        const past = x * dx + y * dy - fold;
+        if (past > 0) {
+          const a = Math.min(past / CURL, CURL_MAX), rest = past - a * CURL;
+          const along = CURL * Math.sin(a) + rest * Math.cos(CURL_MAX) - past;
+          x += dx * along; y += dy * along;
+          z += CURL * (1 - Math.cos(a)) + rest * Math.sin(CURL_MAX);
+        }
+        x = mid.x + (x - mid.x) * size + 0.1 * near;
+        y = mid.y + (y - mid.y) * size - 0.16 * near;
+        z += 0.45 * near;
+        pos.array[i] = x; pos.array[i + 1] = y; pos.array[i + 2] = z;
+        const high = z - flat;
+        under.array[i] = x + high * 0.22; under.array[i + 1] = y - high * 0.3; under.array[i + 2] = flat - 0.0005;
+      }
+      pos.needsUpdate = under.needsUpdate = true;
+      geo.computeVertexNormals();
+      shadow.visible = true;
+      shadow.material.opacity = 0.3 * (1 - 0.45 * near) * span(0, 0.12, p) * (1 - span(0.85, 1, p));
+    },
+  };
+}
+
 /* stage: what the picture is made of (stage.js, prepareSketch). The cabinet's
    parts are told apart by the names buildCabinet gives them. */
 export function createSketch({ cabinet, reels, lever, spec, render }) {
@@ -201,8 +258,9 @@ export function createSketch({ cabinet, reels, lever, spec, render }) {
   const rest = reels.pose(), blurs = reels.root.children.map((r) => r.children[CORE.cells].material);
   const shade = shadow.map((o) => o.material.opacity);
 
-  const paper = drawing(spec, [[1.26, 0.24, 0.36, 0.5, -0.09], [0.99, 0.14, 0.4, 0.4, 0.22]]);
+  const paper = drawing(spec);
   const ghost = ghostOf([['body', body], ['reels', parts.reels], ['lever', parts.lever]]);
+  const hands = stickers.map((o, i) => sticking(o, i % 2 ? [0.6, 0.8] : [0.8, 0.6]));
   const cut = cutter(), worn = [];
   for (const root of [...body, ...slot]) root.traverse((o) => {
     if (!o.isMesh) return;
@@ -232,7 +290,7 @@ export function createSketch({ cabinet, reels, lever, spec, render }) {
     arrive(parts.lever, ARRIVE.lever, 320, t, [0.55, 0, 0]);
     arrive(badge, ARRIVE.badge, 240, t, [0, 0, 0.35]);
     show(parts.lamps, t > ARRIVE.lamps);
-    stickers.forEach((o, i) => arrive([o], ARRIVE.stickers + i * 130, 240, t, [0.12, 0.06, 0.5]));
+    stickers.forEach((o, i) => { show([o], t > STICK[i]); hands[i].at(span(STICK[i], STICK[i] + STICK_MS, t)); });
 
     const now = rest.map((phi, i) => reelAt(i, t, phi));
     reels.restore(now.map((r) => r.phi));
@@ -248,6 +306,7 @@ export function createSketch({ cabinet, reels, lever, spec, render }) {
   function end() {
     worn.forEach(([o, m]) => { o.material = m; });
     base.forEach((b, o) => { o.position.copy(b.at); o.visible = b.visible; });
+    hands.forEach((hand) => { hand.restore(); hand.dispose(); });
     over.forEach((o) => { o.visible = true; });
     shadow.forEach((o, i) => { o.material.opacity = shade[i]; });
     for (const extra of [paper, ghost]) { extra.root.removeFromParent(); extra.dispose(); }
