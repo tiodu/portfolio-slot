@@ -13,7 +13,7 @@
 - Company: WA Technology
 - Team: 3 designers, 2 product managers, 3 engineers
 - Demo: https://igaming-design-system.vercel.app/sportsbook
-- Page: https://www.eduardodesouza.me/work/belloa-design-system?from=ai
+- Page: https://www.eduardodesouza.me/work/igaming-design-system?from=ai
 
 ## The problem
 
@@ -96,25 +96,25 @@ You can try a [sportsbook built with it](https://igaming-design-system.vercel.ap
 ## Screens
 
 - **A sportsbook built from the coded parts.** A sportsbook home page on a phone, built from the coded components: search, a live match banner, sports and featured matches. Teams and prices are made up.
-  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/kit-sportsbook-phone.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/kit-sportsbook-phone.webp
 - **The same parts on a desktop.** The same sportsbook on a desktop, with a menu on the left, matches in the middle and the betslip on the right.
-  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/kit-sportsbook.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/kit-sportsbook.webp
 - **Every component has its own page.** The documentation site: a list of all 116 components, with live previews of the match card, featured match card and match header.
-  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/kit-components.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/kit-components.webp
 - **The account screen in the default theme.**
-  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/account-default.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/account-default.webp
 - **The same screen in another brand.**
-  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/account-brand.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/account-brand.webp
 - **One card, in the colours of different brands.** The same balance card and Deposit button in the colours of different brands, light and dark. Redrawn from the colour values in the design file.
-  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/themes.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/themes.webp
 - **Every colour is named for its job.** The status colours: critical, success and warning, each with a foreground and a background, its purpose and its value in the dark theme.
-  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/tokens.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/tokens.webp
 - **Shared parts, swapped into every screen.** The shared button in seven styles and three sizes, plus the disabled state. Shared parts like this one were swapped into every screen already designed.
-  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/buttons.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/buttons.webp
 - **Pop-ups share one pattern.** A pop-up over the account screen: a red bin icon, the title Delete account, a warning, then a red Delete button above Cancel.
-  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/dialog-delete.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/dialog-delete.webp
 - **Only the icon, words and colour change.** The same pop-up asking the player to set session limits, with a yellow warning icon and a green Confirm button.
-  - Image: https://www.eduardodesouza.me/instrument/media/belloa-design-system/dialog-limits.webp
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/dialog-limits.webp
 
 ## Pick any brand colour
 

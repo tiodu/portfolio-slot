@@ -23,7 +23,7 @@ const oldAddresses = Object.entries({
   "/articles": `/#writing`,
   "/projects/wa-fantasy-pickem": "/work/pickem",
   "/projects/free-to-play": "/work/pickem",
-  "/projects/wa-belloa-design-system": "/work/belloa-design-system",
+  "/projects/wa-belloa-design-system": "/work/igaming-design-system",
   "/projects/belloa-back-office-redesign": `/#more-belloa-back-office`,
   "/projects/road-ready": `/#more-road-ready`,
   "/projects/wa-fantasy-back-office": `/#work`,
@@ -36,7 +36,7 @@ const retired = Object.entries({
   "/instrument": "/",
   "/instrument/index.html": "/",
   "/instrument/poc.html": "/",
-  "/work/belloa-ds": "/work/belloa-design-system",
+  "/work/belloa-ds": "/work/igaming-design-system",
   "/work/f2p-library": "/work/pickem",
   "/work/roadready": "/#more-road-ready",
   "/work/back-office": "/#more-belloa-back-office",
@@ -72,6 +72,10 @@ const nextConfig: NextConfig = {
       // RoadReady moved off the machine, to More work on the home page.
       { source: "/instrument/work/road-ready.html", destination: "/#more-road-ready", permanent: false },
       ...retired,
+      // Renamed 28 Dec 2026, to match its title: the page, its .md and its images.
+      { source: "/:dir(work|instrument/work)/belloa-design-system{.html}?", destination: "/work/igaming-design-system", permanent: true },
+      { source: "/:dir(work|instrument/work)/belloa-design-system.md", destination: "/work/igaming-design-system.md", permanent: true },
+      { source: "/instrument/media/belloa-design-system/:file", destination: "/instrument/media/igaming-design-system/:file", permanent: true },
       // The addresses until 26 Dec 2026 (the CV and .md files: 28 Dec).
       // Browsers carry any #part over. Permanent: these pages have moved for
       // good, and the previous portfolio never used /instrument.

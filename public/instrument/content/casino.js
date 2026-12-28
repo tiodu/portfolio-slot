@@ -96,7 +96,7 @@ const casino = {
     { title: 'Separate searches for casino and sports', text: 'People look for a game and a match in different ways, so we split the search. It also helps results load faster.' },
     { title: 'Desk research set the direction', text: "Direct player testing wasn't possible in this market, so we audited leading casino lobbies to benchmark navigation, search and filtering." },
     { title: 'One component at a time', text: 'We worked in sprints, mostly in Figma, and a developer built every component in React with Claude Code.' },
-    { title: 'One lobby for every brand', text: "Each operator's colours and font come from our design system, so nobody redraws the lobby.", link: { slug: 'belloa-design-system', label: 'Try a brand colour' } },
+    { title: 'One lobby for every brand', text: "Each operator's colours and font come from our design system, so nobody redraws the lobby.", link: { slug: 'igaming-design-system', label: 'Try a brand colour' } },
   ],
 };
 
