@@ -74,7 +74,7 @@ const work = cases.map((c) => ({
 const caseNode = (p) => ({
   "@type": "CreativeWork", "@id": `${urlOf(p.file)}#work`, name: p.study.title, description: p.description,
   url: urlOf(p.file), image: `${BASE}/media/share/${p.id}.jpg`, genre: "Case study", inLanguage: "en-GB",
-  about: p.study.platform, ...(/^\d{4}$/.test(p.study.year) && { dateCreated: p.study.year }),
+  about: p.study.platform, ...(/^\d{4}/.test(p.study.year) && { dateCreated: p.study.year.slice(0, 4) }),   // a range counts from its first year
   author: { "@id": personId },
 });
 const articles = writing.map((a) => ({
