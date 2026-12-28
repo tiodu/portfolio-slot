@@ -1,8 +1,8 @@
 /*
  * Sportsbook, case study 02. Eduardo owns this copy: edit freely.
  * Show-first layout: see "The show layout" in README.md.
- * Facts are Eduardo's (22 Dec 2026). It is a working demo:
- * quote no live figures. Screens are the Figma designs, cropped,
+ * Facts are Eduardo's (22 Dec 2026).
+ * Quote no live figures, and claim no launch. Screens are the Figma designs, cropped,
  * with their sample data. Gaps are [TODO].
  */
 const S = 'media/sportsbook/';
@@ -16,7 +16,6 @@ const sportsbook = {
 
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Make live betting clear on a phone' },
-    { icon: 'live', label: 'Status', value: 'Working React demo' },
     { icon: 'role', label: 'My role', value: 'Design lead, in Figma and Claude Code' },
     { icon: 'brand', label: 'Built as', value: "White label, any operator's brand" },
     { icon: 'result', label: 'Result', value: 'Time to bet down from 12s to 7s' },
@@ -55,11 +54,11 @@ const sportsbook = {
       alt: 'A suspended pick, struck through but still in the betslip. The bet button is disabled and reads Remove suspended selections.',
       caption: 'A suspended pick never disappears' },
     { kind: 'placeholder', width: 540, height: 1062,
-      alt: 'Recording of the working demo, from home page to placed bet',
-      caption: 'The working demo, recorded [TODO]' },
+      alt: 'Recording of the sportsbook, from home page to placed bet',
+      caption: 'From home page to placed bet [TODO]' },
   ],
 
-  /* Eduardo's figures (26 Dec 2026): the working demo against the legacy template.
+  /* Eduardo's figures (26 Dec 2026): the new template against the legacy template.
      Betslip abandonment was not measured, so it is never a result. */
   results: {
     heading: 'Compared with the legacy template',
@@ -71,7 +70,7 @@ const sportsbook = {
       { title: 'Fewer steps to a bet', text: 'The legacy template sent players to the match page first. Now they scroll less, both down and sideways, and pages load faster.' },
       { title: 'Easier live bets and multiples', text: 'Both were design goals from the start, and the flow now takes less work.' },
       { title: 'Clearer odds changes', text: "The price shows when it moves, and it's clearer what to tap next." },
-      { title: "What I'd measure next", text: 'Betslip abandonment. That needs real players, not a demo.' },
+      { title: "What I'd measure next", text: 'Betslip abandonment. That needs real players.' },
     ],
   },
 

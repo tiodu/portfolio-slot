@@ -20,7 +20,6 @@ const belloa = {
     { icon: 'role', label: 'My role', value: 'Made the case, then led the design' },
     { icon: 'brand', label: 'Built for', value: 'Seven brands, in 12 colour themes' },
     { icon: 'result', label: 'Result', value: 'Colour tokens cut down to 44' },
-    { icon: 'live', label: 'Template', value: 'Working React demo' },
   ],
 
   /* The carousel, in order. fit: 'contain' keeps a wide screen whole. */
