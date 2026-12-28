@@ -1,0 +1,58 @@
+## The problem
+
+Most sportsbooks are designed for people who already bet. They open on a wall of teams, markets and decimal odds. Someone who follows a player rather than a team has nowhere easy to start.
+
+Operators felt this too. Their feedback was that a simpler game is an easier first step than a full sportsbook.
+
+Consumer apps such as PrizePicks and Underdog Fantasy had already shown that a yes-or-no style of question works. We set out to design a version that any operator could run under its own brand.
+
+## Starting from a blank page
+
+This was my first product built from nothing. There was no earlier version to improve and no design to inherit.
+
+We studied the leading apps closely. DraftKings Pick6 informed our navigation and the order of information on the player card. PrizePicks showed how quick a bet slip can be. I didn't want a copy of either. Theirs serve one brand, and ours had to serve many.
+
+## How it works
+
+1. **Pick a player.** Each card shows an athlete, a match and a number, such as 3.5 assists. You say More or Less.
+2. **Build a lineup.** Every pick raises the top payout: three picks pay up to 12x, four up to 20x and five up to 40x. A bar at the bottom keeps count.
+3. **Choose your risk.** Power Play needs every pick to be right. Flex Play forgives a miss and pays less.
+
+## What I chose, and what I turned down
+
+**One question, not a list of markets.** More or Less is the whole game. There are no market menus or odds formats to learn first.
+
+**The athlete leads the card.** Star players work like brands. People recognise them at a glance, so the player comes first and the number second.
+
+**Drawn kits where photos weren't licensed.** Player photos come with image rights. My team drew vector kits in-house, under my direction, so a card still looks finished without a photo.
+
+**A way to lose one pick and still win.** One wrong answer ending the whole entry is harsh for a beginner. Flex Play gives them a softer option.
+
+**Layers that work in any brand.** The screen has panels on top of panels. We gave the background the darkest colour and made each layer above it one step lighter. We called it Pizza Logic, because you stack it like toppings. It keeps the depth clear in any operator's colours.
+
+**Built with the design system, not after it.** Pick'em and the Belloa Design System were designed side by side. Every card and slip component fed into the system. Styling Pick'em for a new brand also showed us we had too many colour tokens, which started the cut from 84 to 44.
+
+## What went wrong
+
+I went straight to polished screens. We skipped rough versions, so we redid the same player card sprint after sprint.
+
+## What changed
+
+Pick'em launched with F12 in Brazil under the name Chute Certo:
+
+- F12's total deposits rose 12% in the first month.
+- Traffic to F12 rose 6%.
+- 4% of Pick'em players went on to bet on the sportsbook in the same session.
+
+For me the deposits matter most. The goal was to bring new players to the sportsbook, and that is the number closest to it.
+
+It ran until Brazil banned online betting in 2026.
+
+## What came next
+
+Two free games reuse the same parts. In **Player Reveals**, the athlete card itself becomes the game. In **Predict 6**, players guess six scores before the round starts. Because the cards, surfaces and entry screens already existed, neither game had to start from a blank page.
+
+## What I'd do differently
+
+- **Settle the card in rough form first.** It's the centre of the product, and it deserved the cheapest experiments.
+- **Plan the follow-up measurements before launch.** I wanted to track player satisfaction and retention, but there wasn't time. Deposits tell you people came. They don't tell you if people enjoyed it.

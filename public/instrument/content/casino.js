@@ -16,6 +16,7 @@ const casino = {
   role: 'Product Design Manager',
   team: '2 designers, 1 product owner, 1 developer',
   company: 'WA Technology',
+  when: 'Work started in early 2026',
 
   /* Up to 5. icon: goal, live, role, brand or result (js/views/show.js). */
   facts: [

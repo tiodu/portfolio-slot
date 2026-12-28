@@ -13,6 +13,7 @@ const sportsbook = {
   summary: 'A white-label sportsbook template built around live betting: find a match, read the odds, place the bet, track it.',
   role: 'Product Design Manager',
   company: 'WA Technology',
+  when: 'Work started in early 2026',
 
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Make live betting clear on a phone' },

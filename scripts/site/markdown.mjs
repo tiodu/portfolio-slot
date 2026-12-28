@@ -1,6 +1,8 @@
 /*
  * The .md twin of a show-first case page, for a recruiter's AI assistant.
  * One content file in (content/<slug>.js), the page and work/<slug>.md out.
+ * The page is the short version. When content/stories/<slug>.md exists, the
+ * .md tells that full story in place of the page's results and insights.
  */
 import { metricLine } from "../../public/instrument/js/views/metrics.js";
 
@@ -21,7 +23,7 @@ const points = (heading, items = [], { metrics = [], note } = {}) => {
 };
 
 /* The .md states facts only: anything with a gap in it is left out. */
-export function toMarkdown(s, { base, home, page, author }) {
+export function toMarkdown(s, { base, home, page, author, story }) {
   if (s.facts.length > FACTS_MAX) throw new Error(`${s.slug}: ${FACTS_MAX} key facts at most`);
   const insights = s.insights ?? [];
   if (insights.length > INSIGHTS_MAX) throw new Error(`${s.slug}: ${INSIGHTS_MAX} insights at most`);
@@ -37,14 +39,15 @@ export function toMarkdown(s, { base, home, page, author }) {
     "## Key facts",
     [
       ...s.facts.filter((it) => !holds(it.value)).map((it) => `- ${it.label}: ${it.value}`),
-      ...[["Title", s.role], ["Company", s.company], ["Team", s.team], ["Live product", s.link?.href], ["Page", `${page}${FROM_AI}`]]
+      ...[["Title", s.role], ["Company", s.company], ["Team", s.team], ["When", s.when], ["Live product", s.link?.href], ["Page", `${page}${FROM_AI}`]]
         .filter(([, v]) => v && !holds(v)).map(([k, v]) => `- ${k}: ${v}`),
     ].join("\n"),
+    ...(story ? [story.trim()] : []),
     "## Screens",
     s.shots.filter((it) => !holds(it.caption)).map(shot).join("\n"),
-    ...points(s.results?.heading, s.results?.items, s.results),
+    ...(story ? [] : points(s.results?.heading, s.results?.items, s.results)),
     ...(s.operator ? [`## ${s.operator.heading}`, `${s.operator.text} On the page, a visitor can reorder ${s.operator.widgets.length} lobby widgets (${s.operator.widgets.map((w) => w.name).join(", ")}) or switch them off, and the lobby follows.`] : []),
-    ...points("What shaped it", insights),
+    ...(story ? [] : points("What shaped it", insights)),
     "## Author",
     [`${author.name}, ${author.role}, now at ${author.employer}. ${author.location}.`, "", author.proof, "", `- All work and contact: ${home}${FROM_AI}`, ...author.profiles.map(([name, href]) => `- ${name}: ${href}`)].join("\n"),
   ];
