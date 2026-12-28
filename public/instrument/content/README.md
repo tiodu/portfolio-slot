@@ -64,6 +64,7 @@ const study = {
   results: { heading, metrics, note, items: [{ title, text }] },   // optional, above the insights: measured only
                                             // metrics: { value, label } or { label, from: { name, n }, to: { name, n }, unit } (js/views/metrics.js)
   insights: [{ title, text, link }],              // optional, up to 5: why it went this way. No full stop on title. link: { slug, label } points to another case study
+  decision: { title, why, cost },           // optional, below the insights: one choice and its trade-off, taken from the story. Don't repeat an insight. No full stop on title
 };
 ```
 
@@ -78,7 +79,7 @@ const study = {
 - `alt` says what is on screen in full: the .md uses it as the description.
 - The full story goes in `content/stories/<slug>.md`, at the repo's root:
   sections from `##` down, no title or key facts. The .md then carries it in
-  place of the results and insights. The page stays short.
+  place of the results, insights and decision. The page stays short.
 - `npm run site` writes `work/<slug>.html` and `work/<slug>.md`. Never
   edit those two by hand.
 - A fact, shot or insight with `[TODO]` in it, and every `placeholder`, stays

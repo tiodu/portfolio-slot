@@ -170,6 +170,13 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
 .insights li { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
 .insights strong { display: block; color: var(--ink); font-weight: 500; }
 
+/* One decision and what it cost (`decision` in the content file). */
+.decision p { margin-top: var(--s-2); font-size: 0.9375rem; line-height: 1.45; }
+.decision dl { display: grid; gap: var(--s-1); margin: 0; }
+.decision dl > div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--s-1); font-size: 0.9375rem; line-height: 1.45; }
+.decision dt { color: var(--ink); }
+.decision dd { margin: 0; color: var(--ink-2); text-wrap: pretty; }
+
 /* -------------------------------------------------------------- metrics
    The numbers in the page's largest text after the title (js/views/metrics.js). */
 .metrics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-2); margin-top: var(--s-2); }

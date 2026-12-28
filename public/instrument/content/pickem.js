@@ -68,7 +68,7 @@ const pickem = {
       { value: '+6%', label: 'traffic to F12' },
       { value: '4%', label: 'went on to bet on the sportsbook' },
     ],
-    note: "Deposits are F12's total. The 4% bet on both in the same session.",
+    note: "Deposits are F12's total, so I can't credit all of the rise to Pick'em. The 4% bet on both in the same session.",
     items: [
       { title: "What I'd measure next", text: "Player satisfaction and retention. There wasn't time to track either." },
     ],
@@ -82,6 +82,13 @@ const pickem = {
     { title: 'Vector kits solved the image rights problem', text: "Where player photos weren't licensed, my team drew vector kits in-house." },
     { title: 'Built alongside the design system', text: 'Every card and slip component fed straight into it, and two free-to-play games now reuse the same parts.' },
   ],
+
+  /* Why this, not that: one decision and its trade-off, below the insights. From content/stories. */
+  decision: {
+    title: 'One question, not a list of markets',
+    why: 'With no market menus or odds formats to learn first, someone new can start straight away.',
+    cost: 'Experienced bettors get fewer options than in a sportsbook.',
+  },
 };
 
 export default pickem;
