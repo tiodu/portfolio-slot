@@ -5,7 +5,7 @@
  * answers of 22 Dec 2026 and the lobby's design file. He confirmed
  * the game artwork can be shown, and that operators rearrange the lobby in a
  * back office the team built and he reviewed.
- * It is a working demo: quote no live figures.
+ * Status: a demo until Eduardo confirms that smaller brands went live.
  */
 const C = 'media/casino/';
 
@@ -23,7 +23,7 @@ const casino = {
     { icon: 'live', label: 'Status', value: 'Working React demo' },
     { icon: 'role', label: 'My role', value: 'Led two designers, designed core widgets, reviewed the back office' },
     { icon: 'brand', label: 'Built as', value: "One template, any operator's brand" },
-    { icon: 'result', label: 'Result', value: 'Finding a game is nearly 60% faster' },
+    { icon: 'result', label: 'Result', value: 'Finding a game is 20 to 30% faster' },
   ],
 
   /* The carousel, in order. */
@@ -64,13 +64,15 @@ const casino = {
       caption: 'The lobby in motion [TODO]' },
   ],
 
-  /* Eduardo's account (26 Dec 2026): the working demo against the legacy casino. */
+  /* Eduardo, 28 Dec 2026: use the figure on the product owner's page
+     (willbooth.dev/projects/casino-rebuild), which calls it early. The rest is
+     his account of 26 Dec 2026, against the legacy casino. */
   results: {
     heading: 'Compared with the legacy casino',
     metrics: [
-      { value: 'Nearly 60%', label: 'faster to find a game' },
+      { value: '20 to 30%', label: 'faster to find a game' },
     ],
-    note: 'Tested by our design and product team.',
+    note: 'Early figure. We had not yet run a full before and after comparison.',
     items: [
       { title: 'Search helps before you type', text: 'One tap shows recently played and featured games. Results then appear with each letter.' },
       { title: 'Less waiting', text: 'The whole casino loads much faster than before, so players reach a game sooner.' },

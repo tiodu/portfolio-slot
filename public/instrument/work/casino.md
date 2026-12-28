@@ -8,7 +8,7 @@
 - Status: Working React demo
 - My role: Led two designers, designed core widgets, reviewed the back office
 - Built as: One template, any operator's brand
-- Result: Finding a game is nearly 60% faster
+- Result: Finding a game is 20 to 30% faster
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 2 designers, 1 product owner, 1 developer
@@ -37,8 +37,8 @@
 
 ## Compared with the legacy casino
 
-- **Nearly 60% faster to find a game**
-- Tested by our design and product team.
+- **20 to 30% faster to find a game**
+- Early figure. We had not yet run a full before and after comparison.
 - **Search helps before you type.** One tap shows recently played and featured games. Results then appear with each letter.
 - **Less waiting.** The whole casino loads much faster than before, so players reach a game sooner.
 - **Easier to scan.** Each game's name and provider sit outside the artwork, which our tests found easier to scan.
