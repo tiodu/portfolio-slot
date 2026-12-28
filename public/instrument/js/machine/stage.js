@@ -26,6 +26,7 @@
 import * as THREE from 'three';
 import { buildCabinet, cabinetFrame, CORE } from './cabinet.js';
 import { createReels } from './reels.js';
+import { pixelBox } from '../pixel-digits.js';
 import { createLever } from './lever.js';
 import { readColors, cellTextures, blurStrip, repaintAll } from './textures.js';
 import { createStudio } from './studio.js';
@@ -112,6 +113,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const cabinet = buildCabinet(renderer, spec, colors, studies.length);
     const reels = createReels({
       textures: cells.textures,
+      numbers: studies.map((s) => s.n),
       blur: blurStrip(cells.canvases, renderer, CORE.cells),
       colors,
       onStop: (i) => { kickVel += 0.12; onReelStop?.(i); },
@@ -883,7 +885,8 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       applyCamera();
       machine.updateMatrixWorld(true);
       camera.updateMatrixWorld();      // project() reads matrixWorldInverse
-      const b = cells.boxes[study];
+      // A lit reel shows the pixel numeral, a paper one the printed numeral.
+      const b = room ? pixelBox(studies[study].n) : cells.boxes[study];
       const R = CORE.R;
       // Top-left and bottom-right of the numeral's line box, on the curved face.
       const a0 = (0.5 - b.y) * CORE.cellArc / R, a1 = (0.5 - b.y - b.h) * CORE.cellArc / R;

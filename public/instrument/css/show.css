@@ -42,8 +42,11 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
   grid-template-areas: "num title" "summary summary" "links links";
   padding: 0 0 var(--s-2); border-bottom: 0;
 }
-.show .cs-numeral { font-size: clamp(6.5rem, 5.5rem + 2vw, 7.5rem); }
-.show .cs-title { font-size: clamp(2.25rem, 2rem + 1vw, 3rem); padding-bottom: 1rem; }
+/* The reel's pixel numeral (js/pixel-digits.js). Whole pixels only, so every edge is sharp. */
+.show .cs-numeral { --px: 7px; margin: 14px 0; line-height: 0; }
+.show .cs-numeral svg { display: block; width: calc(var(--px) * var(--w)); height: calc(var(--px) * var(--h)); }
+.show .cs-title { font-size: clamp(2.25rem, 2rem + 1vw, 3rem); padding-bottom: 0.5rem; }   /* its last line stands level with the numeral */
+@media (max-width: 600px) { .show .cs-numeral { --px: 6px; } .show .cs-title { padding-bottom: 0.6rem; } }
 .show .cs-summary { font-size: 1.125rem; line-height: 1.4; max-width: none; padding-bottom: 0; text-wrap: pretty; }
 .show-links { grid-area: links; }
 .show-links a, .handoff a {

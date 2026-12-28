@@ -16,7 +16,7 @@ import { WORLD } from '../game/run.js';
 import { disposeAll } from './dispose.js';
 import { dur } from '../tokens.js';
 import { smoothstep } from '../motion.js';
-import { createScreens } from './screen.js';
+import { createScreens, digitTexture } from './screen.js';
 
 const N = CORE.cells;
 const STEP = (Math.PI * 2) / N;
@@ -41,7 +41,7 @@ function segmentGeometry(k, r = CORE.R) {
   return g;
 }
 
-export function createReels({ textures, blur, colors, onStop }) {
+export function createReels({ textures, numbers, blur, colors, onStop }) {
   const root = new THREE.Group();
   root.position.set(0, CORE.winY, CORE.reelZ);
 
@@ -118,16 +118,17 @@ export function createReels({ textures, blur, colors, onStop }) {
      screen lying on it (screen.js), and a reel that has landed switches its
      faces on, so the whole window becomes one display. */
   const glass = geos.map((_, k) => segmentGeometry(k, CORE.R * 1.0024));
+  const digits = numbers.map(digitTexture);
   const screens = reels.map((r) => {
-    const reel = createScreens(textures, colors, CORE.reelW / CORE.cellArc);
+    const reel = createScreens(textures, digits, colors);
     const meshes = glass.map((geo, k) => { const m = new THREE.Mesh(geo, reel.faces[k % reel.faces.length]); m.renderOrder = 0.5; m.visible = false; r.g.add(m); return m; });
     return { reel, meshes };
   });
   const printRoom = (landed, paint) => screens.forEach(({ reel }) => reel.print(landed, paint));
-  /* on: how much of each reel is switched on. sharp: 0 is big pixels, 1 the
-     clean print that the page takes over from. */
-  function lightRoom(on, sharp = 0) {
-    screens.forEach(({ reel, meshes }, i) => { reel.show(on[i], sharp); meshes.forEach((m) => { m.visible = on[i] > 0; }); });
+  /* on: how much of each reel is switched on. near: 0 at home, 1 with the
+     camera inside the reel, where the page takes over. */
+  function lightRoom(on, near = 0) {
+    screens.forEach(({ reel, meshes }, i) => { reel.show(on[i], near); meshes.forEach((m) => { m.visible = on[i] > 0; }); });
   }
 
   let elapsed = 0;

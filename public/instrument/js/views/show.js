@@ -7,6 +7,7 @@
  * sideways, with CSS scroll snapping: swipe, trackpad and touch come for
  * free. JavaScript only adds the arrows, the progress line and playback.
  */
+import { pixelSvg } from '../pixel-digits.js';
 import { caseHref, inPage } from '../router.js';
 
 import { renderMetrics } from './metrics.js';
@@ -75,7 +76,7 @@ export function renderShow(d, studies, index) {
   <article class="cs show" data-case="${esc(s.slug)}" aria-labelledby="cs-title">
     <a class="back show-prev" href="${prevHref}">Previous: ${prev.n}<span class="show-prev-title">, ${esc(prev.title)}</span></a>
     <header class="cs-hero show-hero">
-      <span class="cs-numeral" data-flip aria-hidden="true">${s.n}</span>
+      <span class="cs-numeral" data-flip aria-hidden="true">${pixelSvg(s.n)}</span>
       <h1 id="cs-title" class="cs-title" tabindex="-1" data-reveal>${rich(d.title)}<span class="sr-only">, case study ${s.n} of 0${studies.length}</span></h1>
       <p class="cs-summary" data-reveal>${rich(d.summary)}</p>
       ${d.link ? `<p class="show-links" data-reveal><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${rich(d.link.label)} <span aria-hidden="true">↗</span></a></p>` : ''}
