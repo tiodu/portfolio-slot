@@ -61,7 +61,7 @@ It also made me ask if the code had the same problem. I don't think the front-en
 
 A system that lives only in Figma is half a system, so our product manager (PM) and I built the other half in React.
 
-It has 116 components and 10 full pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand.
+It has 111 components and 22 ready-made pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand.
 
 The number of brands isn't fixed. Colours come from the Radix colour scales, where each step has a job: some are for backgrounds, some for buttons, some for text. A new brand starts from its main colour, and the scales supply the shades around it in light and dark.
 
@@ -75,7 +75,7 @@ You can try a [sportsbook built with it](https://igaming-design-system.vercel.ap
 - The same screens take on any brand, in light and dark.
 - Sportsbook, casino, account and cashier screens share the same parts.
 - Two free-to-play games reuse the parts built for Pick'em.
-- The system now exists in code too: 116 React components and 10 full pages.
+- The system now exists in code too: 111 React components and 22 ready-made pages.
 
 ## What I'd do differently
 
@@ -95,26 +95,26 @@ You can try a [sportsbook built with it](https://igaming-design-system.vercel.ap
 
 ## Screens
 
-- **A sportsbook built from the coded parts.** A sportsbook home page on a phone, built from the coded components: search, a live match banner, sports and featured matches. Teams and prices are made up.
-  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/kit-sportsbook-phone.webp
-- **The same parts on a desktop.** The same sportsbook on a desktop, with a menu on the left, matches in the middle and the betslip on the right.
-  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/kit-sportsbook.webp
-- **Every component has its own page.** The documentation site: a list of all 116 components, with live previews of the match card, featured match card and match header.
-  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/kit-components.webp
-- **The account screen in the default theme.**
-  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/account-default.webp
-- **The same screen in another brand.**
-  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/account-brand.webp
-- **One card, in the colours of different brands.** The same balance card and Deposit button in the colours of different brands, light and dark. Redrawn from the colour values in the design file.
-  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/themes.webp
-- **Every colour is named for its job.** The status colours: critical, success and warning, each with a foreground and a background, its purpose and its value in the dark theme.
-  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/tokens.webp
-- **Shared parts, swapped into every screen.** The shared button in seven styles and three sizes, plus the disabled state. Shared parts like this one were swapped into every screen already designed.
-  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/buttons.webp
-- **Pop-ups share one pattern.** A pop-up over the account screen: a red bin icon, the title Delete account, a warning, then a red Delete button above Cancel.
-  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/dialog-delete.webp
-- **Only the icon, words and colour change.** The same pop-up asking the player to set session limits, with a yellow warning icon and a green Confirm button.
-  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/dialog-limits.webp
+- **The documentation site for designers and developers.** The home page of the documentation site. It says that a sportsbook, a casino or both can be built from the same 111 React components and 22 ready-made pages, in the colours of any brand.
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/docs-home.webp
+- **One card in six of the many brands it can take.** The same match card and Place bet button in six brands: teal, violet, indigo, lime, crimson and amber.
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/brands.webp
+- **A sportsbook built from the coded parts.** A sportsbook home page on a phone in the global theme, teal on dark: search, a live match banner, sports and featured matches.
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/sportsbook-teal.webp
+- **The same page in another brand, in light mode.** The same sportsbook page in a crimson brand and light mode. The layout has not changed.
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/sportsbook-crimson.webp
+- **Slide to a colour and the whole product follows.** The sportsbook on a desktop in amber, with a panel open. The panel has a slider for the brand colour, one for the neutral, and a switch for the dark theme.
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/brand-controls.webp
+- **Point at any part to see which component it is.** The sportsbook with Show components switched on. The match card under the pointer has a blue outline and its name, MatchCard.
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/show-components.webp
+- **Every component, with a live preview.** The Components page: 111 components in sportsbook, casino and shared groups, each with a live preview.
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/docs-components.webp
+- **Each page names the parts of its component.** The MatchCard page. A drawing names each part of the card: crest, team, score, price, status and extras.
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/docs-anatomy.webp
+- **Every colour is named for its job.** The Colours page. Each colour has a name for its job, such as surface-page or content-primary, and its value.
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/docs-colours.webp
+- **22 ready-made pages to start from.** The Pages page: 22 ready-made screens, with In play, Competition and Match in view.
+  - Image: https://www.eduardodesouza.me/instrument/media/igaming-design-system/docs-pages.webp
 
 ## Pick any brand colour
 
