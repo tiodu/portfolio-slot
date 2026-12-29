@@ -82,6 +82,13 @@ const sportsbook = {
     { title: 'One structure for every bet type', text: 'I documented every market format with Claude as a shared reference, so picks read the same way across football, tennis and basketball.' },
     { title: 'Design and code in parallel', text: 'We prototyped flows in Claude Code to test them, and used Figma to explore and refine the interface.' },
   ],
+
+  /* Why this, not that: one decision and its trade-off, below the insights. From content/stories. */
+  decision: {
+    title: "Keep a suspended pick, don't remove it",
+    why: 'If a pick vanished when its market closed, the player would wonder where it went. If the market reopens, it comes back.',
+    cost: 'It takes up space in the slip while nobody can bet on it.',
+  },
 };
 
 export default sportsbook;

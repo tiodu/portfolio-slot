@@ -85,11 +85,17 @@ const belloa = {
   /* What shaped it: up to 5, below the carousel. The why, not the what. */
   insights: [
     { title: 'It started with a merger', text: 'Fantasy, sportsbook and casino each had their own tech stack, so I had to make the case for one system first.' },
-    { title: 'Fewer colour tokens', text: 'Merging three products left us with overlapping palettes. Two rounds of cuts brought the system down to 44 semantic tokens.' },
     { title: "Shared colours weren't enough", text: 'Fields and buttons still drifted from screen to screen, so we defined shared patterns for them.' },
     { title: 'Agents handled the migration', text: 'Figma agents swapped shared components into existing screens across a few sprints.' },
     { title: 'Then we built it in code', text: 'A system that lives only in Figma is half a system. Our PM and I built the other half in React, with a page of guidance for every component.' },
   ],
+
+  /* Why this, not that: one decision and its trade-off, below the insights. From content/stories. */
+  decision: {
+    title: '44 colour tokens, not 84',
+    why: 'Merging three products left us with overlapping palettes. After two rounds of cuts, a new brand has 44 colours to set.',
+    cost: 'Each brand gets fewer places to be different.',
+  },
 };
 
 export default belloa;

@@ -74,6 +74,14 @@ export function renderShow(d, studies, index) {
       </ul>` : ''}
     </section>` : '';
   };
+  const decision = (it) => (it && ready(it.title, it.why, it.cost) ? `<section class="insights decision" aria-labelledby="decision-h" data-reveal>
+      <h2 id="decision-h">Why this, not that</h2>
+      <p><strong>${rich(it.title)}.</strong></p>
+      <dl>
+        <div><dt>Why</dt><dd>${rich(it.why)}</dd></div>
+        <div><dt>The cost</dt><dd>${rich(it.cost)}</dd></div>
+      </dl>
+    </section>` : '');
   return `
   <article class="cs show" data-case="${esc(s.slug)}" aria-labelledby="cs-title">
     <a class="back show-prev" href="${prevHref}">Previous: ${prev.n}<span class="show-prev-title">, ${esc(prev.title)}</span></a>
@@ -99,7 +107,7 @@ export function renderShow(d, studies, index) {
       </div>
     </section>
 
-    ${[points('results-h', d.results?.heading, d.results?.items, d.results), d.operator ? renderOperator(d.operator).trim() : '', d.brand ? renderBrand(d.brand).trim() : '', points('insights-h', 'What shaped it', d.insights)].filter(Boolean).join('\n\n    ')}
+    ${[points('results-h', d.results?.heading, d.results?.items, d.results), d.operator ? renderOperator(d.operator).trim() : '', d.brand ? renderBrand(d.brand).trim() : '', points('insights-h', 'What shaped it', d.insights), decision(d.decision)].filter(Boolean).join('\n\n    ')}
 
     <section class="handoff" aria-labelledby="handoff-h" data-reveal>
       <h2 id="handoff-h">Hiring and short on time?</h2>

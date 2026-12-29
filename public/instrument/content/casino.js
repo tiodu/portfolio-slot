@@ -93,11 +93,17 @@ const casino = {
   /* What shaped it: up to 5, below the carousel. The why, not the what. */
   insights: [
     { title: 'Breaking up the wall of thumbnails', text: 'Most casino lobbies are an endless grid of games. Video spotlights, jackpot cards and top 10 rows let operators surface key games without burying them.' },
-    { title: 'Separate searches for casino and sports', text: 'People look for a game and a match in different ways, so we split the search. It also helps results load faster.' },
     { title: 'Desk research set the direction', text: "Direct player testing wasn't possible in this market, so we audited leading casino lobbies to benchmark navigation, search and filtering." },
     { title: 'One component at a time', text: 'We worked in sprints, mostly in Figma, and a developer built every component in React with Claude Code.' },
     { title: 'One lobby for every brand', text: "Each operator's colours and font come from our design system, so nobody redraws the lobby.", link: { slug: 'igaming-design-system', label: 'Try a brand colour' } },
   ],
+
+  /* Why this, not that: one decision and its trade-off, below the insights. From content/stories. */
+  decision: {
+    title: 'Two searches, not one for the whole site',
+    why: 'People look for a game and a match in different ways. Splitting the search also helps results load faster.',
+    cost: 'People have to be in the right section before they search.',
+  },
 };
 
 export default casino;
