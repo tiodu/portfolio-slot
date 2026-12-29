@@ -1,5 +1,5 @@
 /*
- * Casino, case study 03. Eduardo owns this copy: edit freely.
+ * Casino, case study 04. Eduardo owns this copy: edit freely.
  * Show-first layout: see "The show layout" in README.md.
  * Nothing here is invented: gaps are [TODO]. Facts are from Eduardo's
  * answers of 22 Dec 2026 and the lobby's design file. He confirmed
