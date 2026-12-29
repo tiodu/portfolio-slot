@@ -22,7 +22,7 @@ export const studies = [
     reelLabel: "PICK'EM",
     summary: 'Designed the end-to-end UX for a real-money fantasy sports platform serving B2B operators globally.',
     role: 'Product Design Manager',
-    year: '2024',
+    year: '2024 to 2026',
     team: '3 designers, 1 PM, 6 engineers, over 9 months',
     platform: 'Fantasy acquisition game',
     scope: 'Full product lifecycle, from UX direction and design system architecture to internal playtesting and iteration',
