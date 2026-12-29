@@ -1,0 +1,129 @@
+/*
+ * The live covers on home (js/covers/). Drawn on a 1120 x 700 board: --u is one
+ * unit of it, so everything scales with the card. A cover can be 268 px wide,
+ * so no text is under 36 units.
+ */
+.live-cover {
+  position: absolute; inset: 0; container-type: inline-size; overflow: hidden;
+  font: 600 1rem / 1 "Brand Inter", sans-serif; letter-spacing: -0.01em; text-align: center;
+}
+.selected-work[data-layout="list"] .live-cover { display: none; }
+.live-cover > * { --u: calc(100cqw / 1120); }
+.live-cover span { display: block; }
+
+.live-cover .lc-tile {
+  position: absolute; box-sizing: border-box; display: grid; gap: calc(20 * var(--u)); padding: calc(32 * var(--u));
+  border-radius: calc(36 * var(--u)); background: var(--lc-tile); color: var(--lc-ink); font-size: calc(42 * var(--u));
+}
+/* The still picture is hidden once the live cover is on top of it. */
+.cover:has(.live-cover) .cover-wide { display: none; }
+
+/* --------------------------------------------------------- design system
+   Parts read the brand's --b-* only. */
+.lc-igaming-design-system { --lc-tile: var(--b-page); --lc-ink: var(--b-ink); background: #d8dee7; }
+.dc-colours { left: calc(40 * var(--u)); top: calc(40 * var(--u)); width: calc(750 * var(--u)); height: calc(150 * var(--u)); }
+.dc-mode { left: calc(814 * var(--u)); top: calc(40 * var(--u)); width: calc(266 * var(--u)); height: calc(150 * var(--u)); place-content: center; }
+.dc-bet, .dc-pick, .dc-game { top: calc(214 * var(--u)); height: calc(446 * var(--u)); }
+.dc-bet { left: calc(40 * var(--u)); width: calc(460 * var(--u)); grid-template-rows: auto auto 1fr auto; }
+.dc-pick { left: calc(524 * var(--u)); width: calc(266 * var(--u)); grid-template-rows: auto 1fr auto auto; }
+.dc-game { left: calc(814 * var(--u)); width: calc(266 * var(--u)); grid-template-rows: 1fr auto; }
+
+/* The colours, and the handle that picks one. --at is 0 to 1 along the strip. */
+.live-cover .dc-stops { display: flex; border-radius: calc(20 * var(--u)); overflow: hidden; }
+.dc-stops i { flex: 1; }
+.dc-thumb {
+  position: absolute; top: calc(18 * var(--u)); left: calc((32 + 686 * var(--at)) * var(--u)); width: calc(74 * var(--u)); height: calc(114 * var(--u)); margin-left: calc(-37 * var(--u));
+  box-sizing: border-box; border: calc(9 * var(--u)) solid #fff; border-radius: calc(30 * var(--u)); background: var(--b-action);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16), 0 calc(8 * var(--u)) calc(26 * var(--u)) rgba(0, 0, 0, 0.3);
+}
+.is-held .dc-thumb { transform: scale(1.1); }
+
+.dc-switch { width: calc(184 * var(--u)); height: calc(94 * var(--u)); padding: calc(9 * var(--u)); box-sizing: border-box; border-radius: calc(47 * var(--u)); background: var(--b-soft); }
+.dc-switch i { position: relative; display: block; width: calc(76 * var(--u)); height: 100%; border-radius: 50%; background: #fff; color: #1c2024; box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, 0.25); }
+.dc-switch svg { position: absolute; inset: 20%; width: 60%; height: 60%; }
+.is-dark .dc-switch { background: var(--b-action); }
+.is-dark .dc-switch i { transform: translateX(calc(90 * var(--u))); }
+.dc-moon, .is-dark .dc-sun { opacity: 0; }
+.is-dark .dc-moon { opacity: 1; }
+
+.live-cover .dc-team { display: flex; justify-content: space-between; align-items: center; line-height: 1.1; }
+.dc-team b { font: inherit; font-variant-numeric: tabular-nums; }
+.live-cover .dc-odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(12 * var(--u)); font-variant-numeric: tabular-nums; }
+.live-cover .dc-odds span, .live-cover .dc-button { display: grid; place-content: center; border-radius: calc(22 * var(--u)); background: var(--b-soft); color: var(--b-ink); }
+.dc-button { height: calc(96 * var(--u)); }
+.live-cover .dc-button.dc-on, .live-cover .dc-odds .dc-on { background: var(--b-action); color: var(--b-on-action); }
+.dc-what { color: var(--b-soft-ink); }
+.dc-line { align-self: center; font-size: calc(92 * var(--u)); letter-spacing: -0.04em; }
+.live-cover .dc-art { display: grid; place-items: center; border-radius: calc(22 * var(--u)); background: var(--b-soft); color: var(--b-action); }
+.dc-art svg { width: calc(180 * var(--u)); height: calc(180 * var(--u)); }
+
+.live-cover .lc-tile, .lc-igaming-design-system .lc-tile :not(.dc-stops, .dc-stops i) { transition: background-color 180ms linear, color 180ms linear, opacity 180ms linear, transform 280ms var(--ease-settle); }
+
+/* --------------------------------------------------------------- pick'em */
+.lc-pickem { --lc-tile: #17131f; --lc-ink: #fff; background: #6a21d9; }
+.live-cover .pk-card { top: calc(40 * var(--u)); width: calc(331 * var(--u)); height: calc(476 * var(--u)); padding: calc(26 * var(--u)); gap: calc(14 * var(--u)); grid-template-rows: 1fr auto auto auto; justify-items: center; }
+.pk-card:nth-child(1) { left: calc(40 * var(--u)); }
+.pk-card:nth-child(2) { left: calc(394.5 * var(--u)); }
+.pk-card:nth-child(3) { left: calc(749 * var(--u)); }
+.pk-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(6 * var(--u)) #a463ff; opacity: 0; transition: opacity 200ms linear; }
+.pk-card.is-picked::after { opacity: 1; }
+.pk-shirt { align-self: center; height: calc(172 * var(--u)); width: auto; }
+.pk-name { font-size: calc(46 * var(--u)); }
+.pk-line { color: #b9aed0; font-size: calc(38 * var(--u)); }
+.pk-line b { font: inherit; color: #c79bff; }
+.live-cover .pk-choice { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12 * var(--u)); width: 100%; }
+.pk-choice i { display: grid; place-content: center; height: calc(92 * var(--u)); border-radius: calc(20 * var(--u)); background: #2b2538; font-style: normal; font-size: calc(40 * var(--u)); transition: background-color 160ms linear, transform 160ms var(--ease-settle); }
+.pk-choice .is-on { background: #7a2bf0; }
+.live-cover .pk-bar { left: calc(40 * var(--u)); top: calc(540 * var(--u)); width: calc(1040 * var(--u)); height: calc(120 * var(--u)); padding: 0 calc(32 * var(--u)) 0 calc(22 * var(--u)); display: flex; align-items: center; gap: calc(24 * var(--u)); font-size: calc(46 * var(--u)); overflow: hidden; }
+.pk-count { display: grid; place-content: center; width: calc(76 * var(--u)); height: calc(76 * var(--u)); border-radius: calc(20 * var(--u)); background: #7a2bf0; font: inherit; }
+.live-cover .pk-meter { display: flex; gap: calc(12 * var(--u)); margin-left: auto; }
+.pk-meter i { width: calc(110 * var(--u)); height: calc(16 * var(--u)); border-radius: calc(8 * var(--u)); background: linear-gradient(#b6f24a, #b6f24a) no-repeat 0 / 0% 100% #2b2538; transition: background-size 260ms var(--ease-settle); }
+.pk-meter .is-on { background-size: 100% 100%; }
+
+/* ------------------------------------------------------------ sportsbook */
+.lc-sportsbook { --lc-tile: #101211; --lc-ink: #edeef0; background: #168875; }
+.live-cover .sb-list { left: calc(40 * var(--u)); top: calc(40 * var(--u)); width: calc(560 * var(--u)); height: calc(620 * var(--u)); gap: calc(22 * var(--u)); grid-template-rows: auto 1fr 1fr; }
+.live-cover .sb-slip { left: calc(624 * var(--u)); top: calc(40 * var(--u)); width: calc(456 * var(--u)); height: calc(620 * var(--u)); gap: calc(24 * var(--u)); grid-template-rows: auto 1fr auto auto auto; }
+.live-cover :is(.sb-head, .sb-team, .sb-pick, .sb-sum) { display: flex; align-items: center; justify-content: space-between; }
+.live-cover .sb-head { justify-content: flex-start; gap: calc(16 * var(--u)); font-size: calc(44 * var(--u)); }
+.sb-head em { width: calc(20 * var(--u)); height: calc(20 * var(--u)); border-radius: 50%; background: #f0585e; }
+.live-cover b { font-weight: inherit; font-variant-numeric: tabular-nums; }
+.live-cover .sb-match { display: grid; gap: calc(10 * var(--u)); align-content: center; padding: calc(18 * var(--u)) calc(20 * var(--u)); border-radius: calc(24 * var(--u)); background: #1a1d1c; }
+.sb-team { font-size: calc(40 * var(--u)); line-height: 1.12; }
+.sb-team b { transition: color 200ms linear; }
+.sb-team .is-goal { color: #0bd8b6; }
+.live-cover .sb-odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(12 * var(--u)); margin-top: calc(6 * var(--u)); }
+.sb-odds i { display: grid; place-content: center; height: calc(84 * var(--u)); border-radius: calc(18 * var(--u)); background: #2a2e2d; font-style: normal; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 calc(5 * var(--u)) transparent; transition: background-color 160ms linear, box-shadow 160ms linear, color 160ms linear, transform 160ms var(--ease-settle); }
+.sb-odds .is-moved { box-shadow: inset 0 0 0 calc(5 * var(--u)) #0bd8b6; color: #0bd8b6; }
+.sb-odds .is-on { background: #0bd8b6; color: #08201c; }
+.sb-count { display: grid; place-content: center; min-width: calc(56 * var(--u)); height: calc(56 * var(--u)); border-radius: calc(16 * var(--u)); background: #2a2e2d; transition: background-color 200ms linear, color 200ms linear; }
+.live-cover .sb-entry { display: grid; align-self: start; gap: calc(12 * var(--u)); padding: calc(28 * var(--u)) calc(24 * var(--u)); border-radius: calc(24 * var(--u)); background: #1f2322; text-align: left; opacity: 0; transform: translateY(calc(90 * var(--u))); transition: opacity 200ms linear, transform 420ms var(--ease-settle); }
+.sb-pick b { color: #0bd8b6; }
+.sb-market { color: #9aa3a0; font-size: calc(36 * var(--u)); }
+.sb-sum { color: #9aa3a0; }
+.sb-sum b { color: #edeef0; }
+.live-cover .sb-place { display: grid; place-content: center; height: calc(108 * var(--u)); border-radius: calc(24 * var(--u)); background: #2a2e2d; color: #8b9491; font-size: calc(46 * var(--u)); transition: background-color 240ms linear, color 240ms linear; }
+.is-open .sb-entry { opacity: 1; transform: none; }
+.is-open :is(.sb-count, .sb-place) { background: #0bd8b6; color: #08201c; }
+
+/* ---------------------------------------------------------------- casino */
+.lc-casino { --lc-tile: #101211; --lc-ink: #edeef0; background: #f2a023; }
+.live-cover .cn-office { left: calc(40 * var(--u)); top: calc(40 * var(--u)); width: calc(400 * var(--u)); height: calc(620 * var(--u)); padding: calc(28 * var(--u)) calc(24 * var(--u)); grid-template-rows: auto 1fr; text-align: left; }
+.cn-title { padding-left: calc(12 * var(--u)); font-size: calc(46 * var(--u)); }
+.live-cover .cn-rows { position: relative; }
+.live-cover .cn-row { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; white-space: nowrap; box-sizing: border-box; height: calc(108 * var(--u)); padding: 0 calc(24 * var(--u)); border-radius: calc(22 * var(--u)); background: #232726; font-size: calc(42 * var(--u)); transform: translateY(calc(var(--y) * 124 * var(--u))); transition: transform 460ms var(--ease-settle), background-color 160ms linear, color 160ms linear, box-shadow 160ms linear; }
+.cn-row svg { height: calc(40 * var(--u)); width: auto; opacity: 0.55; }
+.cn-row.is-held { z-index: 1; background: #0bd8b6; color: #08201c; box-shadow: 0 calc(12 * var(--u)) calc(34 * var(--u)) rgba(0, 0, 0, 0.5); }
+.live-cover .cn-lobby { left: calc(464 * var(--u)); top: calc(40 * var(--u)); width: calc(616 * var(--u)); height: calc(620 * var(--u)); padding: 0; overflow: hidden; }
+.cn-view { position: relative; }
+.live-cover img.cn-widget.cn-widget {   /* outranks the still cover's img rule in home.css */
+  position: absolute; left: calc(24 * var(--u)); top: calc(24 * var(--u)); width: calc(568 * var(--u)); height: auto; border-radius: calc(20 * var(--u)); transform: translateY(calc(var(--y) * var(--u))); transition: transform 460ms var(--ease-settle), box-shadow 160ms linear; }
+.cn-widget.is-held { z-index: 1; box-shadow: 0 0 0 calc(7 * var(--u)) #0bd8b6, 0 calc(12 * var(--u)) calc(40 * var(--u)) rgba(0, 0, 0, 0.7); }
+
+/* --------------------------------------------------------------- shared */
+.live-cover .is-pressed { transform: scale(0.9); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* The same hover as a still cover. */
+  .selected-work[data-layout="grid"] .live-cover { transition: transform 400ms var(--ease-standard); }
+  .selected-work[data-layout="grid"] .work-row:hover .live-cover { transform: scale(1.03); }
+}
