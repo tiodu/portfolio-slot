@@ -16,11 +16,11 @@ const pages = Object.entries({
 const cases = readdirSync("public/instrument/work").filter((f) => f.endsWith(".html")).map((f) => f.replace(".html", "")).join("|");
 
 /* Addresses from the previous portfolio, so links people saved keep working.
-   Temporary: a permanent redirect is remembered by browsers, and would
-   get in the way of a rollback. */
+   Permanent since 29 Dec 2026: a temporary redirect tells search engines to
+   keep listing the old address. Browsers remember these, so if the previous
+   portfolio ever comes back, some visitors will still be sent on. */
 const oldAddresses = Object.entries({
   "/info": "/about",
-  "/articles": `/#writing`,
   "/projects/wa-fantasy-pickem": "/work/pickem",
   "/projects/free-to-play": "/work/pickem",
   "/projects/wa-belloa-design-system": "/work/igaming-design-system",
@@ -28,7 +28,7 @@ const oldAddresses = Object.entries({
   "/projects/road-ready": `/#more-road-ready`,
   "/projects/wa-fantasy-back-office": `/#work`,
   "/eduardo_de_souza_cv2026_designed.pdf": "/cv",
-}).map(([source, destination]) => ({ source, destination, permanent: false }));
+}).map(([source, destination]) => ({ source, destination, permanent: true }));
 
 /* Pages of this site that are gone: the prototypes and the old Next.js case
    studies. The files stay in the repo as history. */
@@ -86,8 +86,10 @@ const nextConfig: NextConfig = {
       { source: "/instrument/articles/:slug.html", destination: "/articles/:slug", permanent: true },
       // Renamed 28 Dec 2026, to match its title.
       { source: "/articles/the-numbers-i-design-for", destination: "/articles/igaming-design-kpis", permanent: true },
-      // No page of its own: the list is on the home page.
+      // No page of their own: the lists are on the home page. Temporary,
+      // because either could become a real page later.
       { source: "/work", destination: "/#work", permanent: false },
+      { source: "/articles", destination: "/#writing", permanent: false },
       ...oldAddresses,
     ];
   },

@@ -15,7 +15,7 @@ globalThis.document ??= {
 };
 
 const js = (path) => import(`../../public/instrument/${path}`);
-const { studies } = await js("js/content.js");
+const { studies, pageTitle } = await js("js/content.js");
 const { renderCase } = await js("js/views/case.js");
 const { renderColumnIndex } = await js("js/views/column-index.js");
 const { articleRows, fmtDate, renderMoreWork, renderWriting } = await js("js/views/more-work.js");
@@ -45,7 +45,7 @@ const cases = await Promise.all(studies.map(async (s, i) => {
   };
 }));
 
-export { cases, experience, years, more, writing, sideProjects, lists, renderCase, articleRows, fmtDate };
+export { cases, experience, years, more, writing, sideProjects, lists, pageTitle, renderCase, articleRows, fmtDate };
 
 export const prerendered = {
   "work-list": capture(renderColumnIndex),
