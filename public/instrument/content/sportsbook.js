@@ -1,5 +1,5 @@
 /*
- * Sportsbook, case study 02. Eduardo owns this copy: edit freely.
+ * Sportsbook, case study 03. Eduardo owns this copy: edit freely.
  * Show-first layout: see "The show layout" in README.md.
  * Facts are Eduardo's (22 Dec 2026).
  * Quote no live figures, and claim no launch. Screens are the Figma designs, cropped,
