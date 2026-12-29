@@ -72,7 +72,7 @@
 .kpi-sub { margin-top: 0.75rem; color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; text-wrap: pretty; }
 .kpi-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 44px; margin-top: 0.25rem; }
 .kpi-replay { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
-.kpi-replay:hover { color: var(--ink); }
+@media (hover: hover) { .kpi-replay:hover { color: var(--ink); } }
 .kpi-steps { display: none; }
 @media (min-width: 560px) {
   .kpi-panel { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); align-items: center; }

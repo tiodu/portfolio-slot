@@ -32,7 +32,6 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
     top: calc(var(--s-2) + 44px); right: auto; left: var(--edge); padding: 0; border: 0; border-radius: 2px;
     background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink-2);
   }
-  .show .show-prev:hover { color: var(--ink); }
 }
 
 /* ---------------------------------------------------------------- hero */
@@ -203,7 +202,7 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
   display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1rem;
   border: 0; border-radius: 999px; background: var(--button-fill); color: var(--button-ink); font-weight: 500; cursor: pointer;
 }
-.handoff-copy:hover { background: var(--button-hover); }
+@media (hover: hover) { .handoff-copy:hover { background: var(--button-hover); } }
 .handoff .handoff-note:not(:empty) { margin-top: var(--s-1); color: var(--ink); }
 
 /* ------------------------------------------------------------ carousel
@@ -217,7 +216,7 @@ body:has(.show) .bar { position: absolute; padding-inline: max(var(--col-pad), c
   display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0;
   border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 0.875rem; cursor: pointer;
 }
-.reel-btn:hover { background: var(--paper-2); }
+@media (hover: hover) { .reel-btn:hover { background: var(--paper-2); } }
 .reel-btn[aria-disabled="true"] { color: var(--ink-2); opacity: 0.45; cursor: default; background: none; }
 .reel-play { padding: 0 0.75rem; min-width: 4.25rem; color: var(--ink-2); }
 

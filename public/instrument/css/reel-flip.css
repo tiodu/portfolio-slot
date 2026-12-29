@@ -60,7 +60,6 @@
 .peek-text { display: grid; min-width: 0; line-height: 1.35; }
 .peek-title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: calc(-0.004em + var(--title-tracking)); }
 .peek-say { color: var(--ink-2); font-size: 0.8125rem; }
-@media (hover: hover) { .next-peek:hover .peek-title { text-decoration: underline; text-underline-offset: 3px; } }
 
 /* A reel window, one and a half numbers tall: this page's number, with the
    next one showing below it. The light falls off at both ends, as on a drum. */

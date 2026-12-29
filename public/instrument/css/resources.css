@@ -12,7 +12,7 @@
   color: var(--ink-2); text-decoration: none;
   transition: background 160ms var(--ease-standard), color 160ms var(--ease-standard);
 }
-.res-list:hover { color: var(--ink); }
+@media (hover: hover) { .res-list:hover { color: var(--ink); } }
 .res-list[aria-current="true"] { background: var(--paper-2); color: var(--ink); }
 .res-list:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .res-count { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--ink-2); }
@@ -32,8 +32,6 @@
 .res-title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--title-tracking); }
 .res-note, .res-domain { color: var(--ink-2); font-size: 0.875rem; }
 .res-domain { display: none; }
-.res-item:hover .res-title { text-decoration: underline; text-underline-offset: 3px; }
-.res-item:hover .res-face { opacity: 0.88; }
 .res-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
 
 /* List: one line per link, domain on the right. */

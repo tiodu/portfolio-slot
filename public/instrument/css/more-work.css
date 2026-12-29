@@ -22,9 +22,8 @@
 }
 .more-toggle::after { transform: rotate(90deg); }
 .more[open] .more-toggle::after { transform: rotate(0deg); }
-.more-row:hover .more-toggle { color: var(--ink); }
+@media (hover: hover) { .more-row:hover .more-toggle { color: var(--ink); } }
 .more[open] > .more-row { border-bottom-color: transparent; }
-.more[open] > .more-row .work-title { text-decoration: none; }
 
 /* Open and close with a height transition where the browser can animate
    to `auto` (interpolate-size). Elsewhere it simply snaps open. */
@@ -95,7 +94,6 @@
 }
 .write-text { display: grid; gap: 0.15rem; min-width: 0; }
 .write-row .work-what { max-width: 52ch; }
-.write-row:hover .work-title { text-decoration: underline; text-underline-offset: 3px; }
 .ext { color: var(--ink-2); font-weight: 400; }
 
 @media (max-width: 479px) {

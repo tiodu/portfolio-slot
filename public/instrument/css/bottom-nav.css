@@ -32,6 +32,7 @@
   --lens-rest: rgba(255, 255, 255, 0.14);
   --lens-body: rgba(255, 255, 255, 0.1);
 }
+:root:not([data-theme="dark"])[data-room="sportsbook"] { --lens-rest: rgba(255, 255, 255, 0.09); }   /* white on green needs a darker lens for 4.5:1 */
 
 /* -------------------------------------------------------------- glass
    Body: a thin, barely blurred sheet. Edge: a narrow rim, which smears and
