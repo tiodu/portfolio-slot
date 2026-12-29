@@ -301,7 +301,7 @@ function dropStrip(i) {
 }
 
 async function spinAndOpen(m, target, { manual = false, signal }) {
-  if (!m.fallback) { m.setRoom(target); landing = target; }
+  if (!m.fallback) { m.setRoom(target); landing = target; strips.prepare(studies[target].slug); }
   signal.addEventListener('abort', () => { landing = null; }, { once: true });
   const ok = await m.pullAndSpin(target, {
     signal, manual,
