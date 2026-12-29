@@ -17,8 +17,7 @@ const belloa = {
   team: '3 designers, 2 product managers, 3 engineers',
   company: 'WA Technology',
 
-  /* The sportsbook demo, not the casino one: that shows real studios' artwork. */
-  link: { href: 'https://igaming-design-system.vercel.app/sportsbook', label: 'Try the sportsbook built with it' },
+  link: { href: 'https://igaming-design-system.vercel.app/', label: 'Read the documentation', name: 'Documentation' },
 
   /* Up to 5. icon: goal, live, role, brand or result (js/views/show.js). */
   facts: [

@@ -32,6 +32,8 @@ export async function renderImages(pages, name) {
     const page = await browser.newPage();
     await page.setViewport({ width: 1200, height: 630 });
     await page.goto(pathToFileURL(resolve(import.meta.dirname, "card.html")).href);
+    // The first card would be measured with a stand-in font.
+    await page.evaluate(() => Promise.all(["700 92px", "600 35px"].map((f) => document.fonts.load(`${f} "Bricolage Grotesque"`))));
     for (const { id, card } of pages) {
       const art = card.cover ? resolve(site, card.cover) : resolve(import.meta.dirname, `cabinet-${card.look}.webp`);
       await page.evaluate(async ({ title, note, look = "cover" }, who, src) => {

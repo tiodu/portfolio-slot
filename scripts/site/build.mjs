@@ -11,6 +11,7 @@
  * Runs before every `npm run build`, so it cannot drift from the content.
  * By hand: npm run site. Share images need Chrome: npm run site:images.
  */
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { BASE, HOME, ORIGIN, pages, person, urlOf } from "./site.mjs";
@@ -25,9 +26,17 @@ const dir = resolve(pub, "instrument");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // ------------------------------------------------------------------ head
+/* WhatsApp and others keep a preview image for its address, so the address
+   changes with the picture. */
+function shareImage(id) {
+  const file = resolve(dir, `media/share/${id}.jpg`);
+  const version = existsSync(file) ? `?v=${createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 8)}` : "";
+  return `${BASE}/media/share/${id}.jpg${version}`;
+}
+
 function head({ id, file, title, description, card, googleVerification, type = "website" }, graph) {
   const url = urlOf(file);
-  const image = `${BASE}/media/share/${id}.jpg`;
+  const image = shareImage(id);
   // "<" is escaped so no string can close the script tag.
   const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 1).replaceAll("<", "\\u003c");
   return `
@@ -77,7 +86,7 @@ const work = cases.map((c) => ({
 }));
 const caseNode = (p) => ({
   "@type": "CreativeWork", "@id": `${urlOf(p.file)}#work`, name: p.study.title, description: p.description,
-  url: urlOf(p.file), image: `${BASE}/media/share/${p.id}.jpg`, genre: "Case study", inLanguage: "en-GB",
+  url: urlOf(p.file), image: shareImage(p.id), genre: "Case study", inLanguage: "en-GB",
   about: p.study.platform, ...(/^\d{4}/.test(p.study.year) && { dateCreated: p.study.year.slice(0, 4) }),   // a range counts from its first year
   author: { "@id": personId },
 });
@@ -88,7 +97,7 @@ const articles = writing.map((a) => ({
 }));
 const articleNode = (p) => ({
   "@type": "BlogPosting", "@id": `${urlOf(p.file)}#article`, headline: p.article.title, description: p.description,
-  url: urlOf(p.file), image: `${BASE}/media/share/${p.id}.jpg`, inLanguage: "en-GB",
+  url: urlOf(p.file), image: shareImage(p.id), inLanguage: "en-GB",
   datePublished: p.article.date, author: { "@id": personId },
 });
 const homeGraph = (p) => [
