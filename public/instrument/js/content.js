@@ -4,7 +4,7 @@
  * Source: Eduardo's live-site copy, 25 Nov 2026 (project doc case-study-content).
  * The machine has four studies: the reels are built from eight cells, the
  * four studies twice. Changing the count means changing the reel geometry.
- * cover: the image in the grid view: whole screens on one flat colour
+ * cover: the still under the live cover in the grid view (js/covers/), its last frame
  * (16:10, 1120 x 700, webp). square: one simple detail for the list view,
  * shown at 44 px (176 x 176, webp). Optional: without them the list shows
  * the study's numeral instead.
