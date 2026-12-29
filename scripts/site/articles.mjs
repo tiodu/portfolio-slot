@@ -1,6 +1,6 @@
 /*
  * content/articles/<slug>.md, turned into HTML.
- * Titles and dates live in public/instrument/js/more-work.js, because the
+ * Titles and dates live in public/instrument/js/writing.js, because the
  * home page lists them. A figure is one line in the text:
  *   [figure: betslip] Its caption.
  * and is drawn by public/instrument/js/views/figures.js.

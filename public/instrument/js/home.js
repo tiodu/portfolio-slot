@@ -22,7 +22,8 @@ import { createRouter, parse, caseHref, homeHref } from './router.js';
 import { studies, bySlug } from './content.js';
 import { renderCase, wireCase, enterCase, leaveCase } from './views/case.js';
 import { renderColumnIndex } from './views/column-index.js';
-import { renderMoreWork, renderWriting } from './views/more-work.js';
+import { renderBranding, wireBranding } from './views/branding.js';
+import { renderWriting } from './views/writing.js';
 import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
 import { initThemeToggle, onThemeChange, underTheme } from './icon-bar.js';
@@ -48,7 +49,8 @@ const els = {
   announcer: $('#announcer'),
 };
 renderColumnIndex($('#work-list'));
-renderMoreWork($('#more-list'));
+renderBranding($('#branding-list'));
+wireBranding($('#branding-list'));
 renderWriting($('#writing-list'));
 renderSideProjects($('#side-list'));
 initActivity();

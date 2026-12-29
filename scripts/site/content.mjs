@@ -18,13 +18,15 @@ const js = (path) => import(`../../public/instrument/${path}`);
 const { studies } = await js("js/content.js");
 const { renderCase } = await js("js/views/case.js");
 const { renderColumnIndex } = await js("js/views/column-index.js");
-const { articleRows, fmtDate, renderMoreWork, renderWriting } = await js("js/views/more-work.js");
+const { articleRows, fmtDate, renderWriting } = await js("js/views/writing.js");
+const { renderBranding } = await js("js/views/branding.js");
 const { renderSideProjects } = await js("js/views/side-projects.js");
 const { renderSkills } = await js("js/views/skills.js");
 const { experienceRows, experienceFull, years } = await js("js/views/experience.js");
 const { experience } = await js("js/experience.js");
 const { testimonialList, testimonialDigits, testimonialCount } = await js("js/views/testimonials.js");
-const { more, writing } = await js("js/more-work.js");
+const { writing } = await js("js/writing.js");
+const { branding } = await js("js/branding.js");
 const { sideProjects } = await js("js/side-projects.js");
 const { lists } = await js("js/resources.js");
 
@@ -45,11 +47,11 @@ const cases = await Promise.all(studies.map(async (s, i) => {
   };
 }));
 
-export { cases, experience, years, more, writing, sideProjects, lists, renderCase, articleRows, fmtDate };
+export { cases, experience, years, branding, writing, sideProjects, lists, renderCase, articleRows, fmtDate };
 
 export const prerendered = {
   "work-list": capture(renderColumnIndex),
-  "more-list": capture(renderMoreWork),
+  "branding-list": capture(renderBranding),
   "writing-list": capture(renderWriting),
   "side-list": capture(renderSideProjects),
   "experience-rows": experienceRows(),
