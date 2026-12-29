@@ -15,7 +15,6 @@
 .skill-name { font: 500 var(--text-mono) / 1.4 var(--font-mono); color: var(--ink); white-space: nowrap; }
 .skill-what { color: var(--ink-2); }
 .skill-row .ext { justify-self: end; }
-a.skill-row:hover .skill-name { text-decoration: underline; text-underline-offset: 3px; }
 .skill-row.is-todo .skill-name, .skill-row.is-todo .skill-what { color: var(--ink-2); font-style: italic; }
 
 @media (max-width: 479px) {

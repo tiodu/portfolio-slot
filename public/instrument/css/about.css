@@ -34,7 +34,7 @@
   display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; margin-top: 0.25rem;
   color: var(--ink-2); font-size: 0.9375rem;
 }
-.more-link:hover { color: var(--ink); }
+@media (hover: hover) { .more-link:hover { color: var(--ink); } }
 
 /* ------------------------------------------------------------- about */
 .about-bio { display: grid; gap: var(--s-2); max-width: 34rem; text-wrap: pretty; }

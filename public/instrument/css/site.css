@@ -11,14 +11,13 @@ body {
 }
 h1, h2, h3, p, ol, ul, dl, dd, blockquote, figure { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
-/* No underline at rest: a link stands out by its place, its weight or its arrow.
-   Pointing at one still underlines it. */
-a { color: inherit; text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* No underlines: a link stands out by its place, its weight or its arrow, and
+   lights up when pointed at (see "Pointing at things", at the end). */
+a { color: inherit; text-decoration: none; }
 /* A link inside a sentence: heavier, with an arrow, so it never relies on colour. */
 .article-body a, .insights a { color: var(--ink); font-weight: 600; }
 .article-body a::after, .insights a::after { content: "\00a0→" / ""; }
 .article-body a[href^="http"]::after { content: "\00a0↗" / ""; }
-@media (hover: hover) { :is(.article-body, .insights, .links, .intro-links, .show-links, .handoff, .cs-links) a:hover, :is(.more-link, .cs-all, .cs-prev, .show-prev, .skip-game, .kpi-replay):hover { text-decoration: underline; text-underline-offset: 3px; } }
 button { font: inherit; color: inherit; }
 .mono { font-family: var(--font-label); font-size: var(--text-mono); letter-spacing: var(--label-tracking); text-transform: var(--label-case); }
 [hidden] { display: none !important; }
@@ -75,7 +74,6 @@ body[data-view="theatre"] .sheet { pointer-events: none; }
 .bar-name { text-decoration: none; font-weight: 500; }
 .bar-nav { display: flex; gap: var(--s-3); }
 .bar-nav a { text-decoration: none; }
-.bar-nav a:hover, .bar-name:hover { text-decoration: underline; text-underline-offset: 4px; }
 .back {
   display: none;
   align-items: center; gap: 0.5rem;
@@ -85,7 +83,7 @@ body[data-view="theatre"] .sheet { pointer-events: none; }
   font: 500 var(--text-mono) var(--font-label); text-transform: var(--label-case); letter-spacing: var(--label-tracking);
   cursor: pointer;
 }
-.back:hover { background: var(--paper); border-color: var(--ink); }
+@media (hover: hover) { .back:hover { background: var(--paper); border-color: var(--ink); } }
 body:not([data-view="home"]) .back { display: inline-flex; }
 body:not([data-view="home"]) .bar-name,
 body:not([data-view="home"]) .bar-nav { display: none; }
@@ -107,8 +105,7 @@ body:not([data-view="home"]) .bar-nav { display: none; }
 .theme-opt { position: relative; display: inline-flex; cursor: pointer; }
 .theme-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .theme-opt span { display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.8rem; border-radius: 999px; }
-.theme-opt:hover span { text-decoration: underline; text-underline-offset: 4px; }
-.theme-opt input:checked + span { background: var(--button-fill); color: var(--button-ink); text-decoration: none; }
+.theme-opt input:checked + span { background: var(--button-fill); color: var(--button-ink); }
 .theme-opt input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .theme-switch, .back { background: var(--paper); }
@@ -163,7 +160,7 @@ body:not([data-view="home"]) .bar-nav { display: none; }
   cursor: pointer;
   transition: transform 180ms var(--ease-standard), background 180ms var(--ease-standard);
 }
-.spin:hover { background: var(--button-hover); }
+@media (hover: hover) { .spin:hover { background: var(--button-hover); } }
 .spin:active { transform: translateY(2px) scale(0.99); }
 .spin[aria-disabled="true"] { cursor: progress; }
 .spin-knob {
@@ -199,8 +196,8 @@ body:not([data-view="home"]) .bar-nav { display: none; }
 .row-title { font: var(--display-weight) calc(var(--text-h) * var(--display-scale)) / var(--display-leading) var(--font-display); letter-spacing: calc(-0.02em + var(--display-tracking)); color: var(--display-ink); text-shadow: var(--glow); }
 .row-meta, .row-n { color: var(--ink-2); }
 .row-arrow { font-family: var(--font-display); font-size: 2rem; transition: transform 260ms var(--ease-settle); }
-.row:hover { padding-left: var(--s-2); }
-.row:hover .row-arrow { transform: translateX(6px); color: var(--accent-ink); }
+@media (hover: hover) { .row:hover { padding-left: var(--s-2); } }
+@media (hover: hover) { .row:hover .row-arrow { transform: translateX(6px); color: var(--accent-ink); } }
 
 .awards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
 .awards li { display: grid; gap: var(--s-1); padding-top: var(--s-2); border-top: 1px solid var(--ink); }
@@ -287,8 +284,8 @@ body:not([data-view="home"]) .bar-nav { display: none; }
   padding: var(--s-4) 0; border: 0; background: none; text-align: left; cursor: pointer;
 }
 .pa-label { font: var(--display-weight) calc(clamp(4rem, 2rem + 9vw, 10rem) * var(--display-scale)) / calc(0.9 * var(--display-leading)) var(--font-display); letter-spacing: calc(-0.035em + var(--display-tracking)); color: var(--display-ink); text-shadow: var(--glow); transition: transform 300ms var(--ease-settle); }
-.pull-again:hover .pa-label { transform: translateX(0.08em); }
-.pull-again:hover .pa-label::after { content: " ↓"; color: var(--accent); }
+@media (hover: hover) { .pull-again:hover .pa-label { transform: translateX(0.08em); } }
+@media (hover: hover) { .pull-again:hover .pa-label::after { content: " ↓"; color: var(--accent); } }
 .pa-next { color: var(--ink-2); }
 .cs-all, .cs-prev { padding: 0.5rem 0 0.15rem; }
 
@@ -389,3 +386,64 @@ body[data-engine="2d"] #stage { display: none; }
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-calm); animation-timing-function: var(--ease-standard); }
+
+/* ------------------------------------------------- pointing at things
+   One answer everywhere, in place of underlines: the thing under the pointer
+   gets a soft tile behind it. The tile is a tenth of the text colour, so it
+   works on white, in the dark and on every case study's own colour, and the
+   text on it goes to full --ink. Keyboard focus keeps its solid outline.
+
+   Concept: a state layer. The hover is a sheet of its own (::before) behind
+   the content, so nothing moves and no component needs its own hover colour. */
+:root, [data-room] {
+  --hover-fill: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+/* Words: a link or a text button on its own. */
+:where(.links a, .intro-links a, .show-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev) { position: relative; isolation: isolate; }
+:is(.links a, .intro-links a, .show-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev)::before {
+  content: ""; position: absolute; z-index: -1; inset: calc(50% - 1rem) -0.55rem; border-radius: 8px;
+  background: var(--hover-fill); opacity: 0; pointer-events: none;
+  transition: opacity 160ms var(--ease-standard);
+}
+.machine-actions .lever-btn::before { inset-inline: -0.35rem; }   /* its neighbour is close */
+@media (max-width: 899px) { .show .show-prev::before { content: none; } }   /* a pill of its own there */
+/* Words inside a sentence can break over two lines, and each part gets a tile.
+   The contents list has its number in ::before, so it is done the same way. */
+:is(.article-body, .insights) a, .cs-toc a {
+  margin-inline: -0.25em; padding: 0.12em 0.25em; border-radius: 6px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background 160ms var(--ease-standard), color 160ms var(--ease-standard);
+}
+
+/* Rows: the tile is as wide as the row and a little more. */
+:where(.work-row, .write-row, a.skill-row, .res-item) { position: relative; isolation: isolate; }
+:is(.work-row, .write-row, a.skill-row, .res-item)::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -0.75rem; border-radius: 12px;
+  background: var(--hover-fill); opacity: 0; pointer-events: none;
+  transition: opacity 160ms var(--ease-standard);
+}
+/* Cards: the picture answers, and an arrow comes in after the title. */
+:is(.selected-work[data-layout="grid"] .work-row, .res-links[data-layout="grid"] .res-item)::before { content: none; }
+.selected-work[data-layout="grid"] .work-title::after {
+  content: "\00a0→" / ""; display: inline-block; opacity: 0; transform: translateX(-6px);
+  transition: opacity 160ms var(--ease-standard), transform 260ms var(--ease-settle);
+}
+
+.res-face { transition: box-shadow 160ms var(--ease-standard); }
+.ext { display: inline-block; }
+.ext, .lever-knob, .peek-strip { transition: transform 260ms var(--ease-settle); }
+
+@media (hover: hover) {
+  :is(.links a, .intro-links a, .show-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev):hover { color: var(--ink); }
+  :is(.links a, .intro-links a, .show-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev, .work-row, .write-row, a.skill-row, .res-item):hover::before { opacity: 1; }
+  :is(.article-body, .insights, .cs-toc) a:hover, .tn-link:not([aria-current]):hover, .tn-theme:hover, :is(.layout-btn, .kpi-switch button):not([aria-pressed="true"]):hover, .res-list:not([aria-current="true"]):hover, .theme-opt:hover input:not(:checked) + span { background: var(--hover-fill); color: var(--ink); }
+  .selected-work[data-layout="grid"] .work-row:hover .work-title::after { opacity: 1; transform: none; }
+  .res-links[data-layout="grid"] .res-item:hover .res-face { box-shadow: inset 0 0 0 1px var(--ink-2); }
+  :is(.work-row, .write-row, a.skill-row, .res-item):hover :is(.work-what, .work-year, .skill-what, .res-note, .res-domain, .ext) { color: var(--ink); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.work-row, .write-row, a.skill-row, .res-item):hover .ext { transform: translate(2px, -2px); }   /* on its way out of the site */
+  .lever-btn:not([aria-disabled="true"]):hover .lever-knob { transform: translateY(3px); }   /* the lever dips, ready to go */
+  .next-peek:hover .peek-strip { transform: translateY(-9px); }                              /* the next number leans in */
+}
