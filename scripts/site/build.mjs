@@ -6,6 +6,7 @@
  *   work/<slug>.md for the ones on the show layout;
  * - articles/<slug>.html, a page per article, from content/articles/<slug>.md;
  * - llms.txt, robots.txt and sitemap.xml at the site root.
+ * Then check.mjs stops the build if a page is missing something search engines need.
  *
  * Runs before every `npm run build`, so it cannot drift from the content.
  * By hand: npm run site. Share images need Chrome: npm run site:images.
@@ -16,13 +17,15 @@ import { BASE, HOME, ORIGIN, pages, person, urlOf } from "./site.mjs";
 import { articleRows, cases, experience, fmtDate, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
 import { readArticle } from "./articles.mjs";
 import { toMarkdown } from "./markdown.mjs";
+import { checkPages } from "./check.mjs";
+import { pageTitle } from "../../public/instrument/js/content.js";
 
 const pub = resolve(import.meta.dirname, "../../public");
 const dir = resolve(pub, "instrument");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // ------------------------------------------------------------------ head
-function head({ id, file, title, description, card, type = "website" }, graph) {
+function head({ id, file, title, description, card, googleVerification, type = "website" }, graph) {
   const url = urlOf(file);
   const image = `${BASE}/media/share/${id}.jpg`;
   // "<" is escaped so no string can close the script tag.
@@ -31,7 +34,8 @@ function head({ id, file, title, description, card, type = "website" }, graph) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <meta name="author" content="${esc(person.name)}">
-  <link rel="canonical" href="${url}">
+  <link rel="canonical" href="${url}">${googleVerification ? `
+  <meta name="google-site-verification" content="${googleVerification}">` : ""}
   <link rel="icon" type="image/png" sizes="96x96" href="media/icons/favicon-96.png">
   <link rel="apple-touch-icon" href="media/icons/touch-icon.png">
   <meta property="og:type" content="${type}">
@@ -68,7 +72,7 @@ const personNode = {
 };
 const work = cases.map((c) => ({
   id: c.slug, file: `work/${c.slug}.html`, type: "article",
-  title: `${c.title}, ${person.name}`, description: c.description,
+  title: pageTitle(c), description: c.description,
   card: { title: c.title, note: "Case study", cover: c.cover }, study: c,
 }));
 const caseNode = (p) => ({
@@ -230,3 +234,5 @@ ${person.profiles.map(([name, href]) => `- ${name}: ${href}`).join("\n")}
 console.log(`site: ${pages.length} pages, ${work.length} case pages, ${articles.length} articles, for ${ORIGIN}`);
 
 if (process.argv.includes("--images")) await (await import("./images.mjs")).renderImages(all, person.name);
+
+checkPages(all);
