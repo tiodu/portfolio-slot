@@ -14,10 +14,11 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { BASE, HOME, ORIGIN, pages, person, urlOf } from "./site.mjs";
-import { articleRows, cases, experience, fmtDate, lists, more, pageTitle, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
+import { articleRows, cases, experience, fmtDate, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
 import { readArticle } from "./articles.mjs";
 import { toMarkdown } from "./markdown.mjs";
 import { checkPages } from "./check.mjs";
+import { pageTitle } from "../../public/instrument/js/content.js";
 
 const pub = resolve(import.meta.dirname, "../../public");
 const dir = resolve(pub, "instrument");
