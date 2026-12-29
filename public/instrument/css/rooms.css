@@ -12,8 +12,8 @@
  * A new study needs its two sets here, and if its ink is light in light mode,
  * its slug in the two :is() lists in css/bottom-nav.css (the menu's glass).
  *
- * --texture is what the strips are printed with: halftone, contour, dither or
- * wireframe (js/texture.js). Without one they are flat. --texture-ink is its
+ * --texture is what the strips are printed with: arrows, footballs, cherries or
+ * controls (js/texture.js). Without one they are flat. --texture-ink is its
  * colour at the foot of the page. No text ever sits on it.
  */
 [data-room] {
@@ -32,22 +32,22 @@
 .view-case[data-room] { color: var(--ink); }
 
 /* Pick'em: purple. */
-:is(:root, .view-case, .room-strip)[data-room="pickem"] { --paper: #6a21d9; --paper-2: #5a18bd; --ink: #ffffff; --ink-2: #e4d6ff; --texture: halftone; --texture-ink: #4c12a6; }
+:is(:root, .view-case, .room-strip)[data-room="pickem"] { --paper: #6a21d9; --paper-2: #5a18bd; --ink: #ffffff; --ink-2: #e4d6ff; --texture: arrows; --texture-ink: #4c12a6; }
 :root[data-theme="dark"] :is(.view-case, .room-strip)[data-room="pickem"],
 :root[data-theme="dark"][data-room="pickem"] { --paper: #2f0f66; --paper-2: #3d1782; --ink: #f3ecff; --ink-2: #c3aeea; --texture-ink: #4a1d96; }
 
 /* Sportsbook: green, a step deeper than its cover so white text is readable. */
-:is(:root, .view-case, .room-strip)[data-room="sportsbook"] { --paper: #0f7566; --paper-2: #0b6255; --ink: #ffffff; --ink-2: #d0efe8; --texture: contour; --texture-ink: #0a5348; }
+:is(:root, .view-case, .room-strip)[data-room="sportsbook"] { --paper: #0f7566; --paper-2: #0b6255; --ink: #ffffff; --ink-2: #d0efe8; --texture: footballs; --texture-ink: #0a5348; }
 :root[data-theme="dark"] :is(.view-case, .room-strip)[data-room="sportsbook"],
 :root[data-theme="dark"][data-room="sportsbook"] { --paper: #0a3d36; --paper-2: #0f4f46; --ink: #e9f7f3; --ink-2: #a0cbc2; --texture-ink: #17695d; }
 
 /* Casino: amber, with dark ink. */
-:is(:root, .view-case, .room-strip)[data-room="casino"] { --paper: #f2a023; --paper-2: #e39114; --ink: #1a1204; --ink-2: #4a3204; --texture: dither; --texture-ink: #cf7a08; }
+:is(:root, .view-case, .room-strip)[data-room="casino"] { --paper: #f2a023; --paper-2: #e39114; --ink: #1a1204; --ink-2: #4a3204; --texture: cherries; --texture-ink: #cf7a08; }
 :root[data-theme="dark"] :is(.view-case, .room-strip)[data-room="casino"],
 :root[data-theme="dark"][data-room="casino"] { --paper: #5c3a05; --paper-2: #704909; --ink: #fff3dc; --ink-2: #e6c896; --texture-ink: #7d5310; }
 
 /* Belloa Design System: pale blue, with dark ink. */
-:is(:root, .view-case, .room-strip)[data-room="igaming-design-system"] { --paper: #d8dee7; --paper-2: #cbd3df; --ink: #141619; --ink-2: #454d59; --texture: wireframe; --texture-ink: #9dabc0; }
+:is(:root, .view-case, .room-strip)[data-room="igaming-design-system"] { --paper: #d8dee7; --paper-2: #cbd3df; --ink: #141619; --ink-2: #454d59; --texture: controls; --texture-ink: #9dabc0; }
 :root[data-theme="dark"] :is(.view-case, .room-strip)[data-room="igaming-design-system"],
 :root[data-theme="dark"][data-room="igaming-design-system"] { --paper: #27303d; --paper-2: #323d4d; --ink: #eef2f7; --ink-2: #a9b5c5; --texture-ink: #44546b; }
 
