@@ -28,7 +28,7 @@ const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 
 const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
 
 /** Everything the card and the note need, from a colour, a neutral and a mode. */
-function brandFrom({ name, solid }, neutral, mode) {
+export function brandFrom({ name, solid }, neutral, mode) {
   const onAction = contrast(solid, '#ffffff') >= contrast(solid, '#111111') ? '#ffffff' : '#111111';
   const { page, card, soft, softInk, ink } = neutral[mode];
   return {

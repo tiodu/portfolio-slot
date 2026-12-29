@@ -22,6 +22,7 @@ import { createRouter, parse, caseHref, homeHref } from './router.js';
 import { studies, bySlug } from './content.js';
 import { renderCase, wireCase, enterCase, leaveCase } from './views/case.js';
 import { renderColumnIndex } from './views/column-index.js';
+import { wireDesignSystemCover } from './views/design-system-cover.js';
 import { renderMoreWork, renderWriting } from './views/more-work.js';
 import { renderSideProjects } from './views/side-projects.js';
 import { animate, wait } from './motion.js';
@@ -48,6 +49,7 @@ const els = {
   announcer: $('#announcer'),
 };
 renderColumnIndex($('#work-list'));
+wireDesignSystemCover($('#work-list a[href$="/igaming-design-system"] .cover'));
 renderMoreWork($('#more-list'));
 renderWriting($('#writing-list'));
 renderSideProjects($('#side-list'));
