@@ -46,7 +46,7 @@ const els = {
   home: $('#home'), caseView: $('#case'), main: $('main'),
   spin: $('#spin'), spinLabel: $('#spin .spin-label'), back: $('#back'),
   floppy: $('#floppy'), quit: $('#quit-game'),
-  announcer: $('#announcer'),
+  announcer: $('#announcer'), pullBadge: $('#pull-badge'),
 };
 renderColumnIndex($('#work-list'));
 wireLiveCovers($('#work-list'));
@@ -201,6 +201,7 @@ const machineReady = (async () => {
       machine = await createStage({
         mount: els.stage, slot: els.slot, studies,
         onLeverPull: ({ manual }) => spin({ manual }),
+        onLeverHover: (on) => els.pullBadge.classList.toggle('on', on),
         onReelStop: (i) => dropStrip(i),
         roomOf: (s) => roomColors(s.slug),
         canRebuild: () => fsm.is('idle'),   // a theme switch waits until no journey is running
@@ -491,6 +492,8 @@ els.spin.addEventListener('click', (e) => {
   else if (e.detail === 0) jump?.hop();          // from a screen reader; a press already hopped
 });
 els.spin.addEventListener('pointerdown', (e) => { if (fsm.is('playing') && e.isPrimary && e.button === 0) jump?.hop(); });
+// The badge that takes the cursor's place on the lever (shown by the stage, onLeverHover).
+els.stage.addEventListener('pointermove', (e) => { els.pullBadge.style.translate = `${e.clientX}px ${e.clientY}px`; }, { passive: true });
 els.floppy.addEventListener('click', playGame);
 for (const [type, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) {
   els.floppy.addEventListener(type, () => machine?.offerDisk(on));
