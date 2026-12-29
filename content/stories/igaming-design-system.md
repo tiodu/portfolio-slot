@@ -44,7 +44,7 @@ It also made me ask if the code had the same problem. I don't think the front-en
 
 A system that lives only in Figma is half a system, so our product manager (PM) and I built the other half in React.
 
-It has 116 components and 10 full pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand.
+It has 111 components and 22 ready-made pages, split into sportsbook, casino and shared parts. Components only read tokens, so none of them contains code for a particular brand.
 
 The number of brands isn't fixed. Colours come from the Radix colour scales, where each step has a job: some are for backgrounds, some for buttons, some for text. A new brand starts from its main colour, and the scales supply the shades around it in light and dark.
 
@@ -58,7 +58,7 @@ You can try a [sportsbook built with it](https://igaming-design-system.vercel.ap
 - The same screens take on any brand, in light and dark.
 - Sportsbook, casino, account and cashier screens share the same parts.
 - Two free-to-play games reuse the parts built for Pick'em.
-- The system now exists in code too: 116 React components and 10 full pages.
+- The system now exists in code too: 111 React components and 22 ready-made pages.
 
 ## What I'd do differently
 

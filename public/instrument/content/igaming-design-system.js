@@ -4,7 +4,8 @@
  * Show-first layout: see "The show layout" in README.md.
  * Nothing here is invented: gaps are [TODO]. Facts come from Eduardo's own
  * account (22 and 28 Dec 2026), from counting the variables in his Figma file,
- * and from igaming-design-system.vercel.app (116 components, 10 pages).
+ * and from igaming-design-system.vercel.app (111 components, 22 pages
+ * on 29 Dec 2026: version 0.9.0 merged twelve components into others).
  */
 const B = 'media/igaming-design-system/';
 
@@ -28,39 +29,39 @@ const belloa = {
     { icon: 'result', label: 'Result', value: 'Colour tokens cut down to 44' },
   ],
 
-  /* The carousel, in order. fit: 'contain' keeps a wide screen whole. */
+  /* The carousel, in order. Screens of igaming-design-system.vercel.app, 29 Dec 2026.
+     The demo's teams and prices are made up. No casino screens: they show real studios' artwork. */
   shots: [
-    { kind: 'image', src: `${B}kit-sportsbook-phone.webp`, width: 975, height: 1950,
-      alt: 'A sportsbook home page on a phone, built from the coded components: search, a live match banner, sports and featured matches. Teams and prices are made up.',
+    { kind: 'image', src: `${B}docs-home.webp`, phone: { src: `${B}docs-home-phone.webp`, width: 1050, height: 1508 }, width: 1600, height: 1000,
+      alt: 'The home page of the documentation site. It says that a sportsbook, a casino or both can be built from the same 111 React components and 22 ready-made pages, in the colours of any brand.',
+      caption: 'The documentation site for designers and developers' },
+    { kind: 'image', src: `${B}brands.webp`, width: 1200, height: 1850,
+      alt: 'The same match card and Place bet button in six brands: teal, violet, indigo, lime, crimson and amber.',
+      caption: 'One card in six of the many brands it can take' },
+    { kind: 'image', src: `${B}sportsbook-teal.webp`, width: 975, height: 1950,
+      alt: 'A sportsbook home page on a phone in the global theme, teal on dark: search, a live match banner, sports and featured matches.',
       caption: 'A sportsbook built from the coded parts' },
-    { kind: 'image', src: `${B}kit-sportsbook.webp`, width: 1600, height: 1000,
-      alt: 'The same sportsbook on a desktop, with a menu on the left, matches in the middle and the betslip on the right.',
-      caption: 'The same parts on a desktop' },
-    { kind: 'image', src: `${B}kit-components.webp`, width: 1600, height: 1000, stack: true,
-      alt: 'The documentation site: a list of all 116 components, with live previews of the match card, featured match card and match header.',
-      caption: 'Every component has its own page' },
-    { kind: 'image', src: `${B}account-default.webp`, width: 720, height: 1264,
-      alt: 'The account screen in the default theme, with teal buttons.',
-      caption: 'The account screen in the default theme', briefMd: true },
-    { kind: 'image', src: `${B}account-brand.webp`, width: 720, height: 1264,
-      alt: "The same account screen in an operator's theme, with yellow buttons.",
-      caption: 'The same screen in another brand', briefMd: true },
-    // Redrawn from the Figma variables. Unlabelled: Eduardo to say if the brands can be named.
-    { kind: 'image', src: `${B}themes.webp`, phone: { src: `${B}themes-phone.webp`, width: 1050, height: 1368 }, width: 1600, height: 723,
-      alt: 'The same balance card and Deposit button in the colours of different brands, light and dark. Redrawn from the colour values in the design file.',
-      caption: 'One card, in the colours of different brands' },
-    { kind: 'image', src: `${B}tokens.webp`, phone: { src: `${B}tokens-phone.webp`, width: 1050, height: 1368 }, width: 1520, height: 1280,
-      alt: 'The status colours: critical, success and warning, each with a foreground and a background, its purpose and its value in the dark theme.',
+    { kind: 'image', src: `${B}sportsbook-crimson.webp`, width: 975, height: 1950,
+      alt: 'The same sportsbook page in a crimson brand and light mode. The layout has not changed.',
+      caption: 'The same page in another brand, in light mode' },
+    { kind: 'image', src: `${B}brand-controls.webp`, width: 1600, height: 1000,
+      alt: 'The sportsbook on a desktop in amber, with a panel open. The panel has a slider for the brand colour, one for the neutral, and a switch for the dark theme.',
+      caption: 'Slide to a colour and the whole product follows' },
+    { kind: 'image', src: `${B}show-components.webp`, width: 1600, height: 1000, stack: true,
+      alt: 'The sportsbook with Show components switched on. The match card under the pointer has a blue outline and its name, MatchCard.',
+      caption: 'Point at any part to see which component it is' },
+    { kind: 'image', src: `${B}docs-components.webp`, phone: { src: `${B}docs-components-phone.webp`, width: 1050, height: 1400 }, width: 1600, height: 1000,
+      alt: 'The Components page: 111 components in sportsbook, casino and shared groups, each with a live preview.',
+      caption: 'Every component, with a live preview' },
+    { kind: 'image', src: `${B}docs-anatomy.webp`, phone: { src: `${B}docs-anatomy-phone.webp`, width: 1050, height: 1399 }, width: 1600, height: 1000,
+      alt: 'The MatchCard page. A drawing names each part of the card: crest, team, score, price, status and extras.',
+      caption: 'Each page names the parts of its component' },
+    { kind: 'image', src: `${B}docs-colours.webp`, phone: { src: `${B}docs-colours-phone.webp`, width: 1050, height: 1400 }, width: 1600, height: 1000,
+      alt: 'The Colours page. Each colour has a name for its job, such as surface-page or content-primary, and its value.',
       caption: 'Every colour is named for its job' },
-    { kind: 'image', src: `${B}buttons.webp`, phone: { src: `${B}buttons-phone.webp`, width: 1050, height: 1368 }, width: 1560, height: 1280,
-      alt: 'The shared button in seven styles and three sizes, plus the disabled state. Shared parts like this one were swapped into every screen already designed.',
-      caption: 'Shared parts, swapped into every screen' },
-    { kind: 'image', src: `${B}dialog-delete.webp`, width: 900, height: 1580,
-      alt: 'A pop-up over the account screen: a red bin icon, the title Delete account, a warning, then a red Delete button above Cancel.',
-      caption: 'Pop-ups share one pattern' },
-    { kind: 'image', src: `${B}dialog-limits.webp`, width: 900, height: 1580,
-      alt: 'The same pop-up asking the player to set session limits, with a yellow warning icon and a green Confirm button.',
-      caption: 'Only the icon, words and colour change' },
+    { kind: 'image', src: `${B}docs-pages.webp`, phone: { src: `${B}docs-pages-phone.webp`, width: 1050, height: 1400 }, width: 1600, height: 1000,
+      alt: 'The Pages page: 22 ready-made screens, with In play, Competition and Match in view.',
+      caption: '22 ready-made pages to start from' },
     { kind: 'placeholder', width: 1280, height: 720,
       alt: 'Image of the first audit, with components collected from every product',
       caption: 'The audit it started from [TODO]' },
@@ -70,8 +71,8 @@ const belloa = {
     heading: 'The system in numbers',
     metrics: [
       { value: '44', label: 'colour tokens, after two rounds of cuts' },
-      { value: '116', label: 'React components' },
-      { value: '10', label: 'full pages' },
+      { value: '111', label: 'React components' },
+      { value: '22', label: 'ready-made pages' },
     ],
   },
 
