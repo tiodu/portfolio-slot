@@ -22,7 +22,7 @@ const dir = resolve(pub, "instrument");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // ------------------------------------------------------------------ head
-function head({ id, file, title, description, card, type = "website" }, graph) {
+function head({ id, file, title, description, card, googleVerification, type = "website" }, graph) {
   const url = urlOf(file);
   const image = `${BASE}/media/share/${id}.jpg`;
   // "<" is escaped so no string can close the script tag.
@@ -31,7 +31,8 @@ function head({ id, file, title, description, card, type = "website" }, graph) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <meta name="author" content="${esc(person.name)}">
-  <link rel="canonical" href="${url}">
+  <link rel="canonical" href="${url}">${googleVerification ? `
+  <meta name="google-site-verification" content="${googleVerification}">` : ""}
   <link rel="icon" type="image/png" sizes="96x96" href="media/icons/favicon-96.png">
   <link rel="apple-touch-icon" href="media/icons/touch-icon.png">
   <meta property="og:type" content="${type}">
