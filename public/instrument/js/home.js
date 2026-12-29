@@ -143,12 +143,16 @@ function announce(text) {
 
 /* Reduced motion and the 2D fallback swap views with a crossfade. The View
    Transitions API does the snapshotting for free where it exists. A swap
-   that was interrupted before it happened leaves the page alone. */
-async function calmSwap(swap, signal) {
+   that was interrupted before it happened leaves the page alone.
+   fall: the old page drops away in three strips instead (css/bottom-nav.css). */
+async function calmSwap(swap, signal, { fall = false } = {}) {
   const update = () => { if (!signal?.aborted) swap(); };
   if (document.startViewTransition) {
+    const root = document.documentElement;
+    if (fall && !reduced) root.dataset.fall = ''; else delete root.dataset.fall;
     const vt = document.startViewTransition(update);
     try { await vt.finished; } catch { /* skipped by a newer transition */ }
+    if (!signal?.aborted) delete root.dataset.fall;      // a newer journey has set its own
     return;
   }
   await animate(els.main, [{ opacity: 1 }, { opacity: 0 }], { duration: dur.calm / 2, easing: 'ease-out' });
@@ -385,14 +389,17 @@ async function collapseToMachine(signal, { centred }) {
   return true;
 }
 
-async function goHome({ fromHistory = false, anchor = null, focusSpin = true } = {}) {
+/* toTop: the menu's Home. Always out through the machine, at the top of the
+   page, wherever the case study was opened from. */
+async function goHome({ fromHistory = false, anchor = null, focusSpin = true, toTop = false } = {}) {
   const signal = begin();
   fsm.send('NAVIGATE');
   if (!fromHistory) router.push(homeHref);
   const m = machine;                 // may still be loading: then leave without it
   const view = body.dataset.view;
-  const returnTo = listReturn;
+  const returnTo = toTop ? null : listReturn;
   listReturn = null;
+  if (toTop) homeScroll = 0;
 
   if (!m || m.fallback || anchor || view === 'home' || returnTo !== null) {
     await calmSwap(() => {
@@ -401,7 +408,7 @@ async function goHome({ fromHistory = false, anchor = null, focusSpin = true } =
       if (m && !m.fallback) m.jump({ blend: 0, centred: 0 });   // a short open left the camera inside the reel
       if (anchor) document.getElementById(anchor)?.scrollIntoView();
       else if (view !== 'home') scrollTo(0, returnTo ?? homeScroll);
-    }, signal);
+    }, signal, { fall: view === 'case' && (toTop || anchor !== null) });
   } else {
     if (view === 'case') { if (!(await collapseToMachine(signal, { centred: false }))) return; }
     else setView('theatre');          // interrupted mid-move: carry on from here
@@ -483,7 +490,8 @@ const router = createRouter((route) => {
     openCaseShort(i);
   } else if (body.dataset.view !== 'home' || !fsm.is('idle') || route.anchor) {
     if (body.dataset.view === 'home' && route.anchor && fsm.is('idle')) return; // plain in-page anchor
-    goHome({ fromHistory: true, anchor: route.anchor, focusSpin: false });
+    if (route.anchor === 'home') goHome({ fromHistory: true, toTop: true });
+    else goHome({ fromHistory: true, anchor: route.anchor, focusSpin: false });
   }
 });
 

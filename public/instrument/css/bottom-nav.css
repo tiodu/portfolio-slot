@@ -144,6 +144,32 @@ body:is([data-view="theatre"], [data-view="reveal"]) :is(.bottom-nav, .theme-gla
 .bn-tabs { view-transition-name: menu-tabs; }
 .bn-lens { view-transition-name: menu-lens; }
 
+/* From a case study to home without the machine (the Work tab, or a case study
+   opened from a shared link): the old page falls away in three strips, like the
+   colour behind the machine (js/room.js), and home is already there under it.
+   Concept: @property. A registered custom property has a type, so the browser
+   can animate it. Each strip's top edge is one number with its own delay. */
+@property --fall-1 { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --fall-2 { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --fall-3 { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@keyframes fall-1 { to { --fall-1: 100%; } }
+@keyframes fall-2 { to { --fall-2: 100%; } }
+@keyframes fall-3 { to { --fall-3: 100%; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-fall] :is(.avatar, .name, .role, .icon-bar) { view-transition-name: none !important; }   /* part of the page under it */
+  :root[data-fall]::view-transition-image-pair(root) { isolation: auto; }
+  :root[data-fall]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  :root[data-fall]::view-transition-old(root) {
+    --t: var(--dur-stripOut, 620ms) var(--ease-push, cubic-bezier(0.72, 0, 0.16, 1));
+    --gap: var(--dur-stripGap, 100ms);
+    z-index: 1; mix-blend-mode: normal;
+    animation: fall-1 var(--t) both, fall-2 var(--t) var(--gap) both, fall-3 var(--t) calc(2 * var(--gap)) both;
+    clip-path: polygon(0 var(--fall-1), 33.34% var(--fall-1), 33.34% var(--fall-2), 66.67% var(--fall-2), 66.67% var(--fall-3), 100% var(--fall-3), 100% 100%, 0 100%);
+  }
+  /* The icons change ink as the strips pass behind them, not before. */
+  :root[data-fall]::view-transition-old(menu-tabs), :root[data-fall]::view-transition-new(menu-tabs) { animation-duration: 160ms; animation-delay: calc(var(--dur-stripOut, 620ms) * 0.65); animation-fill-mode: both; }
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass { background: var(--glass-solid); }
 }
