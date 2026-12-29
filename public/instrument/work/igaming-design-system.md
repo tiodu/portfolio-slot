@@ -12,7 +12,7 @@
 - Title: Product Design Manager
 - Company: WA Technology
 - Team: 3 designers, 2 product managers, 3 engineers
-- Demo: https://igaming-design-system.vercel.app/sportsbook
+- Documentation: https://igaming-design-system.vercel.app/
 - Page: https://www.eduardodesouza.me/work/igaming-design-system?from=ai
 
 ## The problem
@@ -67,7 +67,7 @@ The number of brands isn't fixed. Colours come from the Radix colour scales, whe
 
 Every component has its own page with a live preview, its code, and when to use it. AI coding assistants can read the same documentation, so they can look a component up instead of guessing.
 
-You can try a [sportsbook built with it](https://igaming-design-system.vercel.app/sportsbook). The teams and prices are made up.
+You can [read the documentation](https://igaming-design-system.vercel.app/).
 
 ## What changed
 

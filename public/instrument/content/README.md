@@ -52,7 +52,7 @@ const study = {
   title,                                    // short: "Pick'em"
   summary,                                  // plain text, about the business, two lines at most
   role, company, team, when,                // for the .md only; when is optional
-  link: { href, label },                    // optional
+  link: { href, label, name },              // optional; name is its label in the .md, "Demo" without one
   facts: [{ icon, label, value }],          // up to 5; icon: goal | live | role | brand | result
   shots: [                                  // the carousel, in order, strongest first
     { kind: 'image', src, width, height, alt, caption },

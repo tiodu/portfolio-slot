@@ -46,7 +46,7 @@ function problemsOf(html, url, sitemap) {
   } catch {
     found.push("its structured data (JSON-LD) is missing or broken");
   }
-  const image = pick(/<meta property="og:image" content="([^"]*)"/).replace(ORIGIN, "");
+  const image = pick(/<meta property="og:image" content="([^"]*)"/).replace(ORIGIN, "").replace(/\?.*$/, "");
   need(image && existsSync(resolve(pub, `.${image}`)), `its share image is missing: ${image || "no og:image"} (npm run site:images)`);
   return { title, description, found };
 }

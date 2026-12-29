@@ -31,6 +31,8 @@ try {
     const page = await (await browser.createBrowserContext()).newPage();
     await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
     await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }]);
+    // Not a first visit, or the picture is of the cabinet being sketched (js/name-reel.js).
+    await page.evaluateOnNewDocument((key) => sessionStorage.setItem(key, "1"), "site.nameReel");
     if (process.env.THREE_DIR) {
       await page.setRequestInterception(true);
       page.on("request", (req) => {
@@ -40,7 +42,7 @@ try {
       });
     }
     await page.goto(`http://127.0.0.1:${server.address().port}/instrument/home.html?3d`);
-    await page.waitForFunction("window.__portfolio?.machine", { timeout: 60000 });
+    await page.waitForFunction("document.body?.dataset.engine === 'webgl'", { timeout: 60000 });
     await page.addStyleTag({ content: `
       html, body { background: none !important; }
       body * { visibility: hidden !important; }

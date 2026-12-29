@@ -39,7 +39,7 @@ export function toMarkdown(s, { base, home, page, author, story }) {
     "## Key facts",
     [
       ...s.facts.filter((it) => !holds(it.value)).map((it) => `- ${it.label}: ${it.value}`),
-      ...[["Title", s.role], ["Company", s.company], ["Team", s.team], ["When", s.when], ["Demo", s.link?.href], ["Page", `${page}${FROM_AI}`]]
+      ...[["Title", s.role], ["Company", s.company], ["Team", s.team], ["When", s.when], [s.link?.name ?? "Demo", s.link?.href], ["Page", `${page}${FROM_AI}`]]
         .filter(([, v]) => v && !holds(v)).map(([k, v]) => `- ${k}: ${v}`),
     ].join("\n"),
     ...(story ? [story.trim()] : []),
