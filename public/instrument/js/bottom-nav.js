@@ -266,7 +266,15 @@
      holds the page still and gives every tap to <html>. A quick second tap
      on the glass would be lost, so it is picked up here and the fade ends. */
   let fading = null;
-  addEventListener('pagereveal', (e) => { fading = e.viewTransition; });
+  addEventListener('pagereveal', (e) => {
+    fading = e.viewTransition;
+    // From the plain page of a case study to home: that page falls away in strips.
+    const from = window.navigation?.activation?.from?.url ?? document.referrer;
+    if (!fading || !onHomePage || !from.startsWith(`${location.origin}/work/`)) return;
+    root.dataset.fall = '';
+    const done = () => { delete root.dataset.fall; };
+    fading.finished.then(done, done);
+  });
   addEventListener('pointerdown', (e) => {
     if (e.target !== root) return;
     const on = (el) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
