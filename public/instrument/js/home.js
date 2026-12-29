@@ -19,7 +19,7 @@
 import { applyMotionTokens, dur, cssEase } from './tokens.js';
 import { createMachine } from './state.js';
 import { createRouter, parse, caseHref, homeHref } from './router.js';
-import { studies, bySlug } from './content.js';
+import { studies, bySlug, pageTitle } from './content.js';
 import { renderCase, wireCase, enterCase, leaveCase } from './views/case.js';
 import { renderColumnIndex } from './views/column-index.js';
 import { renderMoreWork, renderWriting } from './views/more-work.js';
@@ -104,7 +104,7 @@ function setView(name) {
   // A paper texture behind the machine keeps its place when the stage goes fixed.
   els.stage.style.setProperty('--paper-shift', `${name === 'theatre' || name === 'reveal' ? -homeScroll : 0}px`);
   const s = name === 'case' || name === 'reveal' ? studies[current] : null;
-  document.title = s ? `${s.title}, Eduardo de Souza` : homeTitle;
+  document.title = s ? pageTitle(s) : homeTitle;
   canonical.href = new URL(s ? caseHref(s.slug) : homeHref, canonical.href).href;   // Safari shares this, not the address bar
   machine?.setPageScroll?.(name === 'theatre' || name === 'reveal' ? homeScroll : 0);
   els.home.hidden = name === 'case' || name === 'reveal';
