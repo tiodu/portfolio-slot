@@ -43,6 +43,8 @@ export const pages = [
     file: "home.html",
     title: `${person.name}, senior product designer`,
     description: person.bio,
+    // Proves to Google Search Console that the site is Eduardo's. Keep it: removing it ends his access.
+    googleVerification: "yR6K1RszDyuwgBb2xGXTbqvDhU_t5O0HFy6uHYzvNbI",
     card: { title: person.name, note: "Senior Product Designer in iGaming", look: "day" },
   },
   {

@@ -8,6 +8,8 @@
  * (16:10, 1120 x 700, webp). square: one simple detail for the list view,
  * shown at 44 px (176 x 176, webp). Optional: without them the list shows
  * the study's numeral instead.
+ * searchTitle: the page's name in search results and the browser tab, where
+ * nobody has seen the site yet. It says what the thing is.
  */
 
 export const TODO = '[TODO]';
@@ -19,6 +21,7 @@ export const studies = [
     cover: 'media/covers/pickem.webp',
     square: 'media/covers/pickem-square.webp',
     title: "Pick'em",
+    searchTitle: "Pick'em fantasy sports game",
     reelLabel: "PICK'EM",
     summary: 'Designed the end-to-end UX for a real-money fantasy sports platform serving B2B operators globally.',
     role: 'Product Design Manager',
@@ -36,6 +39,7 @@ export const studies = [
     cover: 'media/covers/igaming-design-system.webp',
     square: 'media/covers/igaming-design-system-square.webp',
     title: 'iGaming Design System',
+    searchTitle: 'iGaming design system',
     reelLabel: 'DESIGN SYSTEM',
     summary: "One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.",
     role: 'Product Design Manager',
@@ -52,6 +56,7 @@ export const studies = [
     cover: 'media/covers/sportsbook.webp',
     square: 'media/covers/sportsbook-square.webp',
     title: 'Sportsbook redesign',
+    searchTitle: 'Mobile sportsbook redesign',
     reelLabel: 'SPORTSBOOK',
     summary: 'A sportsbook template for betting operators, built around live betting on a phone.',
     role: 'Product Design Manager',
@@ -68,6 +73,7 @@ export const studies = [
     cover: 'media/covers/casino.webp',
     square: 'media/covers/casino-square.webp',
     title: 'Casino redesign',
+    searchTitle: 'Casino lobby redesign',
     reelLabel: 'CASINO',
     summary: 'A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.',
     role: 'Product Design Manager',
@@ -83,5 +89,8 @@ export const studies = [
 export const awards = [
   { title: 'Sports Provider of the Year', by: 'AffPapa', year: '2024' },
 ];
+
+/* A case study's <title>. The build and the home page both use it. */
+export const pageTitle = (s) => `${s.searchTitle ?? s.title}: UX case study, Eduardo de Souza`;
 
 export const bySlug = (slug) => studies.findIndex((s) => s.slug === slug);
