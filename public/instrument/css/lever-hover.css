@@ -1,0 +1,27 @@
+/* PROTOTYPE, not for main: see js/lever-hover.js. */
+.lever-badge, .lever-label { position: fixed; z-index: 30; left: 0; top: 0; pointer-events: none; font: 500 0.875rem / 1 var(--font-helvetica); }
+.lever-badge span {
+  display: grid; place-content: center; justify-items: center; gap: 4px; width: 68px; height: 68px; margin: -34px 0 0 -34px;
+  border-radius: 50%; background: var(--ink); color: var(--paper);
+  opacity: 0; scale: 0.4; transition: opacity 140ms var(--ease-standard), scale 220ms var(--ease-standard);
+}
+.lever-badge.on span { opacity: 1; scale: 1; }
+.lever-label span {
+  display: flex; align-items: center; gap: 4px; width: max-content; margin: -14px 0 0 30px; padding: 0.4rem 0.5rem 0.4rem 0.6rem;
+  border-radius: 6px; background: var(--ink); color: var(--paper);
+  opacity: 0; translate: -4px 0; transition: opacity 140ms var(--ease-standard), translate 140ms var(--ease-standard);
+}
+.lever-label.on span { opacity: 1; translate: 0 0; }
+.lever-label.on svg { animation: lever-nudge 900ms var(--ease-standard) infinite alternate; }
+@keyframes lever-nudge { from { transform: translateY(-1px); } to { transform: translateY(2px); } }
+@media (hover: none), (prefers-reduced-motion: reduce) { .lever-label.on svg { animation: none; } }
+
+.hover-lab {
+  position: fixed; z-index: 46; left: 1rem; bottom: 1rem; display: flex; gap: 2px; padding: 3px;
+  border: 1px solid var(--rule); border-radius: 10px; background: var(--paper);
+}
+.hover-lab button { min-height: 32px; padding: 0 0.7rem; border: 0; border-radius: 7px; background: none; color: var(--ink-2); font: 500 0.8125rem / 1 var(--font-helvetica); cursor: pointer; }
+.hover-lab button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.hover-lab button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+body:not([data-view="home"]) .hover-lab, body:not([data-view="home"]) :is(.lever-badge, .lever-label) { display: none; }
+@media (max-width: 700px) { .hover-lab { display: none; } }   /* no hover on a phone */

@@ -254,6 +254,19 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   const ndc = new THREE.Vector2();
   let drag = null;
   let leverUsed = false;
+  /* A hand near the lever. style: 'react' (the lever leans and lights up),
+     'badge' or 'label' (drawn by the page, told through onHover). */
+  let over = false, hovering = false, hoverStyle = 'react', onHover = null;
+  function syncHover() {
+    const near = over && canAttract() && !swapping && !sketch;
+    lever.lean(near && hoverStyle === 'react');
+    lever.hit.scale.setScalar(near ? 1.35 : 1);     // the lever moves under the cursor: do not lose it at the edge
+    const on = near && !drag;
+    if (on === hovering) return;
+    hovering = on;
+    const p = lever.knobWorld(0).project(camera), r = canvas.getBoundingClientRect();
+    onHover?.(on, { x: r.left + (p.x * 0.5 + 0.5) * size.w, y: r.top + (-p.y * 0.5 + 0.5) * size.drawH });
+  }
   let lastInput = performance.now();
 
   function aim(e) {
@@ -346,11 +359,15 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     const top = canvas.getBoundingClientRect().top;   // the canvas may scroll with the page; clientY does not
     drag = { id: e.pointerId, y0: top + screenY(lever.knobWorld(0)), y1: top + screenY(lever.knobWorld(1)), startY: e.clientY, fired: false };
     leverUsed = true;
+    if (e.pointerType === 'mouse') canvas.style.cursor = 'grabbing';
   });
   canvas.addEventListener('pointermove', (e) => {
     lastInput = performance.now();
     if (!drag) {
-      if (e.pointerType === 'mouse' && view.blend < 0.05) canvas.style.cursor = hitLever(e) ? 'grab' : '';
+      if (e.pointerType === 'mouse' && view.blend < 0.05) {
+        over = hitLever(e);
+        canvas.style.cursor = over ? (hoverStyle === 'badge' && canAttract() ? 'none' : 'grab') : '';
+      }
       return;
     }
     if (drag.game) { gameDrag(e); return; }
@@ -371,6 +388,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerleave', () => { over = false; });
   // A tap, not a scroll or a drag: short, and it stays put.
   canvas.addEventListener('pointerup', (e) => {
     const p = press;
@@ -469,6 +487,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     }
     if (Math.abs(kick) > 1e-5 || Math.abs(kickVel) > 1e-4) moving = true;
 
+    syncHover();
     if (reels.update(dt)) moving = true;
     if (lever.update(dt)) moving = true;
     if (impact.update(dt)) moving = true;
@@ -808,6 +827,9 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
       const left = Math.min(...xs), top = Math.min(...ys);
       return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
     },
+    // How the lever answers a hand near it.
+    setLeverHover(style, fn) { hoverStyle = style; onHover = fn; },
+
     // Pointed at, or focused: the slot lights up.
     offerDisk(on) { offered = on; },
 

@@ -17,6 +17,7 @@ const SPRINGS = {
   release: { k: 140, c: 9 },    // underdamped: overshoots past rest, settles
   drag:    { k: 900, c: 55 },   // follows the hand with a little lag
   auto:    { k: 260, c: 18 },   // the button pull: quick, deliberate
+  lean:    { k: 170, c: 22 },   // towards a hand that is near: no bounce
 };
 
 // Parts for the theme's lever slot. A guard, if any, is built by the
@@ -53,6 +54,9 @@ export function createLever({ materials, accent, spec = { knob: 'ball', guard: '
 
   let theta = 0, vel = 0, target = 0, spring = SPRINGS.release;
   let onBottom = null;
+  let rest = 0, glow = 0;       // leaning: rest is a little way down, and the knob lights up
+  knob.material.emissive.set(accent);
+  knob.material.emissiveIntensity = 0;
 
   function update(dt) {
     // Semi-implicit Euler, substepped for stability at low frame rates.
@@ -65,7 +69,13 @@ export function createLever({ materials, accent, spec = { knob: 'ball', guard: '
     }
     if (onBottom && theta > 0.96) { const cb = onBottom; onBottom = null; cb(); }
     arm.rotation.x = REST + (PULLED - REST) * theta;
-    return Math.abs(vel) > 0.002 || Math.abs(theta - target) > 0.002;
+    const want = rest ? 1 : 0, warming = Math.abs(want - glow) > 0.004;
+    if (warming) {
+      glow += (want - glow) * (1 - Math.exp(-dt * 14));
+      knob.material.emissiveIntensity = glow * 0.55;
+      knob.scale.setScalar(1 + glow * 0.1);
+    }
+    return warming || Math.abs(vel) > 0.002 || Math.abs(theta - target) > 0.002;
   }
 
   return {
@@ -76,13 +86,19 @@ export function createLever({ materials, accent, spec = { knob: 'ball', guard: '
     // Its own parts only: the hub and collar wear the cabinet's materials.
     dispose() { disposeAll([rod, knob, hit]); hub.geometry.dispose(); collar.geometry.dispose(); },
     drag(t) { spring = SPRINGS.drag; target = t; },
-    release() { spring = SPRINGS.release; target = 0; },
+    release() { spring = SPRINGS.release; target = rest; },
+    // Lean towards the hand. A pull in progress keeps its own target.
+    lean(on) {
+      const to = on ? 0.2 : 0;
+      if (target === rest) { target = to; spring = SPRINGS.lean; }
+      rest = to;
+    },
     hint() { if (Math.abs(theta) < 0.01 && Math.abs(vel) < 0.01) { spring = SPRINGS.release; vel += 1.1; } },
     // Pull all the way down, resolve at the bottom, then spring back.
     pull(holdMs = 90) {
       spring = SPRINGS.auto; target = 1.08;
       return new Promise((resolve) => {
-        onBottom = () => { resolve(); setTimeout(() => { spring = SPRINGS.release; target = 0; }, holdMs); };
+        onBottom = () => { resolve(); setTimeout(() => { spring = SPRINGS.release; target = rest; }, holdMs); };
       });
     },
     knobWorld(t, out = new THREE.Vector3()) {

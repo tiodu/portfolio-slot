@@ -33,6 +33,7 @@ import { initHints } from './hints.js';
 import { initActivity } from './activity.js';
 import { day } from './machine/day.js';
 import { night } from './machine/night.js';
+import { initLeverHover } from './lever-hover.js';
 import { createLeverJump } from './game/lever-jump.js';
 
 const cabinetFor = (mode) => (mode === 'dark' ? night : day);
@@ -212,6 +213,7 @@ const machineReady = (async () => {
       });
       // Dark mode turns the machine into the night cabinet: a jump and a turn.
       onThemeChange((t) => { machine.setCabinet(cabinetFor(t), { flip: true }); });
+      initLeverHover(machine, els.stage);
       const sketched = await prepareSketch();
       body.dataset.engine = 'webgl';
       syncStage();
