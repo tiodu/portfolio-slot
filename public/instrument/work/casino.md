@@ -100,11 +100,11 @@ Compared with the legacy casino:
   - Image: https://www.eduardodesouza.me/instrument/media/casino/themed.webp
 - **The lobby on a phone.** The lobby on a phone in the default teal theme: a jackpot widget with four prize tiers, then a top 10 row.
   - Image: https://www.eduardodesouza.me/instrument/media/casino/theme-teal.webp
-- **Casino search: "olym" returns slots, not Olympique Marseille.** Casino search on a phone. Typing "olym" finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals. One search for the whole site would mix them with Olympique Marseille, a football club.
+- **Casino search: "olym" returns slots, not Olympique Marseille.** The search screen on a phone. Typing "olym" finds two games, Gates of Olympus 1000 and 1000 Olympus Rivals.
   - Image: https://www.eduardodesouza.me/instrument/media/casino/search-casino.webp
 - **Sports search finds matches and leagues.** Sportsbook search on a phone. Typing "Galatasaray" shows their next two matches with odds, then three competitions.
   - Image: https://www.eduardodesouza.me/instrument/media/casino/search-sports.webp
-- **Filters explain volatility in plain words.** The game filter on a phone, open over the lobby, with tabs for provider, volatility and RTP. Volatility is explained in plain words: low means frequent wins and smaller payouts.
+- **Filters explain volatility in plain words.** The game filter on a phone, open over the lobby, with tabs for provider, volatility and RTP. A note under the volatility tab says low means frequent wins and smaller payouts.
   - Image: https://www.eduardodesouza.me/instrument/media/casino/filter.webp
 
 ## Be the operator
