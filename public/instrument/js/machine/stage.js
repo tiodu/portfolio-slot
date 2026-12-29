@@ -344,7 +344,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     const top = canvas.getBoundingClientRect().top;   // the canvas may scroll with the page; clientY does not
-    drag = { id: e.pointerId, y0: top + screenY(lever.knobWorld(0)), y1: top + screenY(lever.knobWorld(1)), startY: e.clientY, fired: false, t: performance.now() };
+    drag = { id: e.pointerId, y0: top + screenY(lever.knobWorld(0)), y1: top + screenY(lever.knobWorld(1)), startY: e.clientY, fired: false };
     leverUsed = true;
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -362,7 +362,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   const endDrag = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     if (drag.game) { if (drag.held) lever.release(); drag = null; return; }
-    const tap = Math.abs(e.clientY - drag.startY) < 8 && performance.now() - drag.t < 400;
+    const tap = e.type === 'pointerup' && Math.abs(e.clientY - drag.startY) < 8;   // however slow the click
     const fired = drag.fired;
     drag = null;
     canvas.style.cursor = '';

@@ -75,8 +75,9 @@
   padding: clamp(2.5rem, 1.5rem + 5vw, 3.125rem) var(--col-pad) 0;
 }
 /* The canvas sits behind the column: let the pointer reach the lever
-   through the machine slot, and nowhere else. */
-.col > *:not(.machine) , .machine-actions { pointer-events: auto; }
+   through the machine slot, and nowhere else. Whatever wraps the machine
+   must stay out of this rule too, or it covers the lever. */
+.col > *:not(.first-screen), .first-screen > *:not(.machine), .machine-actions { pointer-events: auto; }
 .machine-slot { pointer-events: none; }
 
 /* Intro, after willbooth.dev: who (avatar, name, role), then one short
