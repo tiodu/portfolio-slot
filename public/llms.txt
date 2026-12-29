@@ -16,9 +16,9 @@ Previously Product Design Manager at WA Technology and at FIM.
 ## Case studies
 
 - [Pick'em](https://www.eduardodesouza.me/work/pickem.md): An acquisition tool for sportsbooks. People new to betting get an easy way in: one player, one number, More or Less.
+- [iGaming Design System](https://www.eduardodesouza.me/work/igaming-design-system.md): One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.
 - [Sportsbook redesign](https://www.eduardodesouza.me/work/sportsbook.md): A white-label sportsbook template built around live betting: find a match, read the odds, place the bet, track it.
 - [Casino redesign](https://www.eduardodesouza.me/work/casino.md): A casino lobby made of widgets. Operators can rearrange it in a back office our team built, without waiting for a developer.
-- [iGaming Design System](https://www.eduardodesouza.me/work/igaming-design-system.md): One design system for sportsbook, casino and fantasy. A screen is designed once, then takes on any operator's brand.
 
 ## More work
 

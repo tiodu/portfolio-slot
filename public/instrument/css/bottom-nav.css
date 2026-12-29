@@ -121,6 +121,17 @@
 .theme-glass { transform: translateX(calc(var(--shrink) * -1 * (var(--menu-width) / 2 + var(--menu-height) / 2))) scale(calc(1 - var(--shrink))); }
 .theme-glass:active { scale: 1.08; }
 
+/* The page is out of focus between the pill and the button, so no stray letters
+   show in the gap. It blurs what is there instead of painting over it, so it
+   fits any page colour, and it belongs to the pill, so the two move together. */
+.bottom-nav::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: -0.75rem calc(-0.5rem - var(--menu-height) / 2) calc(-1 * var(--menu-inset)) auto; width: calc(var(--menu-height) + 0.5rem);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent), linear-gradient(transparent, #000 1rem); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent) intersect, linear-gradient(transparent, #000 1rem);
+}
+
 /* Small, the pill is icons only: labels go first, then the icons settle into the middle. */
 .bn-label { opacity: calc(1 - 1.7 * var(--small, 0)); }
 .bn-tab svg { transform: translateY(calc(7px * var(--small, 0))) scale(calc(1 + 0.12 * var(--small, 0))); }
@@ -139,6 +150,7 @@ body:is([data-view="theatre"], [data-view="reveal"]) :is(.bottom-nav, .theme-gla
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass, :root[data-bend] .glass { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--ink-2); }
   .glass-edge, .glass-light { display: none; }
+  .bottom-nav::before { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 /* No room for five full labels on the smallest phones. */
 @media (max-width: 359px) { .bn-label { font-size: 0.5625rem; } }
