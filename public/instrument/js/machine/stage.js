@@ -56,7 +56,7 @@ const FLOOR_ROOM = 0.25;  // below the slot, in slot heights: the floor glow and
    and known up front: the stage then keeps every cabinet it builds, and
    prepare() can build one before it is needed. Without it a swap reads the
    page's colours at that moment and throws the old cabinet away. */
-export async function createStage({ mount, slot, studies, onLeverPull, onReelStop, canRebuild = () => true, canAttract = canRebuild, cabinet: overrides = {}, initialTheme = null, colorsOf = null, roomOf = null }) {
+export async function createStage({ mount, slot, studies, onLeverPull, onLeverHover, onReelStop, canRebuild = () => true, canAttract = canRebuild, cabinet: overrides = {}, initialTheme = null, colorsOf = null, roomOf = null }) {
   let theme = initialTheme ?? themes[currentTheme()];
   await ensureThemeAssets(theme);
   let colors = colorsOf?.(theme) ?? readColors();
@@ -254,6 +254,17 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   const ndc = new THREE.Vector2();
   let drag = null;
   let leverUsed = false;
+  let over = false;            // the mouse is on the lever
+  let inviting = false;        // and a pull would start now: the page's badge is the cursor
+
+  /* One place decides the cursor, from the state of things. It runs every
+     frame, so a spin started with the keyboard or a scroll changes it too. */
+  function syncCursor() {
+    const on = over && !drag && !sketch && !swapping && canAttract();
+    const cursor = drag ? 'grabbing' : on ? 'none' : over && (game || sketch) ? 'grab' : '';
+    if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
+    if (on !== inviting) { inviting = on; onLeverHover?.(on); }
+  }
   let lastInput = performance.now();
 
   function aim(e) {
@@ -344,33 +355,34 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     const top = canvas.getBoundingClientRect().top;   // the canvas may scroll with the page; clientY does not
-    drag = { id: e.pointerId, y0: top + screenY(lever.knobWorld(0)), y1: top + screenY(lever.knobWorld(1)), startY: e.clientY, fired: false, t: performance.now() };
+    drag = { id: e.pointerId, y0: top + screenY(lever.knobWorld(0)), y1: top + screenY(lever.knobWorld(1)), startY: e.clientY, fired: false };
     leverUsed = true;
   });
   canvas.addEventListener('pointermove', (e) => {
     lastInput = performance.now();
     if (!drag) {
-      if (e.pointerType === 'mouse' && view.blend < 0.05) canvas.style.cursor = hitLever(e) ? 'grab' : '';
+      if (e.pointerType === 'mouse') over = view.blend < 0.05 && hitLever(e);
       return;
     }
     if (drag.game) { gameDrag(e); return; }
     const t = clamp((e.clientY - drag.y0) / (drag.y1 - drag.y0), 0, 1.04);
     lever.drag(t);
-    canvas.style.cursor = 'grabbing';
     if (!drag.fired && t > 0.88) { drag.fired = true; onLeverPull?.({ manual: true }); }
   });
   const endDrag = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     if (drag.game) { if (drag.held) lever.release(); drag = null; return; }
-    const tap = Math.abs(e.clientY - drag.startY) < 8 && performance.now() - drag.t < 400;
+    const tap = e.type === 'pointerup' && Math.abs(e.clientY - drag.startY) < 8;   // however slow the click
     const fired = drag.fired;
     drag = null;
-    canvas.style.cursor = '';
     lever.release();
     if (tap && !fired) onLeverPull?.({ manual: false });   // a click or tap pulls it for you
   };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+  // The lever scrolls away from a mouse that stays put; the next move finds it again.
+  canvas.addEventListener('pointerleave', () => { over = false; });
+  addEventListener('scroll', () => { over = false; }, { passive: true });
   // A tap, not a scroll or a drag: short, and it stays put.
   canvas.addEventListener('pointerup', (e) => {
     const p = press;
@@ -447,6 +459,7 @@ export async function createStage({ mount, slot, studies, onLeverPull, onReelSto
   }
 
   function tick(dt) {
+    syncCursor();
     if (sketch) return;          // it draws every frame itself
     clock += dt * 1000;
     let moving = false;
