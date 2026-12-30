@@ -43,6 +43,7 @@
         <p class="article-sub">{{blurb}}</p>
         <p class="article-meta"><time datetime="{{date}}">{{day}}</time> · {{minutes}} min read</p>
       </header>
+      <div class="banner article-banner">{{banner}}</div>
 
       <article class="article-body">
 {{body}}
@@ -50,7 +51,7 @@
 
       <section class="work article-more" aria-labelledby="more-title">
         <h2 id="more-title" class="label">More articles</h2>
-        <ul class="work-list">{{more}}</ul>
+        <ul class="work-list article-cards">{{more}}</ul>
       </section>
     </main>
 

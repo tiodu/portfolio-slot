@@ -425,6 +425,7 @@ body[data-engine="2d"] #stage { display: none; }
 }
 /* Cards: the picture answers, and an arrow comes in after the title. */
 :is(.selected-work[data-layout="grid"] .work-row, .res-links[data-layout="grid"] .res-item)::before { content: none; }
+.article-card .work-title::after,
 .selected-work[data-layout="grid"] .work-title::after {
   content: "\00a0→" / ""; display: inline-block; opacity: 0; transform: translateX(-6px);
   transition: opacity 160ms var(--ease-standard), transform 260ms var(--ease-settle);
@@ -438,6 +439,7 @@ body[data-engine="2d"] #stage { display: none; }
   :is(.links a, .intro-links a, .show-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev):hover { color: var(--ink); }
   :is(.links a, .intro-links a, .show-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev, .work-row, .write-row, a.skill-row, .res-item):hover::before { opacity: 1; }
   :is(.article-body, .insights, .cs-toc) a:hover, .tn-link:not([aria-current]):hover, .tn-theme:hover, :is(.layout-btn, .kpi-switch button):not([aria-pressed="true"]):hover, .res-list:not([aria-current="true"]):hover, .theme-opt:hover input:not(:checked) + span { background: var(--hover-fill); color: var(--ink); }
+  .article-card:hover .work-title::after,
   .selected-work[data-layout="grid"] .work-row:hover .work-title::after { opacity: 1; transform: none; }
   .res-links[data-layout="grid"] .res-item:hover .res-face { box-shadow: inset 0 0 0 1px var(--ink-2); }
   :is(.work-row, .write-row, a.skill-row, .res-item):hover :is(.work-what, .work-year, .skill-what, .res-note, .res-domain, .ext) { color: var(--ink); }
