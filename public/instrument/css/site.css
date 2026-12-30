@@ -410,8 +410,8 @@ body[data-engine="2d"] #stage { display: none; }
 }
 
 /* Words: a link or a text button on its own. */
-:where(.links a, .intro-links a, .show-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev) { position: relative; isolation: isolate; }
-:is(.links a, .intro-links a, .show-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev)::before {
+:where(.links a, .intro-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev) { position: relative; isolation: isolate; }
+:is(.links a, .intro-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev)::before {
   content: ""; position: absolute; z-index: -1; inset: calc(50% - 1rem) -0.55rem; border-radius: 8px;
   background: var(--hover-fill); opacity: 0; pointer-events: none;
   transition: opacity 160ms var(--ease-standard);
@@ -445,8 +445,8 @@ body[data-engine="2d"] #stage { display: none; }
 .ext, .lever-knob, .peek-strip { transition: transform 260ms var(--ease-settle); }
 
 @media (hover: hover) {
-  :is(.links a, .intro-links a, .show-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev):hover { color: var(--ink); }
-  :is(.links a, .intro-links a, .show-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev, .work-row, .write-row, a.skill-row, .res-item):hover::before { opacity: 1; }
+  :is(.links a, .intro-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev):hover { color: var(--ink); }
+  :is(.links a, .intro-links a, .handoff a, .cs-links a, .bar-nav a, .bar-name, .more-link, .cs-all, .cs-prev, .skip-game, .kpi-replay, .lever-btn, .quit-game, .foot a, .show .show-prev, .work-row, .write-row, a.skill-row, .res-item):hover::before { opacity: 1; }
   :is(.article-body, .insights, .cs-toc) a:hover, .tn-link:not([aria-current]):hover, .tn-theme:hover, :is(.layout-btn, .kpi-switch button):not([aria-pressed="true"]):hover, .res-list:not([aria-current="true"]):hover, .theme-opt:hover input:not(:checked) + span { background: var(--hover-fill); color: var(--ink); }
   .selected-work[data-layout="grid"] .work-row:hover .work-title::after { opacity: 1; transform: none; }
   .res-links[data-layout="grid"] .res-item:hover .res-face { box-shadow: inset 0 0 0 1px var(--ink-2); }

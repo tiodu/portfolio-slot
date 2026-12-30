@@ -15,6 +15,8 @@ const sportsbook = {
   company: 'WA Technology',
   when: 'Work started in early 2026',
 
+  link: { href: 'https://igaming-design-system.vercel.app/sportsbook', label: 'Try the sportsbook', note: 'Working demo, made-up teams' },
+
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Make live betting clear on a phone' },
     { icon: 'role', label: 'My role', value: 'Design lead, in Figma and Claude Code' },

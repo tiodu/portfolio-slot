@@ -11,6 +11,7 @@
 - Title: Product Design Manager
 - Company: WA Technology
 - When: Work started in early 2026
+- Demo: https://igaming-design-system.vercel.app/sportsbook
 - Page: https://www.eduardodesouza.me/work/sportsbook?from=ai
 
 ## The problem
