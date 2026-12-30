@@ -160,7 +160,7 @@ function renderDetail(s, d, index) {
       <p class="cs-summary" data-reveal>${rich(f.summary ?? TODO)}</p>
     </header>
     ${d.links?.length ? `<ul class="cs-links" data-reveal>${d.links.map((l) =>
-      `<li><a href="${attr(l.href)}"${/^https?:/.test(l.href) ? ' rel="noopener" target="_blank"' : ''}>${rich(l.label)} <span aria-hidden="true">${/^https?:/.test(l.href) ? '↗' : '→'}</span></a></li>`).join('')}</ul>` : ''}
+      `<li><a href="${attr(l.href)}"${/^https?:/.test(l.href) ? ' rel="noopener" target="_blank"' : ''}>${rich(l.label)} ${/^https?:/.test(l.href) ? '<span class="arrow-out" aria-hidden="true"></span>' : '<span aria-hidden="true">→</span>'}</a></li>`).join('')}</ul>` : ''}
 
     <dl class="facts" data-reveal>
       ${facts.map(([k, v]) => `<div><dt class="mono">${k}</dt><dd>${rich(v ?? TODO)}</dd></div>`).join('')}

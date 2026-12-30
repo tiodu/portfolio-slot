@@ -13,7 +13,7 @@ export function renderSideProjects(list) {
     <li>
       <a class="write-row" href="${esc(p.href)}" rel="noopener">
         <span class="write-text">
-          <span class="work-title">${esc(p.title)} <span class="ext" aria-hidden="true">↗</span></span>
+          <span class="work-title">${esc(p.title)} <span class="ext arrow-out" aria-hidden="true"></span></span>
           <span class="work-what">${esc(p.blurb)}</span>
         </span>
         <span class="work-year">${esc(p.year)}</span>
