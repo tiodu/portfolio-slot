@@ -1,0 +1,68 @@
+/* PROTOTYPE, not for main: four ways to call out a study's demo (js/views/demo.js). Tokens only. */
+.show .show-hero:has(.demo) { grid-template-areas: "num title" "summary summary" "demo demo"; }
+.demo { grid-area: demo; padding-top: var(--s-1); }
+[data-opt] { display: none; text-decoration: none; }
+.dm-px { flex: none; width: 1.3125rem; height: 1.3125rem; }
+.dm-words { display: grid; gap: 0.2rem; min-width: 0; }
+.dm-words b { font-weight: 600; line-height: 1.15; }
+.dm-words small { font-size: 0.875rem; line-height: 1.3; }
+[data-opt]:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* 1. The arcade button: a real key with an edge. It dips when pointed at and goes down when pressed. */
+[data-demo="1"] .dm-cap { display: grid; }
+.dm-cap {
+  --edge-h: 8px;
+  grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; min-height: 72px;
+  margin: var(--s-1) 0 var(--edge-h); padding: 12px 20px 12px 12px; border-radius: 16px; background: var(--ink); color: var(--paper);
+  box-shadow: 0 var(--edge-h) 0 color-mix(in srgb, var(--ink) 58%, var(--paper)), 0 calc(var(--edge-h) + 6px) 14px rgba(0, 0, 0, 0.22);
+  transition: transform 120ms var(--ease-standard), box-shadow 120ms var(--ease-standard);
+}
+.dm-cap b { font-family: var(--font-display); font-size: 1.25rem; font-weight: var(--display-weight); letter-spacing: var(--title-tracking); }
+.dm-lamp { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 10px; background: var(--paper); color: var(--ink); }
+@media (hover: hover) { .dm-cap:hover { transform: translateY(3px); box-shadow: 0 calc(var(--edge-h) - 3px) 0 color-mix(in srgb, var(--ink) 58%, var(--paper)), 0 8px 10px rgba(0, 0, 0, 0.2); } }
+.dm-cap:active { transform: translateY(var(--edge-h)); box-shadow: 0 0 0 transparent, 0 2px 4px rgba(0, 0, 0, 0.2); }
+
+/* 2. The peek card: the demo itself, looking out of a window. It rises when pointed at. */
+[data-demo="2"] .dm-card { display: grid; }
+.dm-card {
+  position: relative; grid-template-columns: minmax(0, 1fr) 46%; min-height: 176px; margin-top: var(--s-1); overflow: hidden;
+  border-radius: 16px; background: var(--ink); color: var(--paper);
+}
+.dm-card .dm-words { align-content: center; justify-items: start; gap: 0.35rem; padding: 18px 0 18px 20px; }
+.dm-card b { order: -1; font-family: var(--font-display); font-size: 1.375rem; font-weight: var(--display-weight); letter-spacing: var(--title-tracking); }
+.dm-chip { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; padding: 0.55rem 0.9rem; border-radius: 999px; background: var(--paper); color: var(--ink); font-style: normal; font-weight: 500; font-size: 0.9375rem; line-height: 1; }
+.dm-chip .dm-px { width: 0.875rem; height: 0.875rem; }
+.dm-card img { position: absolute; top: 24px; right: 20px; width: calc(46% - 36px); max-width: 190px; height: auto; border-radius: 12px 12px 0 0; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); transition: transform 320ms var(--ease-settle); }
+.dm-wide img { right: -70px; width: 62%; max-width: none; border-radius: 10px 0 0 10px; }
+@media (hover: hover) { .dm-card:hover img { transform: translateY(-10px); } .dm-wide:hover img { transform: translateX(-14px); } }
+
+/* 3. The round badge on the first screen, the family of the lever's Pull badge. */
+.show .reel { position: relative; }
+[data-demo="3"] .dm-badge { display: grid; }
+.dm-badge {
+  position: absolute; z-index: 2; top: calc(44px + var(--s-1) + 2.25rem); left: calc(var(--edge) + min(var(--column), 100% - 2 * var(--edge)) - 7.25rem);
+  place-content: center; justify-items: center; gap: 0.5rem; width: 6.5rem; height: 6.5rem; border-radius: 50%;
+  background: var(--ink); color: var(--paper); text-align: center; box-shadow: 0 0 0 5px var(--paper), 0 12px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 260ms var(--ease-settle);
+}
+.dm-badge b { font-size: 0.9375rem; font-weight: 600; line-height: 1.1; }
+@media (hover: hover) { .dm-badge:hover { transform: scale(1.07); } }
+
+/* 4. The pill that follows: one in the header, and a copy above the menu once that has scrolled away. */
+[data-demo="4"] .dm-pill { display: inline-flex; }
+.dm-pill { align-items: center; gap: 0.75rem; min-height: 52px; margin-top: var(--s-1); padding: 0 1.4rem 0 1.15rem; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 1.0625rem; }
+.dm-pill b { font-weight: 600; }
+.dm-pill .dm-px { width: 0.875rem; height: 0.875rem; }
+@media (hover: hover) { .dm-pill:hover { background: var(--button-hover); } }
+.dm-float {
+  position: fixed; z-index: 44; left: 50%; bottom: calc(var(--menu-height, 3.75rem) + 1.75rem + env(safe-area-inset-bottom, 0px)); margin: 0; white-space: nowrap;
+  box-shadow: 0 0 0 3px var(--paper), 0 10px 28px rgba(0, 0, 0, 0.35); visibility: hidden; opacity: 0; transform: translate(-50%, 1.5rem);
+  transition: opacity 200ms, transform 320ms var(--ease-settle), visibility 0s 200ms;
+}
+.dm-float.is-on { visibility: visible; opacity: 1; transform: translate(-50%, 0); transition-delay: 0s; }
+@media (min-width: 900px) { .dm-float { bottom: 1.75rem; } }
+
+.dm-switch { position: fixed; z-index: 60; right: 0; top: 30%; display: grid; border-radius: 10px 0 0 10px; overflow: hidden; background: #111; box-shadow: 0 0 0 1px #fff5; }
+.dm-switch button { width: 32px; height: 44px; border: 0; background: none; color: #fff; font: 600 14px sans-serif; cursor: pointer; }
+.dm-switch button[aria-pressed="true"] { background: #fff; color: #111; }
+@media (prefers-reduced-motion: reduce) { .dm-cap, .dm-cap:hover, .dm-cap:active, .dm-badge:hover, .dm-card:hover img { transform: none; } }

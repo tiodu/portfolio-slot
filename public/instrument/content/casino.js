@@ -18,6 +18,8 @@ const casino = {
   company: 'WA Technology',
   when: 'Work started in early 2026',
 
+  link: { href: 'https://igaming-design-system.vercel.app/casino', label: 'Try the casino', name: 'Demo', note: 'Working demo of the lobby', badge: 'Try it', image: { src: 'media/casino/themed.webp', width: 1600, height: 1000 } },
+
   /* Up to 5. icon: goal, live, role, brand or result (js/views/show.js). */
   facts: [
     { icon: 'goal', label: 'Goal', value: 'Let operators run their own lobby' },

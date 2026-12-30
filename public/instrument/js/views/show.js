@@ -13,6 +13,7 @@ import { caseHref } from '../router.js';
 import { renderMetrics } from './metrics.js';
 import { renderBrand, wireBrand } from './brand-colour.js';
 import { renderOperator, wireOperator } from './operator.js';
+import { renderDemo, renderDemoBadge, wireDemo } from './demo.js';
 
 const TODO = '[TODO]';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -89,7 +90,7 @@ export function renderShow(d, studies, index) {
       <span class="cs-numeral" data-flip aria-hidden="true">${pixelSvg(s.n)}</span>
       <h1 id="cs-title" class="cs-title" tabindex="-1" data-reveal>${rich(d.title)}<span class="sr-only">, case study ${s.n} of 0${studies.length}</span></h1>
       <p class="cs-summary" data-reveal>${rich(d.summary)}</p>
-      ${d.link ? `<p class="show-links" data-reveal><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${rich(d.link.label)} <span aria-hidden="true">↗</span></a></p>` : ''}
+      ${d.link ? renderDemo(d.link) : ''}
     </header>
 
     <dl class="show-facts" data-reveal>
@@ -105,6 +106,7 @@ export function renderShow(d, studies, index) {
       </div>
       <div class="reel-track" tabindex="0" role="group" aria-label="${shots.length} screens, scroll sideways">${slides(shots)}
       </div>
+      ${d.link ? renderDemoBadge(d.link) : ''}
     </section>
 
     ${[points('results-h', d.results?.heading, d.results?.items, d.results), d.operator ? renderOperator(d.operator).trim() : '', d.brand ? renderBrand(d.brand).trim() : '', points('insights-h', 'What shaped it', d.insights), decision(d.decision)].filter(Boolean).join('\n\n    ')}
@@ -139,6 +141,7 @@ export function wireShow(root) {
   const steps = [...root.querySelectorAll('[data-step]')];
   const line = root.querySelector('.reel-progress span');
   root.querySelector('.reel-bar').hidden = false;
+  wireDemo(root);
   const operator = root.querySelector('.operator');
   if (operator) wireOperator(operator);
   const brand = root.querySelector('.brand');

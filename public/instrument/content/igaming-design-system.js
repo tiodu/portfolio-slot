@@ -17,7 +17,7 @@ const belloa = {
   team: '3 designers, 2 product managers, 3 engineers',
   company: 'WA Technology',
 
-  link: { href: 'https://igaming-design-system.vercel.app/', label: 'Read the documentation', name: 'Documentation' },
+  link: { href: 'https://igaming-design-system.vercel.app/', label: 'Read the documentation', name: 'Documentation', note: '111 components, 22 pages', badge: 'Docs', image: { src: 'media/igaming-design-system/docs-home.webp', width: 1600, height: 1000 } },
 
   /* Up to 5. icon: goal, live, role, brand or result (js/views/show.js). */
   facts: [
