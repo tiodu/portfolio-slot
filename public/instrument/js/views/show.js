@@ -89,7 +89,7 @@ export function renderShow(d, studies, index) {
       <span class="cs-numeral" data-flip aria-hidden="true">${pixelSvg(s.n)}</span>
       <h1 id="cs-title" class="cs-title" tabindex="-1" data-reveal>${rich(d.title)}<span class="sr-only">, case study ${s.n} of 0${studies.length}</span></h1>
       <p class="cs-summary" data-reveal>${rich(d.summary)}</p>
-      ${d.link ? `<p class="show-links" data-reveal><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${rich(d.link.label)} <span aria-hidden="true">↗</span></a></p>` : ''}
+      ${d.link ? `<p class="show-links" data-reveal><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${rich(d.link.label)} <span class="arrow-out" aria-hidden="true"></span></a></p>` : ''}
     </header>
 
     <dl class="show-facts" data-reveal>

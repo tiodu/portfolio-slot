@@ -40,7 +40,7 @@ function card(link) {
     <li><a class="res-item" href="${esc(link.href)}" rel="noopener">
       <span class="res-face">${face}</span>
       <span class="res-text">
-        <span class="res-title">${esc(link.title)} <span class="ext" aria-hidden="true">↗</span></span>
+        <span class="res-title">${esc(link.title)} <span class="ext arrow-out" aria-hidden="true"></span></span>
         ${link.note ? `<span class="res-note">${esc(link.note)}</span>` : ''}
       </span>
       <span class="res-domain">${esc(d)}</span>
