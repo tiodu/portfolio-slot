@@ -21,7 +21,19 @@
 .article-body li::marker { color: var(--ink-2); }
 .article-body blockquote { margin-block: var(--s-4); padding-left: var(--s-3); border-left: 2px solid var(--ink); font-size: 1.375rem; line-height: 1.35; letter-spacing: -0.02em; text-wrap: balance; }
 .article-body hr { margin-block: var(--s-4); border: 0; border-top: 1px solid var(--rule); }
+.article-body ol { display: grid; gap: 0.5rem; padding-left: 1.5rem; list-style: decimal; }
 .article-more { margin-top: var(--s-5); }
+
+/* ----------------------------------------------------------- pictures */
+.article-banner { margin-top: var(--s-3); }
+.article-body .shot { margin-block: var(--s-3) var(--s-4); }
+.shot img { display: block; width: 100%; height: auto; border-radius: 14px; background: var(--paper-2); box-shadow: 0 0 0 1px var(--rule); }
+.shot figcaption { margin-top: 0.75rem; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; }
+.shot.is-tall img { max-width: 22rem; }
+/* Sheets full of small pictures step out of the column, the same on both sides. */
+@media (min-width: 900px) {
+  .shot.is-wide { --out: calc((min(100vw - 6rem, 60rem) - 100%) / 2); margin-inline: calc(var(--out) * -1); }
+}
 
 /* ------------------------------------------------------------ figures */
 .article-body .fig { margin-block: var(--s-3) calc(var(--s-3) + 0.25rem); line-height: 1.4; }

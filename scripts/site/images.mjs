@@ -36,7 +36,7 @@ export async function renderImages(pages, name) {
     await page.evaluate(() => Promise.all(["700 92px", "600 35px"].map((f) => document.fonts.load(`${f} "Bricolage Grotesque"`))));
     for (const { id, card } of pages) {
       const art = card.cover ? resolve(site, card.cover) : resolve(import.meta.dirname, `cabinet-${card.look}.webp`);
-      await page.evaluate(async ({ title, note, look = "cover" }, who, src) => {
+      await page.evaluate(async ({ title, note, ground, look = "cover" }, who, src) => {
         const $ = (s) => document.querySelector(s);
         document.documentElement.dataset.theme = look === "night" ? "dark" : "light";
         document.body.dataset.look = look;
@@ -47,9 +47,11 @@ export async function renderImages(pages, name) {
         $(".art").src = src;
         await $(".art").decode();
         if (look !== "cover") return;
-        // The card takes the cover's own flat colour, read from its corner.
+        // An article's banner is wider than a cover, so it leaves the title a little more room.
+        $(".art").style.width = $(".art").naturalWidth / $(".art").naturalHeight > 1.7 ? "732px" : "";
+        // The card takes the cover's own flat colour, read from its corner. `ground` is for a picture without one.
         const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
-        ctx.drawImage($(".art"), 0, 0);
+        if (ground) { ctx.fillStyle = ground; ctx.fillRect(0, 0, 1, 1); } else ctx.drawImage($(".art"), 0, 0);
         const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
         document.body.style.setProperty("--cover", `rgb(${r} ${g} ${b})`);
         document.body.style.setProperty("--on-cover", 0.299 * r + 0.587 * g + 0.114 * b > 140 ? "#141414" : "#fff");

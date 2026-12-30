@@ -87,7 +87,20 @@
 }
 .wipe-frame:has(.wipe-range:focus-visible) { outline: 3px solid var(--accent); outline-offset: 4px; }
 
-/* ------------------------------------------------------------ writing */
+/* ------------------------------------------------------------ writing
+   Articles are cards: a banner, then the words. Two to a row, and with an
+   odd number the newest one takes a whole row, so no card is left alone. */
+.banner { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 14px; background: var(--paper-2); }
+.banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.banner::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--rule); pointer-events: none; }
+.article-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-3); border-top: 0; }
+.article-cards > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.article-card { display: grid; gap: 0.75rem; text-decoration: none; }
+.article-card .work-title { font-size: 1.0625rem; line-height: 1.3; }
+.article-card .work-year { margin-top: 0.25rem; }
+@media (max-width: 479px) { .article-cards { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); } }
+
+/* Side projects are still rows. */
 .write-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-2);
   padding: 0.75rem 0; border-bottom: 1px solid var(--rule); text-decoration: none;
@@ -102,6 +115,10 @@
   .phase-when { margin-left: 0; flex-basis: 100%; }
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .article-card .banner img { transition: transform 400ms var(--ease-standard); }
+  .article-card:hover .banner img { transform: scale(1.03); }
+}
 @media (prefers-reduced-motion: reduce) {
   .more::details-content { transition: none; }
   .more-toggle::before, .more-toggle::after { transition: none; }

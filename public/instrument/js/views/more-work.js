@@ -86,19 +86,25 @@ export function renderMoreWork(list) {
   });
 }
 
-/* The rows, for the home page and the foot of each article. */
-export const articleRows = (list) => list.map((a) => `
+/* A banner, then the words. The title says it all, so on a card the banner
+   has no alt text; on its own article page it does. */
+export const articleBanner = (a, attrs = 'alt="" loading="lazy"') =>
+  `<img src="media/articles/${esc(a.slug)}.webp" width="1600" height="900" decoding="async" ${attrs}>`;
+
+/* The cards, for the home page and the foot of each article. */
+export const articleCards = (list) => list.map((a) => `
     <li>
-      <a class="write-row" href="/articles/${esc(a.slug)}">
+      <a class="article-card" href="/articles/${esc(a.slug)}">
+        <span class="banner">${articleBanner(a)}</span>
         <span class="write-text">
           <span class="work-title">${esc(a.title)}</span>
           <span class="work-what">${esc(a.blurb)}</span>
+          <time class="work-year" datetime="${esc(a.date)}">${fmtDate(a.date)}</time>
         </span>
-        <time class="work-year" datetime="${esc(a.date)}">${fmtDate(a.date)}</time>
       </a>
     </li>`).join('');
 
 export function renderWriting(list) {
   list.closest('section').hidden = writing.length === 0;
-  list.innerHTML = articleRows(writing);
+  list.innerHTML = articleCards(writing);
 }

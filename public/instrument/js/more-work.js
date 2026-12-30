@@ -80,18 +80,30 @@ const all = [
 export const more = all.filter((w) => bySlug(w.slug) < 0);
 
 /* Articles, newest first. The text is content/articles/<slug>.md, and the
-   build writes articles/<slug>.html from it (scripts/site/articles.mjs). */
+   build writes articles/<slug>.html from it (scripts/site/articles.mjs).
+   Every article has a banner, 1600x900, at media/articles/<slug>.webp;
+   `banner` says what is in it, for people who cannot see it. */
 export const writing = [
+  {
+    title: 'How I built this portfolio',
+    blurb: 'It is a slot machine. These are the neon signs, Blender cabinets and Figma pages that came before it, and why most of them never shipped.',
+    date: '2026-12-30',
+    slug: 'how-i-built-this-portfolio',
+    banner: 'Six slot machines from the project: neon, gig poster, fast-food tabletop, black instrument, and the final dark and light cabinets',
+    ground: '#151514',   // behind the share image, because this banner has no flat colour of its own
+  },
   {
     title: 'Design KPIs for iGaming',
     blurb: 'Revenue tells you that something broke. These seven iGaming KPIs tell you where, and each one costs you something when you push it.',
     date: '2026-12-19',
     slug: 'igaming-design-kpis',
+    banner: 'Seven tiles, one for each KPI: a timer, a paid card, a rising line, a tapped button, an abandoned slip, a half-full card and a limit slider',
   },
   {
     title: 'Nobody hires a solid 7',
     blurb: "What a 2011 dating-site study taught me about portfolios, and why I'm rebuilding mine to be loved by some and skipped by others.",
     date: '2026-12-01',
     slug: 'nobody-hires-a-solid-7',
+    banner: 'Four rows of faded sevens, with one bright ten and one orange zero',
   },
 ];

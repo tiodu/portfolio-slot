@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { BASE, HOME, ORIGIN, pages, person, urlOf } from "./site.mjs";
-import { articleRows, cases, experience, fmtDate, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
+import { articleBanner, articleCards, cases, experience, fmtDate, lists, more, prerendered, renderCase, sideProjects, writing, years } from "./content.mjs";
 import { readArticle } from "./articles.mjs";
 import { toMarkdown } from "./markdown.mjs";
 import { checkPages } from "./check.mjs";
@@ -93,7 +93,7 @@ const caseNode = (p) => ({
 const articles = writing.map((a) => ({
   id: a.slug, file: `articles/${a.slug}.html`, type: "article",
   title: `${a.title}, ${person.name}`, description: a.blurb,
-  card: { title: a.title, note: "Article", look: "day" }, article: a,
+  card: { title: a.title, note: "Article", cover: `media/articles/${a.slug}.webp`, ground: a.ground }, article: a,
 }));
 const articleNode = (p) => ({
   "@type": "BlogPosting", "@id": `${urlOf(p.file)}#article`, headline: p.article.title, description: p.description,
@@ -176,9 +176,9 @@ const nav = readFileSync(resolve(dir, "about.html"), "utf8").match(/<nav class="
 for (const p of articles) {
   const { slug, title, blurb, date } = p.article;
   const fill = {
-    ...readArticle(slug), slug, date, nav, title: esc(title), blurb: esc(blurb), day: fmtDate(date),
+    ...readArticle(slug), slug, date, nav, banner: articleBanner(p.article, `alt="${esc(p.article.banner)}" fetchpriority="high"`), title: esc(title), blurb: esc(blurb), day: fmtDate(date),
     head: head(p, [articleNode(p), personNode]),
-    more: articleRows(writing.filter((a) => a.slug !== slug)),
+    more: articleCards(writing.filter((a) => a.slug !== slug)),
   };
   writeFileSync(resolve(dir, p.file), articleTemplate.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));
 }

@@ -32,6 +32,7 @@ Previously Product Design Manager at WA Technology and at FIM.
 
 ## Articles
 
+- [How I built this portfolio](https://www.eduardodesouza.me/articles/how-i-built-this-portfolio): It is a slot machine. These are the neon signs, Blender cabinets and Figma pages that came before it, and why most of them never shipped.
 - [Design KPIs for iGaming](https://www.eduardodesouza.me/articles/igaming-design-kpis): Revenue tells you that something broke. These seven iGaming KPIs tell you where, and each one costs you something when you push it.
 - [Nobody hires a solid 7](https://www.eduardodesouza.me/articles/nobody-hires-a-solid-7): What a 2011 dating-site study taught me about portfolios, and why I'm rebuilding mine to be loved by some and skipped by others.
 
