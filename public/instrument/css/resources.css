@@ -28,6 +28,36 @@
 }
 .res-face img { width: 100%; height: 100%; object-fit: cover; }
 .res-mark { font: 500 2.5rem / 1 var(--font-helvetica); color: var(--ink-2); }
+
+/* Drawn covers (js/link-covers.js). A list sets four colours, the drawings
+   only use these classes, so a new cover needs no colours of its own. */
+.res-items { --cv-bg: var(--paper-2); --cv-ink: var(--ink); --cv-hi: var(--ink-2); }
+[data-list="articles"] { --cv-bg: #f6d9cf; --cv-ink: #471a10; --cv-hi: #e8502a; }
+[data-list="design-systems"] { --cv-bg: #d8dee7; --cv-ink: #1b2430; --cv-hi: #2f6bff; }
+[data-list="inspiration"] { --cv-bg: #e3d8fa; --cv-ink: #2f0f66; --cv-hi: #7a35e8; }
+[data-list="tools"] { --cv-bg: #cfe8e1; --cv-ink: #0a3d36; --cv-hi: #0f8f7b; }
+[data-list="portfolios"] { --cv-bg: #f9dfae; --cv-ink: #3d2705; --cv-hi: #dd7d06; }
+[data-list="agent-skills"] { --cv-bg: #e6e4de; --cv-ink: #1d1e20; --cv-hi: #e5470e; }
+:root[data-theme="dark"] [data-list="articles"] { --cv-bg: #471a10; --cv-ink: #f9ddd3; --cv-hi: #ff7850; }
+:root[data-theme="dark"] [data-list="design-systems"] { --cv-bg: #27303d; --cv-ink: #e6ecf5; --cv-hi: #6f9bff; }
+:root[data-theme="dark"] [data-list="inspiration"] { --cv-bg: #2f0f66; --cv-ink: #ece1ff; --cv-hi: #a674ff; }
+:root[data-theme="dark"] [data-list="tools"] { --cv-bg: #0a3d36; --cv-ink: #d6f0e9; --cv-hi: #35bfa6; }
+:root[data-theme="dark"] [data-list="portfolios"] { --cv-bg: #4a2f06; --cv-ink: #ffeac4; --cv-hi: #f2a023; }
+:root[data-theme="dark"] [data-list="agent-skills"] { --cv-bg: #2b2c2f; --cv-ink: #ecebe7; --cv-hi: #ff6a33; }
+
+.res-face:has(.res-cover) { background: var(--cv-bg); }
+.res-cover { display: block; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.res-cover .f { fill: var(--cv-ink); }
+.res-cover .a { fill: var(--cv-hi); }
+.res-cover .q { fill: color-mix(in srgb, var(--cv-ink) 14%, transparent); }
+.res-cover .p { fill: color-mix(in srgb, var(--cv-bg) 50%, var(--paper)); }
+.res-cover .b { fill: var(--cv-bg); }
+.res-cover :is(.s, .h, .k, .g) { stroke: var(--cv-ink); stroke-width: 7; }
+.res-cover .h { stroke: var(--cv-hi); }
+.res-cover .k { stroke: var(--cv-bg); }
+.res-cover .g { stroke-width: 1.5; opacity: 0.3; }
+.res-cover .n { stroke-width: 4; }
+.res-cover .w { stroke-width: 14; }
 .res-text { display: grid; gap: 0.1rem; min-width: 0; }
 .res-title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--title-tracking); }
 .res-note, .res-domain { color: var(--ink-2); font-size: 0.875rem; }
