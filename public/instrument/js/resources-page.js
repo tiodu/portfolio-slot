@@ -9,6 +9,7 @@
  */
 import { inPage } from './router.js';
 import { lists as all } from './resources.js';
+import { cover } from './link-covers.js';
 import { markCurrentPage, initThemeToggle, initHomeLink } from './icon-bar.js';
 
 markCurrentPage();
@@ -35,12 +36,12 @@ function card(link) {
   const d = domain(link.href);
   const face = link.image
     ? `<img src="${esc(link.image)}" alt="" loading="lazy" decoding="async" width="1200" height="750">`
-    : `<span class="res-mark" aria-hidden="true">${esc(link.title.slice(0, 1))}</span>`;
+    : cover(link.cover) || `<span class="res-mark" aria-hidden="true">${esc(link.title.slice(0, 1))}</span>`;
   return `
     <li><a class="res-item" href="${esc(link.href)}" rel="noopener">
       <span class="res-face">${face}</span>
       <span class="res-text">
-        <span class="res-title">${esc(link.title)} <span class="ext" aria-hidden="true">↗</span></span>
+        <span class="res-title">${esc(link.title)} <span class="ext arrow-out" aria-hidden="true"></span></span>
         ${link.note ? `<span class="res-note">${esc(link.note)}</span>` : ''}
       </span>
       <span class="res-domain">${esc(d)}</span>
@@ -54,7 +55,11 @@ function render() {
   nav.querySelectorAll('.res-list').forEach((a) => {
     if (a.dataset.slug === list.slug) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   });
+  // On a phone the lists are one sideways row: keep the chosen one in view.
+  const chosen = nav.querySelector('[aria-current]');
+  nav.scrollLeft += chosen.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - chosen.offsetWidth) / 2;
   $('#links-title').textContent = list.title;
+  items.dataset.list = list.slug;      // each list has its own cover colours
   items.innerHTML = list.links.map(card).join('');
   status.textContent = `${list.title}, ${list.links.length} ${list.links.length === 1 ? 'link' : 'links'}`;
 }

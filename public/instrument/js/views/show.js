@@ -7,7 +7,7 @@
  * sideways, with CSS scroll snapping: swipe, trackpad and touch come for
  * free. JavaScript only adds the arrows, the progress line and playback.
  */
-import { pixelSvg } from '../pixel-digits.js';
+import { pixelSign, pixelSvg } from '../pixel-digits.js';
 import { caseHref } from '../router.js';
 
 import { renderMetrics } from './metrics.js';
@@ -54,6 +54,13 @@ const slides = (shots) => shots.map((it, i) => {
   return shots[i + 1]?.stack ? `<div class="shot-stack">${slide(it)}${slide(shots[i + 1])}</div>` : slide(it);
 }).join('');
 
+/* The way out to the real thing: a key from the machine, under the summary. */
+const demoButton = (l) => `<p class="demo" data-reveal><a class="demo-key" href="${esc(l.href)}" rel="noopener" target="_blank">
+        <span class="demo-sign" aria-hidden="true">${pixelSign(l.sign ?? 'play')}</span>
+        <span class="demo-words"><strong>${rich(l.label)}</strong> <span>${rich(l.note)}</span></span>
+        <span class="demo-out" aria-hidden="true">${pixelSign('out')}</span><span class="sr-only"> (opens in a new tab)</span>
+      </a></p>`;
+
 /* What "Copy for your AI" puts above the case study on the clipboard. */
 const PROMPT = "Below is a case study from Eduardo de Souza's design portfolio. In six short bullets, tell me what was built, who it was for, Eduardo's role, the strongest design decision and the trade-off behind it, the results, and what I should ask about in an interview. Use only what is written here.";
 
@@ -89,7 +96,7 @@ export function renderShow(d, studies, index) {
       <span class="cs-numeral" data-flip aria-hidden="true">${pixelSvg(s.n)}</span>
       <h1 id="cs-title" class="cs-title" tabindex="-1" data-reveal>${rich(d.title)}<span class="sr-only">, case study ${s.n} of 0${studies.length}</span></h1>
       <p class="cs-summary" data-reveal>${rich(d.summary)}</p>
-      ${d.link ? `<p class="show-links" data-reveal><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${rich(d.link.label)} <span aria-hidden="true">↗</span></a></p>` : ''}
+      ${d.link ? demoButton(d.link) : ''}
     </header>
 
     <dl class="show-facts" data-reveal>

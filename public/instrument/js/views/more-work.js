@@ -62,7 +62,7 @@ function detailBody(w) {
       </ol>
       <h3 class="more-sub label">Outcome</h3>
       <p>${esc(d.outcome)}</p>
-      ${d.link ? `<p><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${esc(d.link.label)} <span aria-hidden="true">↗</span></a></p>` : ''}
+      ${d.link ? `<p><a href="${esc(d.link.href)}" rel="noopener" target="_blank">${esc(d.link.label)} <span class="arrow-out" aria-hidden="true"></span></a></p>` : ''}
       ${d.todo ? `<p class="todo">${esc(d.todo)}</p>` : ''}
     </div>`;
 }

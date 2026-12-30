@@ -12,6 +12,7 @@
 - Company: WA Technology
 - Team: 2 designers, 1 product owner, 1 developer
 - When: Work started in early 2026
+- Demo: https://igaming-design-system.vercel.app/casino
 - Page: https://www.eduardodesouza.me/work/casino?from=ai
 
 ## The problem
