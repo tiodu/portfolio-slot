@@ -17,7 +17,7 @@ function row(s) {
   const inner = `
         <span class="skill-name">/${esc(s.name)}</span>
         <span class="skill-what">${esc(s.what)}</span>
-        <span class="ext" aria-hidden="true">${s.href ? '↗' : ''}</span>`;
+        ${s.href ? '<span class="ext arrow-out" aria-hidden="true"></span>' : ''}`;
   return s.href
     ? `<li><a class="skill-row" href="${esc(s.href)}" rel="noopener">${inner}</a></li>`
     : `<li><span class="skill-row is-todo">${inner}</span></li>`;
