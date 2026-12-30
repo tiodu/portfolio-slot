@@ -17,6 +17,12 @@ const DIGITS = {
   8: '..####.. .######. ##....## ##....## ##....## .######. .######. ##....## ##....## ##....## .######. ..####..',
   9: '..####.. .######. ##....## ##....## ##....## ##...### .####### ..###.## ......## ##....## .######. ..####..',
 };
+// Small signs in the same pixels, for the demo button (views/show.js).
+const SIGNS = {
+  play: '#.... ##... ###.. ####. ##### ####. ###.. ##... #....',
+  docs: '#####.. #...##. #...### #.....# #.###.# #.....# #.###.# #.....# #######',
+  out: '..###### ......## .....#.# ....#..# ...#...# ..#..... .#...... #.......',
+};
 const GAP = '..';
 
 // The pixels of a whole reel face, and the row its numeral starts on.
@@ -35,8 +41,11 @@ export function pixelBox(text) {
 }
 
 /** The numeral for the page. Its size is set in CSS: --px is the side of one pixel. */
-export function pixelSvg(text) {
-  const rows = pixelRows(text), w = rows[0].length;
+export const pixelSvg = (text) => draw(pixelRows(text));
+export const pixelSign = (name) => draw(SIGNS[name].split(' '));
+
+function draw(rows) {
+  const w = rows[0].length;
   const runs = rows.flatMap((row, y) => [...row.matchAll(/#+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`));
   return `<svg viewBox="0 0 ${w} ${rows.length}" style="--w: ${w}; --h: ${rows.length}" shape-rendering="crispEdges" fill="currentColor"><path d="${runs.join('')}"/></svg>`;
 }
