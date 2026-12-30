@@ -54,6 +54,9 @@ function render() {
   nav.querySelectorAll('.res-list').forEach((a) => {
     if (a.dataset.slug === list.slug) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   });
+  // On a phone the lists are one sideways row: keep the chosen one in view.
+  const chosen = nav.querySelector('[aria-current]');
+  nav.scrollLeft += chosen.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - chosen.offsetWidth) / 2;
   $('#links-title').textContent = list.title;
   items.innerHTML = list.links.map(card).join('');
   status.textContent = `${list.title}, ${list.links.length} ${list.links.length === 1 ? 'link' : 'links'}`;
